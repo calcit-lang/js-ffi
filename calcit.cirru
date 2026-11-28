@@ -1782,7 +1782,7 @@
             if (bool? value) value $ raise $ str "|JS FFI contract violation: " label "| expected Bool, got "
               if (js-nullish? value) |nullish $ js/typeof value
           :examples $ []
-          :schema $ quote $ Fn String T (-> Bool) (:generics T) (:features :js-ffi)
+          :schema $ quote $ Fn String T (-> Bool) (:generics T) (:features :js-ffi) (:open :decode)
         'expect-function $ %{} 'CodeEntry
           :doc "|Validate that an opaque JavaScript value is a non-null JavaScript function and return its opaque host identity. Use a small typed adapter for its call schema and receiver contract."
           :code $ quote $ defn expect-function (label value)
@@ -1798,7 +1798,7 @@
             if (number? value) value $ raise $ str "|JS FFI contract violation: " label "| expected Number, got "
               if (js-nullish? value) |nullish $ js/typeof value
           :examples $ []
-          :schema $ quote $ Fn String T (-> Number) (:generics T) (:features :js-ffi)
+          :schema $ quote $ Fn String T (-> Number) (:generics T) (:features :js-ffi) (:open :decode)
         'expect-object $ %{} 'CodeEntry
           :doc "|Validate that an opaque JavaScript value is a non-null host object and return it as JsObject. Calcit-owned values (lists, maps, structs, enums, refs and other runtime data) are rejected even though JavaScript reports them as objects, so a Calcit value cannot be mistaken for a host capability. This proves only the shallow host kind; decode or check members before exposing concrete data."
           :code $ quote $ defn expect-object (label value)
@@ -1815,14 +1815,14 @@
                       raise $ str "|JS FFI contract violation: " label "| expected host Object, got Calcit value " calcit-kind
                   raise $ str "|JS FFI contract violation: " label "| expected Object, got " kind
           :examples $ []
-          :schema $ quote $ Fn String T (-> JsObject) (:generics T) (:features :js-ffi)
+          :schema $ quote $ Fn String T (-> JsObject) (:generics T) (:features :js-ffi) (:open :decode)
         'expect-string $ %{} 'CodeEntry
           :doc "|Decode an opaque JavaScript value as String after a runtime kind check. Null and undefined are reported as nullish; other mismatches raise a stable JS FFI contract violation."
           :code $ quote $ defn expect-string (label value)
             if (string? value) value $ raise $ str "|JS FFI contract violation: " label "| expected String, got "
               if (js-nullish? value) |nullish $ js/typeof value
           :examples $ []
-          :schema $ quote $ Fn String T (-> String) (:generics T) (:features :js-ffi)
+          :schema $ quote $ Fn String T (-> String) (:generics T) (:features :js-ffi) (:open :decode)
         'object-field $ %{} 'CodeEntry
           :doc "|Read one named field from an opaque JavaScript object after checking the receiver. The result remains JsNullish<JsObject>; pass it through an expect primitive guard or explicitly normalize absence before returning concrete data."
           :code $ quote $ defn object-field (label object key)
