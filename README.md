@@ -5,7 +5,7 @@ JavaScript explicit, checkable, and reusable across Calcit projects.
 
 ## 配对 Calcit 0.49.0
 
-当前分支配对正式 Calcit 和 `@calcit/procs` `0.49.0`；已发布的 `0.2.26` tag 保留对 `0.46.0` 的配对。四个接收不透明宿主值的类型校验入口明确声明开放解码，保持原有值检查及 Node/browser 合同；它们会产生 `W_RUNTIME_TYPE_PREDICATE`，启用 `--deny-migration-warnings` 时会阻断。
+候选版本 `0.2.27` 配对正式 Calcit 和 `@calcit/procs` `0.49.0`；已发布的 `0.2.26` tag 保留对 `0.46.0` 的配对。四个接收不透明宿主值的类型校验入口明确声明开放解码，保持原有值检查及 Node/browser 合同；它们会产生 `W_RUNTIME_TYPE_PREDICATE`，启用 `--deny-migration-warnings` 时会阻断。
 
 ## 0.2.26：配对 Calcit 0.46.0
 
