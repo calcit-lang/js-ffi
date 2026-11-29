@@ -2532,6 +2532,36 @@
             :names $ {} (:catch! |catch) (:then! |then)
           :schema $ quote Trait
           :tags $ #{} :ffi :js-host
+        'RegExpHost $ %{} 'CodeEntry
+          :doc "|External JavaScript RegExp capability shared by browser and Node targets. Exposes source, flags, global, .test?, and .to-string without dynamic coercion."
+          :code $ quote $ deftrait RegExpHost (:source 'String) (:flags 'String) (:global 'Bool)
+            .test? $ Fn js-ffi.shared/RegExpHost String $ -> Bool
+            .to-string $ Fn js-ffi.shared/RegExpHost $ -> String
+          :examples $ [] $ quote (RegExpHost)
+          :ffi $ {} (:backend :js) (:kind :external-object)
+            :names $ {} (:test? |test) (:to-string |toString)
+          :schema $ quote Trait
+          :tags $ #{} :ffi :js-host
+        'RegexMatch $ %{} 'CodeEntry
+          :doc "|Normalized JavaScript RegExp match delivered to regex-replace-with callbacks. Optional unmatched capture groups become Option.none."
+          :code $ quote $ defstruct RegexMatch (:text String)
+            :groups $ List $ Option String
+            :offset Number
+            :input String
+          :examples $ [] $ quote
+            RegexMatch :text "|ba→" :groups
+              [] (Some |a) (Some "|→")
+              , :offset 0 :input "|ba→"
+          :schema $ quote StructDef
+          :tests $ [] $ %{} 'TestEntry (:name |constructs-normalized-match)
+            :code $ quote $ let
+                sample $ RegexMatch :text "|ba→" :groups
+                  [] (Some |a) None $ Some "|→"
+                  , :offset 2 :input "|xba→"
+              assert= "|ba→" $ :text sample
+              assert= 3 $ count $ :groups sample
+              assert= 2 $ :offset sample
+              assert= "|xba→" $ :input sample
         'RequestOptions $ %{} 'CodeEntry
           :doc "|Calcit-owned request configuration converted to a JavaScript object only inside an adapter."
           :code $ quote $ defstruct RequestOptions (:method js-ffi.shared/HttpMethod)
@@ -2951,6 +2981,95 @@
           :examples $ [] $ quote (random-uuid)
           :ffi $ {} $ :backend :js
           :schema $ quote $ Fn (-> String) (:features :js-ffi)
+        'regex-create $ %{} 'CodeEntry
+          :doc "|Construct a native JavaScript RegExp and validate its RegExpHost capability with js-cast. Invalid patterns or flags throw host SyntaxError."
+          :code $ quote $ defn regex-create (pattern flags)
+            match flags
+              (:some f)
+                js-cast (new js/RegExp pattern f) 'RegExpHost
+              (:none)
+                js-cast (new js/RegExp pattern) 'RegExpHost
+          :examples $ []
+          :ffi $ {} $ :backend :js
+          :schema $ quote $ Fn String (Option String) (-> RegExpHost) (:features :js-ffi)
+          :tests $ [] $ %{} 'TestEntry (:name |typed-regexp-contract)
+            :code $ quote $ assert= true
+              fn? $ fn ()
+                hint-fn $ Fn (-> String) (:features :js-ffi)
+                let
+                    r1 $ regex-create |a+ None
+                    r2 $ regex-create |[a-z]+ $ Some |g
+                  if (.-global r2) (.-source r1) (.to-string r2)
+        'regex-replace-with $ %{} 'CodeEntry
+          :doc "|Replace matches in input using String.prototype.replace via Reflect.apply and a typed RegexMatch callback. Unmatched capture groups are normalized to Option.none, trailing named-group objects are handled, and callback results are checked with expect-string."
+          :code $ quote $ defn regex-replace-with (input regex replacer)
+            let
+                replace-fn $ js/Reflect.get js/String.prototype |replace
+                raw-fn $ fn (matched & args)
+                  hint-fn $ Fn (JsNullish JsObject)
+                    & $ JsNullish JsObject
+                    -> String
+                    :features :js-ffi
+                  let
+                      text $ contract/expect-string |RegExp.match matched
+                      total $ count args
+                      _check $ if (< total 2) (raise |RegExp.replace-args) &unit
+                      last-item $ .unwrap $ nth args (dec total)
+                      has-groups? $ not $ = |string (js/typeof last-item)
+                      _check-groups $ if
+                        and has-groups? $ < total 3
+                        raise |RegExp.replace-args
+                        , &unit
+                      _check-groups-obj $ if has-groups? (contract/expect-object |RegExp.named-groups last-item) &unit
+                      capture-end $ if has-groups? (- total 3) (- total 2)
+                      input-raw $ if has-groups?
+                        .unwrap $ nth args $ - total 2
+                        , last-item
+                      offset-raw $ .unwrap $ nth args
+                        if has-groups? (- total 3) (- total 2)
+                      offset $ contract/expect-number |RegExp.offset offset-raw
+                      full-input $ contract/expect-string |RegExp.input input-raw
+                      groups $ map (range capture-end)
+                        fn (idx)
+                          let
+                              item $ .unwrap $ nth args idx
+                            if (js-nullish? item) None $ Some $ contract/expect-string |RegExp.group item
+                      result $ replacer $ RegexMatch :text text :groups groups :offset offset :input full-input
+                    contract/expect-string |RegExp.replacer result
+              contract/expect-string |String.prototype.replace $ js/Reflect.apply replace-fn input $ js/Array.of regex raw-fn
+          :examples $ []
+          :ffi $ {} $ :backend :js
+          :schema $ quote $ Fn String RegExpHost
+            Fn RegexMatch $ -> String
+            -> String
+            :features :js-ffi
+          :tests $ [] $ %{} 'TestEntry (:name |typed-replace-callback-contract)
+            :code $ quote $ assert= true
+              fn? $ fn ()
+                hint-fn $ Fn (-> String) (:features :js-ffi)
+                let
+                    re $ regex-create "|([aoeiuü])(ng?)?([→↗↺↘])$" $ Some |g
+                  regex-replace-with "|shang→" re $ fn (m)
+                    let
+                        gs $ :groups m
+                      match (nth gs 1)
+                        (:some opt)
+                          match opt
+                            (:some nasal)
+                              str (:text m) |: nasal
+                            (:none) (:text m)
+                        (:none) (:text m)
+        'regex-test? $ %{} 'CodeEntry
+          :doc "|Test whether input matches a typed RegExpHost via RegExp.prototype.test. Stateful /g or /y flags follow JavaScript lastIndex semantics."
+          :code $ quote $ defn regex-test? (regex input) (regex .test? input)
+          :examples $ []
+          :ffi $ {} $ :backend :js
+          :schema $ quote $ Fn RegExpHost String (-> Bool) (:features :js-ffi)
+          :tests $ [] $ %{} 'TestEntry (:name |typed-test-contract)
+            :code $ quote $ assert= true
+              fn? $ fn ()
+                hint-fn $ Fn (-> Bool) (:features :js-ffi)
+                regex-test? (regex-create |^[a-z]+$ None) |hello
         'response-host $ %{} 'CodeEntry
           :doc "|Validate a host Response object and expose its typed capability."
           :code $ quote $ defn response-host (value)
