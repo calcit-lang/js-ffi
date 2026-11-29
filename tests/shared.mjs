@@ -3,7 +3,7 @@ import { promise_string as promiseString } from '../js-out/js-ffi.promise-string
 import { observe_string_$x_ as observeString } from '../js-out/js-ffi.observe-string-example.mjs';
 import { query_string as queryString } from '../js-out/js-ffi.query-example.mjs';
 const errorMessage = value => value.values[value.fields.findIndex(field => field.value === 'message')];
-import { option_$o_none_$q_ as isNone, option_$o_unwrap as unwrap } from '../js-out/calcit.core.mjs';
+import { option_$o_none_$q_ as isNone, option_$o_some_$q_ as isSome, option_$o_unwrap as unwrap, nil__GT_option as nilToOption } from '../js-out/calcit.core.mjs';
 import {
   snapshot_float32 as snapshotFloat32,
   float32_length as float32Length,
@@ -35,6 +35,7 @@ export function assertions() {
 /** Verify compiled shared adapters against native Web APIs in either runtime. */
 export async function testShared(a) {
   testCheckedSearchParams(a);
+  testTypedRegExp(a);
   // Real host properties must be read once while every error-name branch is preserved.
   for (const [name, expected] of [
     ['TypeError', 'type-error'], ['RangeError', 'range-error'],
@@ -260,4 +261,92 @@ function testCheckedSearchParams(a) {
     globalThis.URLSearchParams = Original;
   }
   a.throws(() => shared.search_params_create(Symbol('invalid input')), /TypeError/);
+}
+
+/** Exercise typed RegExp construction, testing, and capture-group callback replacement. */
+function testTypedRegExp(a) {
+  const matchField = (value, name) => value.values[value.fields.findIndex(field => field.value === name)];
+  const none = nilToOption(null);
+  const some = value => nilToOption(value);
+
+  // 0 capture groups + host properties
+  const re0 = shared.regex_create('bar', none);
+  a.equal(re0.source, 'bar');
+  a.equal(re0.flags, '');
+  a.equal(re0.global, false);
+  a.equal(re0.toString(), '/bar/');
+  a.equal(shared.regex_test_$q_(re0, 'foobar'), true);
+  a.equal(shared.regex_test_$q_(re0, 'baz'), false);
+  a.equal(shared.regex_replace_with('foobarbaz', re0, match => {
+    a.equal(matchField(match, 'text'), 'bar');
+    a.equal(matchField(match, 'groups').len(), 0);
+    a.equal(matchField(match, 'offset'), 3);
+    a.equal(matchField(match, 'input'), 'foobarbaz');
+    return 'BAR';
+  }), 'fooBARbaz');
+
+  // 1 capture group
+  const re1 = shared.regex_create('([0-9]+)', none);
+  a.equal(shared.regex_replace_with('id=42', re1, match => {
+    const groups = matchField(match, 'groups').toArray();
+    a.equal(groups.length, 1);
+    a.equal(isSome(groups[0]), true);
+    a.equal(unwrap(groups[0]), '42');
+    return `#${unwrap(groups[0])}`;
+  }), 'id=#42');
+
+  // 2 capture groups with optional unmatched group
+  const re2 = shared.regex_create('([a-z]+)(-[0-9]+)?', none);
+  a.equal(shared.regex_replace_with('item', re2, match => {
+    const groups = matchField(match, 'groups').toArray();
+    a.equal(groups.length, 2);
+    a.equal(unwrap(groups[0]), 'item');
+    a.equal(isNone(groups[1]), true);
+    return `${unwrap(groups[0])}:none`;
+  }), 'item:none');
+
+  // 3 capture groups with middle optional group unmatched
+  const re3 = shared.regex_create('([a-z]+)(?:-([0-9]+))?:([a-z]+)', none);
+  a.equal(shared.regex_replace_with('x:y', re3, match => {
+    const groups = matchField(match, 'groups').toArray();
+    a.equal(groups.length, 3);
+    a.equal(unwrap(groups[0]), 'x');
+    a.equal(isNone(groups[1]), true);
+    a.equal(unwrap(groups[2]), 'y');
+    return `${unwrap(groups[0])}/${unwrap(groups[2])}`;
+  }), 'x/y');
+
+  // Global /g replacement and Unicode tone characters
+  const reGlobal = shared.regex_create('([aoeiuü])(ng?)([→↗↺↘])', some('g'));
+  a.equal(reGlobal.global, true);
+  a.equal(reGlobal.flags, 'g');
+  a.equal(shared.regex_replace_with('shang→ bang↘', reGlobal, match => {
+    const groups = matchField(match, 'groups').toArray();
+    a.equal(groups.length, 3);
+    return `${unwrap(groups[0])}[${unwrap(groups[1])}:${unwrap(groups[2])}]`;
+  }), 'sha[ng:→] ba[ng:↘]');
+
+  // Named capture groups (both matched and unmatched)
+  const reNamed = shared.regex_create('(?<word>[a-z]+)(?<num>[0-9]+)?', some('g'));
+  a.equal(shared.regex_replace_with('a1 b', reNamed, match => {
+    const groups = matchField(match, 'groups').toArray();
+    a.equal(groups.length, 2);
+    return `${unwrap(groups[0])}:${isSome(groups[1]) ? unwrap(groups[1]) : '_'}`;
+  }), 'a:1 b:_');
+
+  // Invalid regex patterns/flags and error propagation from callbacks
+  a.throws(() => shared.regex_create('[unclosed', none), /SyntaxError/);
+  a.throws(() => shared.regex_create('a', some('z')), /SyntaxError/);
+  const boom = new RangeError('callback boom');
+  let caught;
+  try {
+    shared.regex_replace_with('abc', shared.regex_create('b', none), () => { throw boom; });
+  } catch (error) {
+    caught = error;
+  }
+  a.equal(caught, boom, 'callback exceptions propagate unchanged');
+  a.throws(
+    () => shared.regex_replace_with('abc', shared.regex_create('b', none), () => 42),
+    /JS FFI contract violation: RegExp\.replacer expected String, got number/,
+  );
 }

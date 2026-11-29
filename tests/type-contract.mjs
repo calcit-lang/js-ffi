@@ -48,6 +48,14 @@ const cases = [
   ['node', 'js-ffi.canvas-batches/draw-image-at! (raise |context) (raise |image) 0 0', /E_JS_FFI_TARGET_MISMATCH/],
   ['node', 'shared/response-host (shared/fetch-response |http:\/\/127.0.0.1)', /E_ASYNC_INVOCATION_REQUIRES_AWAIT/],
   ['node', 'let ((load shared/fetch-response)) (shared/response-host (load |http:\/\/127.0.0.1))', /E_ASYNC_INVOCATION_REQUIRES_AWAIT/],
+  ['node', 'shared/regex-create 42 None', /E_FN_ARG_TYPE_MISMATCH/],
+  ['node', 'shared/regex-create |a (Some 42)', /E_FN_ARG_TYPE_MISMATCH/],
+  ['node', 'shared/regex-test? |not-a-regex |abc', /E_FN_ARG_TYPE_MISMATCH/],
+  ['node', 'shared/regex-test? (shared/regex-create |a None) 42', /E_FN_ARG_TYPE_MISMATCH/],
+  ['node', 'shared/regex-replace-with 42 (shared/regex-create |a None) (fn (m) |x)', /E_FN_ARG_TYPE_MISMATCH/],
+  ['node', 'shared/regex-replace-with |abc |not-a-regex (fn (m) |x)', /E_FN_ARG_TYPE_MISMATCH/],
+  ['node', 'shared/regex-replace-with |abc (shared/regex-create |a None) (fn (m) 42)', /E_FN_ARG_TYPE_MISMATCH/],
+  ['node', 'js-set (shared/regex-create |a None) :source |b', /FIELD_READONLY|read-only|not writable/, undefined, true],
 ];
 for (const [runtime, expression, diagnostic, extraImport, hostFeature] of cases) {
   const dir = mkdtempSync(join(tmpdir(), 'js-ffi-types-'));
