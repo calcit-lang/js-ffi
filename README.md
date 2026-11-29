@@ -3,9 +3,13 @@
 Typed JavaScript FFI definitions for Calcit. This package is independent: it exists to make the boundary between Calcit and host
 JavaScript explicit, checkable, and reusable across Calcit projects.
 
-## 配对 Calcit 0.51.0
+## 配对 Calcit 0.52.0
 
-候选版本 `0.2.28` 配对正式 Calcit 和 `@calcit/procs` `0.51.0`；已发布的 `0.2.27` 配对 `0.49.0`，`0.2.26` tag 保留对 `0.46.0` 的配对。四个接收不透明宿主值的类型校验入口明确声明开放解码，保持原有值检查及 Node/browser 合同；它们会产生 `W_RUNTIME_TYPE_PREDICATE`，启用 `--deny-migration-warnings` 时会阻断。
+候选版本 `0.2.29` 配对正式 Calcit 和 `@calcit/procs` `0.52.0`。公开宿主 API 和 Node/browser 合同保持不变；下游应等待正式 tag，并统一依赖图、重新安装及生成 JavaScript。
+
+## 0.2.28：配对 Calcit 0.51.0
+
+已发布的 `0.2.28` 配对正式 Calcit 和 `@calcit/procs` `0.51.0`；已发布的 `0.2.27` 配对 `0.49.0`，`0.2.26` tag 保留对 `0.46.0` 的配对。四个接收不透明宿主值的类型校验入口明确声明开放解码，保持原有值检查及 Node/browser 合同；它们会产生 `W_RUNTIME_TYPE_PREDICATE`，启用 `--deny-migration-warnings` 时会阻断。
 
 ## 0.2.26：配对 Calcit 0.46.0
 
@@ -512,7 +516,7 @@ wrappers. Two assertions in `probe-device!` type this package's named async
 probe import and narrow its validated `ready` host result; the public return
 remains a closed Calcit enum rather than a nullable catch-all object.
 
-本地命令要求 `PATH` 中的 Calcit 与 `deps.cirru` 的精确 `:calcit-version` 一致（当前为 `0.51.0`），npm `@calcit/procs` 也使用同一版本，并安装 Node.js 24 和 Yarn。CI 也使用同一精确版本；main 的升级不代表已有模块 tag 被改写：
+本地命令要求 `PATH` 中的 Calcit 与 `deps.cirru` 的精确 `:calcit-version` 一致（当前为 `0.52.0`），npm `@calcit/procs` 也使用同一版本，并安装 Node.js 24 和 Yarn。CI 也使用同一精确版本；main 的升级不代表已有模块 tag 被改写：
 
 ```bash
 yarn install
