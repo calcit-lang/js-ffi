@@ -5,7 +5,7 @@ JavaScript explicit, checkable, and reusable across Calcit projects.
 
 ## 配对 Calcit 0.52.0
 
-候选版本 `0.2.29` 配对正式 Calcit 和 `@calcit/procs` `0.52.0`。公开宿主 API 和 Node/browser 合同保持不变；下游应等待正式 tag，并统一依赖图、重新安装及生成 JavaScript。
+候选版本 `0.2.30` 配对正式 Calcit 和 `@calcit/procs` `0.52.0`，在 `0.2.29` 基础上于 `js-ffi.shared` 新增类型安全的正则宿主封装 `RegExpHost`、`RegexMatch` 及 `regex-create`、`regex-test?`、`regex-replace-with`。下游应等待正式 tag，并统一依赖图、重新安装及生成 JavaScript。
 
 ## 0.2.28：配对 Calcit 0.51.0
 
