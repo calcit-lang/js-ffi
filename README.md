@@ -3,9 +3,13 @@
 Typed JavaScript FFI definitions for Calcit. This package is independent: it exists to make the boundary between Calcit and host
 JavaScript explicit, checkable, and reusable across Calcit projects.
 
-## 配对 Calcit 0.52.0
+## 0.2.31 候选：配对 Calcit 0.53.0
 
-候选版本 `0.2.30` 配对正式 Calcit 和 `@calcit/procs` `0.52.0`，在 `0.2.29` 基础上于 `js-ffi.shared` 新增类型安全的正则宿主封装 `RegExpHost`、`RegexMatch` 及 `regex-create`、`regex-test?`、`regex-replace-with`。下游应等待正式 tag，并统一依赖图、重新安装及生成 JavaScript。
+使用者需配套 Calcit 与 `@calcit/procs` 0.53.0，并等待本版本正式 tag 后更新依赖和重新生成 JavaScript。宿主 API 和现有 Node、浏览器合同保持不变。
+
+## 0.2.30：配对 Calcit 0.52.0
+
+已发布的 `0.2.30` 配对正式 Calcit 和 `@calcit/procs` `0.52.0`，在 `0.2.29` 基础上于 `js-ffi.shared` 新增类型安全的正则宿主封装 `RegExpHost`、`RegexMatch` 及 `regex-create`、`regex-test?`、`regex-replace-with`。下游应统一依赖图、重新安装及生成 JavaScript。
 
 ## 0.2.28：配对 Calcit 0.51.0
 
