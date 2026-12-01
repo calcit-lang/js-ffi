@@ -52,6 +52,8 @@ const cases = [
   ['node', 'shared/regex-create |a (Some 42)', /E_FN_ARG_TYPE_MISMATCH/],
   ['node', 'shared/regex-test? |not-a-regex |abc', /E_FN_ARG_TYPE_MISMATCH/],
   ['node', 'shared/regex-test? (shared/regex-create |a None) 42', /E_FN_ARG_TYPE_MISMATCH/],
+  ['node', 'shared/regex-match-first 42 (shared/regex-create |a None)', /E_FN_ARG_TYPE_MISMATCH/],
+  ['node', 'shared/regex-match-first |abc |not-a-regex', /E_FN_ARG_TYPE_MISMATCH/],
   ['node', 'shared/regex-replace-with 42 (shared/regex-create |a None) (fn (m) |x)', /E_FN_ARG_TYPE_MISMATCH/],
   ['node', 'shared/regex-replace-with |abc |not-a-regex (fn (m) |x)', /E_FN_ARG_TYPE_MISMATCH/],
   ['node', 'shared/regex-replace-with |abc (shared/regex-create |a None) (fn (m) 42)', /E_FN_ARG_TYPE_MISMATCH/],
