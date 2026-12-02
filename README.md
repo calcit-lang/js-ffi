@@ -5,9 +5,9 @@ JavaScript explicit, checkable, and reusable across Calcit projects.
 
 `js-ffi.shared/regex-match-first` returns `Option String` for the first result of native `String.match`. No match returns `None`; an empty match returns `Some |`. RegExp flags and `lastIndex` follow native JavaScript behavior. It is available from Git tag 0.2.32. Use 0.2.33 or newer for matching module provenance metadata.
 
-## 0.2.33 候选：配对 Calcit 0.53.0
+## 0.2.34 候选：配对 Calcit 0.57.0
 
-使用者需配套 Calcit 与 `@calcit/procs` 0.53.0，并等待本版本正式 tag 后更新依赖和重新生成 JavaScript。宿主 API 和现有 Node、浏览器合同保持不变。
+使用者需配套 Calcit 与 `@calcit/procs` 0.57.0，并等待本版本正式 tag 后更新依赖和重新生成 JavaScript。已发布的 0.2.33 配对 0.53.0；宿主 API 和现有 Node、浏览器合同保持不变。
 
 ## 0.2.30：配对 Calcit 0.52.0
 
@@ -522,7 +522,7 @@ wrappers. Two assertions in `probe-device!` type this package's named async
 probe import and narrow its validated `ready` host result; the public return
 remains a closed Calcit enum rather than a nullable catch-all object.
 
-本地命令要求 `PATH` 中的 Calcit 与 `deps.cirru` 的精确 `:calcit-version` 一致（当前为 `0.52.0`），npm `@calcit/procs` 也使用同一版本，并安装 Node.js 24 和 Yarn。CI 也使用同一精确版本；main 的升级不代表已有模块 tag 被改写：
+本地命令要求 `PATH` 中的 Calcit 与 `deps.cirru` 的精确 `:calcit-version` 一致，npm `@calcit/procs` 也使用同一版本，并安装 Node.js 24 和 Yarn。CI 也使用同一精确版本；main 的升级不代表已有模块 tag 被改写：
 
 ```bash
 yarn install
