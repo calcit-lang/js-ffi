@@ -277,6 +277,19 @@ function testTypedRegExp(a) {
   a.equal(re0.toString(), '/bar/');
   a.equal(shared.regex_test_$q_(re0, 'foobar'), true);
   a.equal(shared.regex_test_$q_(re0, 'baz'), false);
+  a.equal(unwrap(shared.regex_match_first('foo https://例子.test/a\nhttps://b.test', shared.regex_create('https?://\\S+', none))), 'https://例子.test/a');
+  a.equal(isNone(shared.regex_match_first('no link', shared.regex_create('https?://\\S+', none))), true);
+  a.equal(unwrap(shared.regex_match_first('abc', shared.regex_create('^', none))), '');
+  for (const flags of ['g', 'y', 'gy']) {
+    const actual = shared.regex_create('a', some(flags));
+    const expected = new RegExp('a', flags);
+    actual.lastIndex = expected.lastIndex = 1;
+    const result = shared.regex_match_first('baab', actual);
+    const nativeResult = 'baab'.match(expected);
+    a.equal(isNone(result), nativeResult === null);
+    if (nativeResult !== null) a.equal(unwrap(result), nativeResult[0]);
+    a.equal(actual.lastIndex, expected.lastIndex);
+  }
   a.equal(shared.regex_replace_with('foobarbaz', re0, match => {
     a.equal(matchField(match, 'text'), 'bar');
     a.equal(matchField(match, 'groups').len(), 0);

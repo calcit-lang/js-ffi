@@ -3,6 +3,8 @@
 Typed JavaScript FFI definitions for Calcit. This package is independent: it exists to make the boundary between Calcit and host
 JavaScript explicit, checkable, and reusable across Calcit projects.
 
+`js-ffi.shared/regex-match-first` returns `Option String` for the first result of native `String.match`. No match returns `None`; an empty match returns `Some |`. RegExp flags and `lastIndex` follow native JavaScript behavior. This is an unreleased API until a corresponding version tag is published.
+
 ## 0.2.31 候选：配对 Calcit 0.53.0
 
 使用者需配套 Calcit 与 `@calcit/procs` 0.53.0，并等待本版本正式 tag 后更新依赖和重新生成 JavaScript。宿主 API 和现有 Node、浏览器合同保持不变。

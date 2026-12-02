@@ -3000,6 +3000,19 @@
                     r1 $ regex-create |a+ None
                     r2 $ regex-create |[a-z]+ $ Some |g
                   if (.-global r2) (.-source r1) (.to-string r2)
+        'regex-match-first $ %{} 'CodeEntry
+          :doc "|Return the first native String.match result, or None for no match. Native RegExp flags and lastIndex behavior are preserved."
+          :code $ quote $ defn regex-match-first (input regex)
+            let
+                method $ js/Reflect.get js/String.prototype |match
+                result $ js/Reflect.apply method input $ js/Array.of regex
+              if (js-nullish? result) None $ Some $ contract/expect-string |String.prototype.match[0]
+                aget (contract/expect-object |String.prototype.match result) 0
+          :examples $ []
+          :ffi $ {} $ :backend :js
+          :schema $ quote $ Fn String RegExpHost
+            -> $ Option String
+            :features :js-ffi
         'regex-replace-with $ %{} 'CodeEntry
           :doc "|Replace matches in input using String.prototype.replace via Reflect.apply and a typed RegexMatch callback. Unmatched capture groups are normalized to Option.none, trailing named-group objects are handled, and callback results are checked with expect-string."
           :code $ quote $ defn regex-replace-with (input regex replacer)
