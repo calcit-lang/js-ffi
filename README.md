@@ -5,9 +5,9 @@ JavaScript explicit, checkable, and reusable across Calcit projects.
 
 `js-ffi.shared/regex-match-first` returns `Option String` for the first result of native `String.match`. No match returns `None`; an empty match returns `Some |`. RegExp flags and `lastIndex` follow native JavaScript behavior. It is available from Git tag 0.2.32. Use 0.2.33 or newer for matching module provenance metadata.
 
-## 0.2.35 候选：配对 Calcit 0.58.0
+## 0.2.36 候选：配对 Calcit 0.58.1
 
-使用者需配套 Calcit 与 `@calcit/procs` 0.58.0，并等待本版本正式 tag 后更新依赖和重新生成 JavaScript。已发布的 0.2.34 配对 0.57.0，0.2.33 配对 0.53.0；宿主 API 和现有 Node、浏览器合同保持不变。
+使用者需配套 Calcit 与 `@calcit/procs` 0.58.1，并等待本版本正式 tag 后更新依赖和重新生成 JavaScript。已发布的 0.2.35 配对 0.58.0，0.2.34 配对 0.57.0，0.2.33 配对 0.53.0；宿主 API 和现有 Node、浏览器合同保持不变。
 
 ## 0.2.30：配对 Calcit 0.52.0
 
