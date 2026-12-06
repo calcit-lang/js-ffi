@@ -404,7 +404,7 @@
           :doc "|Create a browser Blob containing one UTF-8 String part."
           :code $ quote $ defn blob-create (text)
             unsafe-coerce
-              new js/Blob $ js/Array.of text
+              calcit.js/new js/Blob $ js/Array.of text
               , BlobHost
           :examples $ []
           :schema $ quote $ Fn String (-> BlobHost) (:features :js-ffi)
@@ -416,7 +416,7 @@
               :features :js-ffi
               :async
             try
-              Result :ok $ contract/expect-string |blob.text $ js-await (blob .text)
+              Result :ok $ contract/expect-string |blob.text $ calcit.js/js-await (blob .text)
               fn (error)
                 Result :err $ shared/normalize-error error
           :examples $ []
@@ -457,7 +457,7 @@
               :features :js-ffi
               :async
             try
-              Result :ok $ contract/expect-string |navigator.clipboard.readText $ js-await (js/navigator.clipboard.readText)
+              Result :ok $ contract/expect-string |navigator.clipboard.readText $ calcit.js/js-await (js/navigator.clipboard.readText)
               fn (error)
                 Result :err $ shared/normalize-error error
           :examples $ []
@@ -573,7 +573,7 @@
           :schema $ quote $ Fn DomElementHost (-> Unit) (:features :js-ffi)
         'document-available? $ %{} 'CodeEntry
           :doc "|Return whether document is present. Use this guard before touching DOM objects so shared code can be checked in both Node.js and browsers. Example: (document-available?) => true"
-          :code $ quote $ defn document-available? () (exists? js/document)
+          :code $ quote $ defn document-available? () (calcit.js/exists? js/document)
           :examples $ [] $ quote (document-available?)
           :ffi $ {} (:backend :js) (:target :browser)
             :js $ {} $ :file |js-ffi-assets/document-available.js
@@ -631,7 +631,7 @@
           :code $ quote $ defn document-title! (title)
             let
                 host $ document-host
-              js-set host :title title
+              calcit.js/js-set host :title title
               , &unit
           :examples $ []
           :schema $ quote $ Fn String (-> Unit) (:features :js-ffi)
@@ -716,8 +716,8 @@
           :doc "|Read one data-* attribute as Option<String> through element.dataset."
           :code $ quote $ defn element-data-get (element key)
             let
-                dataset $ contract/expect-object |element.dataset $ js-get element |dataset
-                value $ js-get dataset key
+                dataset $ contract/expect-object |element.dataset $ calcit.js/js-get element |dataset
+                value $ calcit.js/js-get dataset key
               if (js-nullish? value) None $ Some $ contract/expect-string |element.dataset value
           :examples $ []
           :schema $ quote $ Fn DomElementHost String
@@ -726,14 +726,14 @@
         'element-data-remove! $ %{} 'CodeEntry
           :doc "|Remove one data-* attribute through element.dataset."
           :code $ quote $ defn element-data-remove! (element key)
-            js-delete (js-get element |dataset) key
+            calcit.js/js-delete (calcit.js/js-get element |dataset) key
             , &unit
           :examples $ []
           :schema $ quote $ Fn DomElementHost String (-> Unit) (:features :js-ffi)
         'element-data-set! $ %{} 'CodeEntry
           :doc "|Set one data-* attribute through element.dataset."
           :code $ quote $ defn element-data-set! (element key value)
-            js-set (js-get element |dataset) key value
+            calcit.js/js-set (calcit.js/js-get element |dataset) key value
             , &unit
           :examples $ []
           :schema $ quote $ Fn DomElementHost String String (-> Unit) (:features :js-ffi)
@@ -848,7 +848,7 @@
         'element-scroll-to-bottom! $ %{} 'CodeEntry
           :doc "|Assign checked scrollHeight to scrollTop immediately. Native DOM clamps the value; no smooth scrolling, viewport scroll or exception fallback."
           :code $ quote $ defn element-scroll-to-bottom! (element)
-            js-set element :scroll-top $ element-scroll-height element
+            calcit.js/js-set element :scroll-top $ element-scroll-height element
             , &unit
           :examples $ []
           :ffi $ {} (:backend :js) (:target :browser)
@@ -871,7 +871,7 @@
           :schema $ quote $ Fn DomElementHost Bool (-> Unit) (:features :js-ffi)
         'element-set-class-name! $ %{} 'CodeEntry
           :doc "|Replace one element className through DomElementHost.className."
-          :code $ quote $ defn element-set-class-name! (element class-name) (js-set element :class-name class-name) &unit
+          :code $ quote $ defn element-set-class-name! (element class-name) (calcit.js/js-set element :class-name class-name) &unit
           :examples $ []
           :schema $ quote $ Fn DomElementHost String (-> Unit) (:features :js-ffi)
         'element-set-css-text! $ %{} 'CodeEntry
@@ -879,18 +879,18 @@
           :code $ quote $ defn element-set-css-text! (element text)
             let
                 style $ element-style element
-              js-set style :css-text text
+              calcit.js/js-set style :css-text text
               , &unit
           :examples $ []
           :schema $ quote $ Fn DomElementHost String (-> Unit) (:features :js-ffi)
         'element-set-hidden! $ %{} 'CodeEntry
           :doc "|Toggle one element hidden flag through DomElementHost.hidden."
-          :code $ quote $ defn element-set-hidden! (element hidden) (js-set element :hidden hidden) &unit
+          :code $ quote $ defn element-set-hidden! (element hidden) (calcit.js/js-set element :hidden hidden) &unit
           :examples $ []
           :schema $ quote $ Fn DomElementHost Bool (-> Unit) (:features :js-ffi)
         'element-set-inner-html! $ %{} 'CodeEntry
           :doc "|Replace one element HTML through DomElementHost.innerHTML."
-          :code $ quote $ defn element-set-inner-html! (element html) (js-set element :inner-html html) &unit
+          :code $ quote $ defn element-set-inner-html! (element html) (calcit.js/js-set element :inner-html html) &unit
           :examples $ []
           :schema $ quote $ Fn DomElementHost String (-> Unit) (:features :js-ffi)
         'element-set-placeholder! $ %{} 'CodeEntry
@@ -898,7 +898,7 @@
           :code $ quote $ defn element-set-placeholder! (element text)
             let
                 host $ js-cast element 'js-ffi.browser/DomPlaceholderHost
-              js-set host :placeholder text
+              calcit.js/js-set host :placeholder text
               , &unit
           :examples $ []
           :schema $ quote $ Fn DomElementHost String (-> Unit) (:features :js-ffi)
@@ -910,13 +910,13 @@
         'element-set-style! $ %{} 'CodeEntry
           :doc "|Set one inline CSS property on an element and return Unit."
           :code $ quote $ defn element-set-style! (element property value)
-            aset (.-style element) property value
+            calcit.js/aset (.-style element) property value
             , &unit
           :examples $ []
           :schema $ quote $ Fn DomElementHost String String (-> Unit) (:features :js-ffi)
         'element-set-text-content! $ %{} 'CodeEntry
           :doc "|Replace one element text content through DomElementHost.textContent."
-          :code $ quote $ defn element-set-text-content! (element text) (js-set element :text-content text) &unit
+          :code $ quote $ defn element-set-text-content! (element text) (calcit.js/js-set element :text-content text) &unit
           :examples $ []
           :schema $ quote $ Fn DomElementHost String (-> Unit) (:features :js-ffi)
         'element-set-value! $ %{} 'CodeEntry
@@ -924,7 +924,7 @@
           :code $ quote $ defn element-set-value! (element value)
             let
                 host $ js-cast element 'js-ffi.browser/DomValueHost
-              js-set host :value value
+              calcit.js/js-set host :value value
               , &unit
           :examples $ []
           :schema $ quote $ Fn DomElementHost String (-> Unit) (:features :js-ffi)
@@ -949,7 +949,7 @@
                 kind $ if (js-nullish? style) |nullish $ js/typeof style
               if (= |object kind)
                 let
-                    value $ js-get style key
+                    value $ calcit.js/js-get style key
                   if (js-nullish? value) None $ Some $ contract/expect-string |element.style value
                 raise $ str "|JS FFI contract violation: " |element.style "| expected Object, got " kind
           :examples $ []
@@ -988,7 +988,7 @@
           :doc "|Decode the event target as Option<DomElementHost>; non-element or absent targets yield none."
           :code $ quote $ defn event-target-element (event)
             let
-                target $ unsafe-coerce (js-get event |target) (JsNullish JsObject)
+                target $ unsafe-coerce (calcit.js/js-get event |target) (JsNullish JsObject)
               if (host-kind? |element target)
                 Some $ unsafe-coerce target $ quote js-ffi.browser/DomElementHost
                 , None
@@ -1000,7 +1000,7 @@
           :doc "|Read event.target.value as Option<String>; a null target or a non-String value becomes none and never throws."
           :code $ quote $ defn event-target-value (event)
             let
-                target $ js-get event |target
+                target $ calcit.js/js-get event |target
               if (js-nullish? target) None $ let
                   value $ js/Reflect.get target |value
                 if
@@ -1029,7 +1029,7 @@
         'form-data-create $ %{} 'CodeEntry
           :doc "|Create an empty FormData capability for multipart request bodies."
           :code $ quote $ defn form-data-create ()
-            unsafe-coerce (new js/FormData) FormDataHost
+            unsafe-coerce (calcit.js/new js/FormData) FormDataHost
           :examples $ []
           :ffi $ {} (:backend :js) (:target :browser)
           :schema $ quote $ Fn (-> FormDataHost) (:features :js-ffi)
@@ -1055,7 +1055,7 @@
         'image-create $ %{} 'CodeEntry
           :doc "|Create an empty HTMLImageElement host capability."
           :code $ quote $ defn image-create ()
-            unsafe-coerce (new js/Image) ImageHost
+            unsafe-coerce (calcit.js/new js/Image) ImageHost
           :examples $ []
           :schema $ quote $ Fn (-> ImageHost) (:features :js-ffi)
         'image-decode! $ %{} 'CodeEntry
@@ -1067,7 +1067,7 @@
               :async
             try
               do
-                js-await $ image .decode
+                calcit.js/js-await $ image .decode
                 Result :ok &unit
               fn (error)
                 Result :err $ shared/normalize-error error
@@ -1088,7 +1088,7 @@
           :examples $ []
           :schema $ quote $ Fn ImageHost (-> Number) (:features :js-ffi)
         'image-src! $ %{} 'CodeEntry (:doc "|Set the image source URL.")
-          :code $ quote $ defn image-src! (image src) (js-set image :src src) &unit
+          :code $ quote $ defn image-src! (image src) (calcit.js/js-set image :src src) &unit
           :examples $ []
           :schema $ quote $ Fn ImageHost String (-> Unit) (:features :js-ffi)
         'keyboard-event-host $ %{} 'CodeEntry
@@ -1108,7 +1108,7 @@
         'local-storage-available? $ %{} 'CodeEntry
           :doc "|Return whether localStorage is available. Browsers may deny storage in privacy or sandboxed modes, where merely reading window.localStorage throws a SecurityError; that case returns false instead of throwing, so callers can branch on this Boolean. Example: (local-storage-available?) => true"
           :code $ quote $ defn local-storage-available? ()
-            try (exists? js/localStorage)
+            try (calcit.js/exists? js/localStorage)
               fn (error) false
           :examples $ [] $ quote "(local-storage-available?)"
           :ffi $ {} (:backend :js) (:target :browser)
@@ -1164,7 +1164,7 @@
           :doc "|Create a MouseEvent that preserves the source Event type and compatible initialization fields."
           :code $ quote $ defn mouse-event-from-event (event)
             unsafe-coerce
-              new js/MouseEvent (event :event-type) event
+              calcit.js/new js/MouseEvent (event :event-type) event
               quote js-ffi.browser/EventHost
           :examples $ []
           :schema $ quote $ Fn EventHost (-> EventHost) (:features :js-ffi)
@@ -1182,7 +1182,7 @@
               :features :js-ffi
               :async
             try
-              Result :ok $ contract/expect-string |Notification.requestPermission $ js-await (js/Notification.requestPermission)
+              Result :ok $ contract/expect-string |Notification.requestPermission $ calcit.js/js-await (js/Notification.requestPermission)
               fn (error)
                 Result :err $ shared/normalize-error error
           :examples $ []
@@ -1305,7 +1305,7 @@
           :code $ quote $ defn session-storage-get (key)
             let
                 raw $ try
-                  if (exists? js/sessionStorage) (js/sessionStorage.getItem key) js/undefined
+                  if (calcit.js/exists? js/sessionStorage) (js/sessionStorage.getItem key) js/undefined
                   fn (error) js/undefined
                 kind $ js/typeof raw
               if
@@ -1321,7 +1321,7 @@
           :doc "|Write a String key/value pair to sessionStorage and return Unit. Unavailable storage is skipped; a full storage quota still raises the host QuotaExceededError."
           :code $ quote $ defn session-storage-set! (key value)
             when
-              try (exists? js/sessionStorage)
+              try (calcit.js/exists? js/sessionStorage)
                 fn (error) false
               js/sessionStorage.setItem key value
             , &unit
@@ -1332,7 +1332,7 @@
           :code $ quote $ defn set-before-unload! (callback)
             let
                 host-window $ window-host
-              js-set host-window :on-before-unload callback
+              calcit.js/js-set host-window :on-before-unload callback
               , &unit
           :examples $ []
           :schema $ quote $ Fn
@@ -1370,7 +1370,7 @@
         'speech-synthesis-speak! $ %{} 'CodeEntry
           :doc "|Speak one String through the browser SpeechSynthesis API."
           :code $ quote $ defn speech-synthesis-speak! (text)
-            js/speechSynthesis.speak $ new js/SpeechSynthesisUtterance text
+            js/speechSynthesis.speak $ calcit.js/new js/SpeechSynthesisUtterance text
             , &unit
           :examples $ []
           :schema $ quote $ Fn String (-> Unit) (:features :js-ffi)
@@ -1485,18 +1485,18 @@
         'web-socket-create $ %{} 'CodeEntry
           :doc "|Create a WebSocket connection to the given ws:// or wss:// URL."
           :code $ quote $ defn web-socket-create (url)
-            unsafe-coerce (new js/WebSocket url) WebSocketHost
+            unsafe-coerce (calcit.js/new js/WebSocket url) WebSocketHost
           :examples $ []
           :schema $ quote $ Fn String (-> WebSocketHost) (:features :js-ffi)
         'web-socket-on-close! $ %{} 'CodeEntry (:doc "|Install a typed close-event callback.")
-          :code $ quote $ defn web-socket-on-close! (socket callback) (js-set socket :on-close callback) &unit
+          :code $ quote $ defn web-socket-on-close! (socket callback) (calcit.js/js-set socket :on-close callback) &unit
           :examples $ []
           :schema $ quote $ Fn WebSocketHost
             Fn EventHost $ -> Unit
             -> Unit
             :features :js-ffi
         'web-socket-on-error! $ %{} 'CodeEntry (:doc "|Install a typed error-event callback.")
-          :code $ quote $ defn web-socket-on-error! (socket callback) (js-set socket :on-error callback) &unit
+          :code $ quote $ defn web-socket-on-error! (socket callback) (calcit.js/js-set socket :on-error callback) &unit
           :examples $ []
           :schema $ quote $ Fn WebSocketHost
             Fn EventHost $ -> Unit
@@ -1505,8 +1505,8 @@
         'web-socket-on-message! $ %{} 'CodeEntry
           :doc "|Install a callback receiving each incoming message decoded as String."
           :code $ quote $ defn web-socket-on-message! (socket callback)
-            js-set socket :on-message $ fn (event)
-              callback $ contract/expect-string |ws.message $ js-get event |data
+            calcit.js/js-set socket :on-message $ fn (event)
+              callback $ contract/expect-string |ws.message $ calcit.js/js-get event |data
             , &unit
           :examples $ []
           :schema $ quote $ Fn WebSocketHost
@@ -1514,7 +1514,7 @@
             -> Unit
             :features :js-ffi
         'web-socket-on-open! $ %{} 'CodeEntry (:doc "|Install a typed open-event callback.")
-          :code $ quote $ defn web-socket-on-open! (socket callback) (js-set socket :on-open callback) &unit
+          :code $ quote $ defn web-socket-on-open! (socket callback) (calcit.js/js-set socket :on-open callback) &unit
           :examples $ []
           :schema $ quote $ Fn WebSocketHost
             Fn EventHost $ -> Unit
@@ -1682,8 +1682,8 @@
           :code $ quote $ defn dom-canvas-create (width height)
             let
                 surface $ js-cast (js-ffi.browser/create-element |canvas) 'CanvasSurfaceHost
-              js-set surface :width width
-              js-set surface :height height
+              calcit.js/js-set surface :width width
+              calcit.js/js-set surface :height height
               , surface
           :examples $ []
           :schema $ quote $ Fn Number Number (-> CanvasSurfaceHost) (:features :js-ffi)
@@ -1725,7 +1725,7 @@
           :code $ quote $ defn fill-solid-rect! (context x y width height fill-style)
             hint-fn $ Fn CanvasContextHost Number Number Number Number String (-> Unit) (:features :js-ffi)
             context .save!
-            js-set context :fill-style fill-style
+            calcit.js/js-set context :fill-style fill-style
             context .fill-rect! x y width height
             context .restore!
             , &unit
@@ -1740,7 +1740,7 @@
             context .begin-path!
             context .rect! (:x clip) (:y clip) (:width clip) (:height clip)
             context .clip!
-            js-set context :fill-style fill-style
+            calcit.js/js-set context :fill-style fill-style
             context .fill-rect! (:x rect) (:y rect) (:width rect) (:height rect)
             context .restore!
             , &unit
@@ -1755,7 +1755,7 @@
         'offscreen-canvas-create $ %{} 'CodeEntry
           :doc "|创建原生OffscreenCanvas；宽高转换、异常及支持边界保持平台语义，不自动回退DOM。"
           :code $ quote $ defn offscreen-canvas-create (width height)
-            js-cast (new js/OffscreenCanvas width height) 'CanvasSurfaceHost
+            js-cast (calcit.js/new js/OffscreenCanvas width height) 'CanvasSurfaceHost
           :examples $ []
           :schema $ quote $ Fn Number Number (-> CanvasSurfaceHost) (:features :js-ffi)
         'surface-2d-context $ %{} 'CodeEntry
@@ -1826,7 +1826,7 @@
         'object-field $ %{} 'CodeEntry
           :doc "|Read one named field from an opaque JavaScript object after checking the receiver. The result remains JsNullish<JsObject>; pass it through an expect primitive guard or explicitly normalize absence before returning concrete data."
           :code $ quote $ defn object-field (label object key)
-            aget (expect-object label object) key
+            calcit.js/aget (expect-object label object) key
           :examples $ []
           :schema $ quote $ Fn String T String
             -> $ JsNullish JsObject
@@ -1946,7 +1946,7 @@
                 < index $ argv-count
               let
                   argv $ contract/expect-object |process.argv js/process.argv
-                  value $ aget argv index
+                  value $ calcit.js/aget argv index
                 if (js-present? value)
                   Some $ contract/expect-string |process.argv[index] value
                   , None
@@ -2002,7 +2002,7 @@
           :code $ quote $ defn env-get (key)
             let
                 env $ contract/expect-object |process.env js/process.env
-                raw $ js-get env key
+                raw $ calcit.js/js-get env key
               if (js-nullish? raw) None $ Some $ contract/expect-string (str |process.env[ key |]) raw
           :examples $ []
           :schema $ quote $ Fn String
@@ -2220,7 +2220,7 @@
               :features :js-ffi
               :async
             try
-              Result :ok $ contract/expect-string |fs.promises.readFile $ js-await (fs-promises/readFile file-path |utf8)
+              Result :ok $ contract/expect-string |fs.promises.readFile $ calcit.js/js-await (fs-promises/readFile file-path |utf8)
               fn (error)
                 Result :err $ shared/normalize-error error
           :examples $ []
@@ -2245,7 +2245,7 @@
           :doc "|Collect a Node request body into UTF-8 text and resolve a PromiseHost, optionally invoking a callback."
           :code $ quote $ defn request-body-text (request callback)
             unsafe-coerce
-              new js/Promise $ fn (resolve reject)
+              calcit.js/new js/Promise $ fn (resolve reject)
                 let
                     body-text-ref $ ref |
                   request .set-encoding! |utf8
@@ -2392,7 +2392,7 @@
               :async
             try
               do
-                js-await $ fs-promises/writeFile file-path text |utf8
+                calcit.js/js-await $ fs-promises/writeFile file-path text |utf8
                 Result :ok &unit
               fn (error)
                 Result :err $ shared/normalize-error error
@@ -2632,7 +2632,7 @@
         'abort-controller-create $ %{} 'CodeEntry
           :doc "|Construct a native AbortController and retain its typed host identity. Invalid constructor inputs raise host exceptions."
           :code $ quote $ defn abort-controller-create ()
-            unsafe-coerce (new js/AbortController) AbortControllerHost
+            unsafe-coerce (calcit.js/new js/AbortController) AbortControllerHost
           :examples $ []
           :ffi $ {} $ :backend :js
           :schema $ quote $ Fn (-> AbortControllerHost) (:features :js-ffi)
@@ -2660,7 +2660,7 @@
                 binary $ contract/expect-string |atob $ js/atob text
                 bytes $ js/Uint8Array.from binary $ fn (char index)
                   js/Reflect.apply js/String.prototype.charCodeAt char $ js/Array.of 0
-                decoder $ new js/TextDecoder |utf-8 $ js-object (:fatal true)
+                decoder $ calcit.js/new js/TextDecoder |utf-8 $ js-object (:fatal true)
               contract/expect-string |TextDecoder.decode $ js/Reflect.apply (js/Reflect.get decoder |decode) decoder $ js/Array.of bytes
           :examples $ [] $ quote (base64-decode |aGVsbG8=)
           :ffi $ {} $ :backend :js
@@ -2669,7 +2669,7 @@
           :doc "|Encode a String as standard padded Base64 over its UTF-8 bytes using TextEncoder."
           :code $ quote $ defn base64-encode (text)
             let
-                encoder $ new js/TextEncoder
+                encoder $ calcit.js/new js/TextEncoder
                 bytes $ js/Reflect.apply (js/Reflect.get encoder |encode) encoder $ js/Array.of text
                 chars $ js/Array.from bytes $ fn (byte index) (js/String.fromCharCode byte)
                 binary $ js/Reflect.apply (js/Reflect.get chars |join) chars $ js/Array.of |
@@ -2733,7 +2733,7 @@
             if
               and (>= timestamp -8640000000000000) (<= timestamp 8640000000000000)
               let
-                  date $ unsafe-coerce (new js/Date timestamp) DateHost
+                  date $ unsafe-coerce (calcit.js/new js/Date timestamp) DateHost
                   validated-timestamp $ date .get-time
                 if (= validated-timestamp validated-timestamp) date $ raise $ str "|JS FFI contract violation: date-from-ms expected a valid Date timestamp, got " timestamp
               raise $ str "|JS FFI contract violation: date-from-ms expected a finite in-range timestamp, got " timestamp
@@ -2750,7 +2750,7 @@
         'date-now-snapshot $ %{} 'CodeEntry
           :doc "|Create a host Date and immediately normalize it to DateSnapshot in browser or Node."
           :code $ quote $ defn date-now-snapshot ()
-            date-snapshot $ unsafe-coerce (new js/Date) DateHost
+            date-snapshot $ unsafe-coerce (calcit.js/new js/Date) DateHost
           :examples $ [] $ quote (date-now-snapshot)
           :schema $ quote $ Fn (-> DateSnapshot) (:features :js-ffi)
         'date-snapshot $ %{} 'CodeEntry
@@ -2784,7 +2784,7 @@
                 method-label $ http-method-label method
               try
                 Result :ok $ response-host $ js-ffi.contract/expect-object |fetch.response
-                  js-await $ if (body .some?)
+                  calcit.js/js-await $ if (body .some?)
                     js/fetch url $ js-object (:method method-label) (:headers headers)
                       :body $ body .unwrap
                     js/fetch url $ js-object (:method method-label) (:headers headers)
@@ -2803,7 +2803,7 @@
               :async
             try
               Result :ok $ response-host $ js-ffi.contract/expect-object |fetch.response
-                js-await $ js/fetch url
+                calcit.js/js-await $ js/fetch url
               fn (error)
                 Result :err $ normalize-error error
           :examples $ []
@@ -2820,7 +2820,7 @@
         'headers-create $ %{} 'CodeEntry
           :doc "|Construct a native Headers and retain its typed host identity. Invalid constructor inputs raise host exceptions."
           :code $ quote $ defn headers-create ()
-            unsafe-coerce (new js/Headers) HeadersHost
+            unsafe-coerce (calcit.js/new js/Headers) HeadersHost
           :examples $ []
           :ffi $ {} $ :backend :js
           :schema $ quote $ Fn (-> HeadersHost) (:features :js-ffi)
@@ -2908,7 +2908,7 @@
         'promise-create $ %{} 'CodeEntry
           :doc "|Create a PromiseHost from an executor with typed resolve and reject callbacks. The host handle does not retain awaited payload evidence; decode observer inputs at the host boundary."
           :code $ quote $ defn promise-create (executor)
-            unsafe-coerce (new js/Promise executor) PromiseHost
+            unsafe-coerce (calcit.js/new js/Promise executor) PromiseHost
           :examples $ []
           :schema $ quote $ Fn
             Fn
@@ -2986,9 +2986,9 @@
           :code $ quote $ defn regex-create (pattern flags)
             match flags
               (:some f)
-                js-cast (new js/RegExp pattern f) 'RegExpHost
+                js-cast (calcit.js/new js/RegExp pattern f) 'RegExpHost
               (:none)
-                js-cast (new js/RegExp pattern) 'RegExpHost
+                js-cast (calcit.js/new js/RegExp pattern) 'RegExpHost
           :examples $ []
           :ffi $ {} $ :backend :js
           :schema $ quote $ Fn String (Option String) (-> RegExpHost) (:features :js-ffi)
@@ -3007,7 +3007,7 @@
                 method $ js/Reflect.get js/String.prototype |match
                 result $ js/Reflect.apply method input $ js/Array.of regex
               if (js-nullish? result) None $ Some $ contract/expect-string |String.prototype.match[0]
-                aget (contract/expect-object |String.prototype.match result) 0
+                calcit.js/aget (contract/expect-object |String.prototype.match result) 0
           :examples $ []
           :ffi $ {} $ :backend :js
           :schema $ quote $ Fn String RegExpHost
@@ -3114,7 +3114,7 @@
               :async
             try
               let
-                  text $ js-await $ response .text
+                  text $ calcit.js/js-await $ response .text
                 Result :ok $ contract/expect-object |response.json $ js/JSON.parse (contract/expect-string |response.text text)
               fn (error)
                 Result :err $ normalize-error error
@@ -3130,7 +3130,7 @@
               :features :js-ffi
               :async
             try
-              Result :ok $ contract/expect-string |Response.text $ js-await (response .text)
+              Result :ok $ contract/expect-string |Response.text $ calcit.js/js-await (response .text)
               fn (error)
                 Result :err $ normalize-error error
           :examples $ []
@@ -3176,7 +3176,7 @@
         'search-params-create $ %{} 'CodeEntry
           :doc "|Construct a native URLSearchParams and retain its typed host identity. Invalid constructor inputs raise host exceptions."
           :code $ quote $ defn search-params-create (query)
-            js-cast (new js/URLSearchParams query) 'UrlSearchParamsHost
+            js-cast (calcit.js/new js/URLSearchParams query) 'UrlSearchParamsHost
           :examples $ []
           :ffi $ {} $ :backend :js
           :schema $ quote $ Fn String (-> UrlSearchParamsHost) (:features :js-ffi)
@@ -3229,7 +3229,7 @@
         'url-create $ %{} 'CodeEntry
           :doc "|Construct a native URL and retain its typed host identity. Invalid constructor inputs raise host exceptions."
           :code $ quote $ defn url-create (input base)
-            unsafe-coerce (new js/URL input base) UrlHost
+            unsafe-coerce (calcit.js/new js/URL input base) UrlHost
           :examples $ []
           :ffi $ {} $ :backend :js
           :schema $ quote $ Fn String String (-> UrlHost) (:features :js-ffi)
@@ -3373,7 +3373,7 @@
                 <= usage 0
                 > usage 1023
               raise |WebGPU.buffer.usage-must-be-a-nonzero-known-bitmask
-            internal/buffer-host $ device .create-buffer $ &js-object :size size :usage usage :mappedAtCreation false
+            internal/buffer-host $ device .create-buffer $ calcit.js/&js-object :size size :usage usage :mappedAtCreation false
           :examples $ []
           :ffi $ {} (:backend :js) (:target :browser)
           :schema $ quote $ Fn DeviceHost Number Number (-> BufferHost) (:features :js-ffi)
@@ -3392,7 +3392,7 @@
         'gpu $ %{} 'CodeEntry
           :doc "|Return Option<GpuHost>. Absence (including non-browser/insecure hosts) is none; malformed non-null capabilities raise a contract violation."
           :code $ quote $ defn gpu ()
-            if (exists? js/navigator)
+            if (calcit.js/exists? js/navigator)
               let
                   value $ contract/object-field |navigator js/navigator |gpu
                 if (js-nullish? value) None $ Some $ internal/gpu-host value
@@ -3434,7 +3434,7 @@
           :doc "|Request a default adapter. Callback receives none if unavailable. Promise rejection/decoder failure goes to failed! as String. No Promise is exposed as an adapter."
           :code $ quote $ defn request-adapter! (gpu ready! failed!)
             internal/observe!
-              gpu .request-adapter $ &js-object
+              gpu .request-adapter $ calcit.js/&js-object
               fn (value)
                 if (js-nullish? value) (ready! None)
                   ready! $ Some $ internal/adapter-host value
@@ -3450,7 +3450,7 @@
           :doc "|Request a default device once per adapter. No extra features or limits are requested. Register device loss separately; successful allocation does not imply an indefinitely usable device."
           :code $ quote $ defn request-device! (adapter ready! failed!)
             internal/observe!
-              adapter .request-device $ &js-object
+              adapter .request-device $ calcit.js/&js-object
               fn (value)
                 ready! $ internal/device-host value
               , failed!
@@ -3513,7 +3513,7 @@
             hint-fn $ Fn (JsNullish NavigatorHost) (-> DeviceProbe) (:features :js-ffi) (:async)
             let
                 probe $ unsafe-coerce probeWebGpuDevice $ Fn (JsNullish js-ffi.webgpu-capabilities/NavigatorHost) (-> JsObject) (:async)
-                result $ js-await $ probe navigator-host
+                result $ calcit.js/js-await $ probe navigator-host
                 kind $ contract/expect-string |WebGPU.probe.kind $ contract/object-field |WebGPU.probe result |kind
               if (= kind |ready)
                 DeviceProbe :ready $ unsafe-coerce result ReadyDeviceHost
