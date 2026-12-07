@@ -96,7 +96,7 @@
             :dataset 'JsObject
             :style 'js-ffi.browser/StyleHost
             :parent-element $ JsNullish js-ffi.browser/DomElementHost
-            .append-child! $ Fn T T (-> T) (:generics T)
+            .append-child! $ Fn T T (-> js-ffi.browser/DomElementHost) (:generics T)
             .clone-node $ Fn js-ffi.browser/DomElementHost Bool $ -> js-ffi.browser/DomElementHost
             .remove! $ Fn js-ffi.browser/DomElementHost $ -> Unit
             .matches? $ Fn js-ffi.browser/DomElementHost String $ -> Bool
@@ -1506,7 +1506,8 @@
           :doc "|Install a callback receiving each incoming message decoded as String."
           :code $ quote $ defn web-socket-on-message! (socket callback)
             calcit.js/js-set socket :on-message $ fn (event)
-              callback $ contract/expect-string |ws.message $ calcit.js/js-get event |data
+              hint-fn $ Fn EventHost (-> Unit) (:features :js-ffi)
+              callback $ contract/expect-string |ws.message $ contract/object-field |ws.message event |data
             , &unit
           :examples $ []
           :schema $ quote $ Fn WebSocketHost
@@ -2064,6 +2065,7 @@
           :code $ quote $ defn http-get! (url callback)
             unsafe-coerce
               http/get url $ fn (raw-response)
+                hint-fn $ Fn JsObject $ -> Unit
                 callback $ unsafe-coerce raw-response NodeIncomingResponseHost
               , JsObject
           :examples $ []
@@ -2185,7 +2187,7 @@
           :doc "|Synchronous node:fs.readdirSync adapter returning entry names as List<String>; filesystem failures raise the original host exception and a non-String entry raises a contract violation."
           :code $ quote $ defn read-dir! (dir-path)
             let
-                entries $ fs/readdirSync dir-path
+                entries $ contract/expect-object |fs.readdirSync $ fs/readdirSync dir-path
               if
                 contract/expect-bool |Array.isArray $ js/Array.isArray entries
                 map
@@ -2244,22 +2246,26 @@
         'request-body-text $ %{} 'CodeEntry
           :doc "|Collect a Node request body into UTF-8 text and resolve a PromiseHost, optionally invoking a callback."
           :code $ quote $ defn request-body-text (request callback)
-            unsafe-coerce
-              calcit.js/new js/Promise $ fn (resolve reject)
-                let
-                    body-text-ref $ ref |
-                  request .set-encoding! |utf8
-                  request .on! |error $ fn (error) (reject error) &unit
-                  request .on! |data $ fn (data) (swap! body-text-ref str data) &unit
-                  request .on! |end $ fn (& _args)
-                    let
-                        text @body-text-ref
-                      match callback
-                        (:some cb) (cb text)
-                        (:none) &unit
-                      resolve text
-                    , &unit
-              , 'js-ffi.shared/PromiseHost
+            shared/promise-create $ fn (resolve reject)
+              hint-fn $ Fn
+                Fn String $ -> Unit
+                Fn JsObject $ -> Unit
+                -> Unit
+                :features :js-ffi
+              let
+                  body-text-ref $ ref |
+                request .set-encoding! |utf8
+                request .on! |error $ fn (error) (reject error) &unit
+                request .on! |data $ fn (data) (swap! body-text-ref str data) &unit
+                request .on! |end $ fn (_end)
+                  let
+                      text @body-text-ref
+                    match callback
+                      (:some cb) (cb text)
+                      (:none) &unit
+                    resolve text
+                  , &unit
+                , &unit
           :examples $ []
           :ffi $ {} (:backend :js) (:target :node)
           :schema $ quote $ Fn NodeRequestHost
@@ -2283,7 +2289,7 @@
                 body-text-ref $ ref |
               response .set-encoding! |utf8
               response .on! |data $ fn (chunk) (swap! body-text-ref str chunk) &unit
-              response .on! |end $ fn (& _args) (callback @body-text-ref) &unit
+              response .on! |end $ fn (_end) (callback @body-text-ref) &unit
             , &unit
           :examples $ []
           :ffi $ {} (:backend :js) (:target :node)
@@ -2658,7 +2664,10 @@
           :code $ quote $ defn base64-decode (text)
             let
                 binary $ contract/expect-string |atob $ js/atob text
-                bytes $ js/Uint8Array.from binary $ fn (char index)
+                bytes $ js/Uint8Array.from binary $ fn (char _index)
+                  hint-fn $ Fn JsObject Number
+                    -> $ JsNullish JsObject
+                    :features :js-ffi
                   js/Reflect.apply js/String.prototype.charCodeAt char $ js/Array.of 0
                 decoder $ calcit.js/new js/TextDecoder |utf-8 $ js-object (:fatal true)
               contract/expect-string |TextDecoder.decode $ js/Reflect.apply (js/Reflect.get decoder |decode) decoder $ js/Array.of bytes
@@ -2671,7 +2680,11 @@
             let
                 encoder $ calcit.js/new js/TextEncoder
                 bytes $ js/Reflect.apply (js/Reflect.get encoder |encode) encoder $ js/Array.of text
-                chars $ js/Array.from bytes $ fn (byte index) (js/String.fromCharCode byte)
+                chars $ js/Array.from bytes $ fn (byte _index)
+                  hint-fn $ Fn Number Number
+                    -> $ JsNullish JsObject
+                    :features :js-ffi
+                  js/String.fromCharCode byte
                 binary $ js/Reflect.apply (js/Reflect.get chars |join) chars $ js/Array.of |
               contract/expect-string |btoa $ js/btoa binary
           :examples $ [] $ quote (base64-encode |hello)
@@ -3033,7 +3046,9 @@
                         and has-groups? $ < total 3
                         raise |RegExp.replace-args
                         , &unit
-                      _check-groups-obj $ if has-groups? (contract/expect-object |RegExp.named-groups last-item) &unit
+                      _check-groups-obj $ if has-groups?
+                        do (contract/expect-object |RegExp.named-groups last-item) &unit
+                        , &unit
                       capture-end $ if has-groups? (- total 3) (- total 2)
                       input-raw $ if has-groups?
                         .unwrap $ nth args $ - total 2
