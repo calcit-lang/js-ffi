@@ -81,8 +81,8 @@ try {
   writeFileSync(join(sandbox, "sub", "inner.txt"), "x");
   utimesSync(file, new Date(1_700_000_000_000), new Date(1_700_000_000_000));
 
-  assert.deepEqual(read_dir_$x_(sandbox).toArray().sort(), ["note.txt", "sub"]);
-  assert.deepEqual(read_dir_$x_(join(sandbox, "sub")).toArray(), ["inner.txt"]);
+  assert.deepEqual([...read_dir_$x_(sandbox)].sort(), ["note.txt", "sub"]);
+  assert.deepEqual(read_dir_$x_(join(sandbox, "sub")), ["inner.txt"]);
   assert.throws(() => read_dir_$x_(join(sandbox, "missing")), /ENOENT/);
   assert.throws(() => read_dir_$x_(file), /ENOTDIR/);
 

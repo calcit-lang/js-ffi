@@ -1,7 +1,6 @@
 import * as gpu from '../js-out/js-ffi.webgpu.mjs';
 import * as internal from '../js-out/js-ffi.webgpu-internal.mjs';
 import { buffer_lifecycle } from '../js-out/js-ffi.webgpu-example.mjs';
-import { newTag } from '@calcit/procs';
 import { option_$o_none_$q_ as isNone, option_$o_unwrap as unwrap } from '../js-out/calcit.core.mjs';
 
 // Deterministic boundary tests, not a substitute for a real GPU smoke test.
@@ -83,8 +82,8 @@ export async function testWebGpu(a) {
   a.equal(unwrap(await result((ok, fail) => gpu.pop_error_scope_$x_({...device, popErrorScope: () => Promise.resolve({message: 'bad buffer'})}, ok, fail))), 'bad buffer');
   a.equal((await failure((ok, fail) => gpu.pop_error_scope_$x_({...device, popErrorScope: () => Promise.reject(new Error('empty stack'))}, ok, fail))).includes('empty stack'), true);
   const lost = await result((ok, fail) => gpu.watch_device_lost_$x_(device, ok, fail));
-  a.equal(lost.get(newTag('reason')), 'destroyed');
-  a.equal(lost.get(newTag('message')), 'explicit cleanup');
+  a.equal(lost.reason, 'destroyed');
+  a.equal(lost.message, 'explicit cleanup');
   a.equal((await failure((ok, fail) => gpu.watch_device_lost_$x_({...device, lost: Promise.resolve({reason: 42})}, ok, fail))).includes('GPUDeviceLostInfo'), true);
   a.equal(gpu.destroy_buffer_$x_(buffer), undefined);
   a.equal(destroyedBuffer, 1);

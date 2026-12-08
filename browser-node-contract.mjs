@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 
-import { _$n__$M_ as calcitMap } from "@calcit/procs";
+const calcitMap = (k, v) => new Map([[k, v]]);
 import {
   child_element_at,
   document_append_body_$x_,
@@ -190,7 +190,7 @@ assert.throws(() => element_has_class_$q_({ classList: { contains: () => 1 } }, 
 assert.throws(() => element_class_toggle_$x_({ classList: { toggle: () => "yes" } }, "x"), /element\.classList\.toggle expected Bool, got string/);
 
 const rect = element_bounding_rect({ getBoundingClientRect: () => ({ x: 1, y: 2, width: 30, height: 40 }) });
-assert.deepEqual(["x", "y", "width", "height"].map(key => rect.get(key)), [1, 2, 30, 40]);
+assert.deepEqual(["x", "y", "width", "height"].map(key => rect[key]), [1, 2, 30, 40]);
 assert.throws(() => element_bounding_rect({ getBoundingClientRect: () => ({ x: "1", y: 2, width: 3, height: 4 }) }), /rect\.x expected Number, got string/);
 assert.throws(() => element_bounding_rect({ getBoundingClientRect: () => null }), /expected Object, got nullish/);
 

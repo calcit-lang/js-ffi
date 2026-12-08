@@ -60,11 +60,11 @@ export async function run() {
   await testCalcitWebGpuCapabilities(a);
   const webgpu = await smokeWebGpu(a);
   const capability = await probeCalcitWebGpuDevice(navigator);
-  if (capability.tag.value === 'ready') {
-    a.equal(['rgba8unorm', 'bgra8unorm'].includes(capability.extra[0].format), true);
-    a.equal(capability.extra[0].release(), true);
+  if (capability.tag === 'ready') {
+    a.equal(['rgba8unorm', 'bgra8unorm'].includes(capability.fields[0].format), true);
+    a.equal(capability.fields[0].release(), true);
   } else {
-    a.equal(['unavailable', 'failed'].includes(capability.tag.value), true);
+    a.equal(['unavailable', 'failed'].includes(capability.tag), true);
   }
   await testShared(a);
   const primitiveCanvas = document.createElement('canvas');
@@ -99,10 +99,10 @@ export async function run() {
   a.equal(scopedContext.fillStyle, '#ffffff');
   const fetched = await shared.fetch_response(new URL('/tests/fixtures/async-body.txt', location.href).href);
   a.equal(isOk(fetched), true);
-  const body = await shared.response_text(fetched.extra[0]);
+  const body = await shared.response_text(fetched.fields[0]);
   a.equal(isOk(body), true);
-  a.equal(body.extra[0], 'browser async body\n');
-  a.equal(isErr(await shared.response_text(fetched.extra[0])), true);
+  a.equal(body.fields[0], 'browser async body\n');
+  a.equal(isErr(await shared.response_text(fetched.fields[0])), true);
   a.equal(isErr(await shared.response_text({ text() { throw new Error('sync body failure'); } })), true);
   a.equal(isErr(await shared.response_text({ text() { return Promise.reject(new Error('async body failure')); } })), true);
   a.equal(query_string('中文 +&'), 'page=1&q=%E4%B8%AD%E6%96%87+%2B%26');
@@ -145,7 +145,7 @@ export async function run() {
     a.equal(browser.element_select_$x_(browser.selectable_element_host(textarea)), undefined);
     a.equal(textarea.selectionStart, 0);
     a.equal(textarea.selectionEnd, textarea.value.length);
-    const selectionFields = snapshot => Object.fromEntries(snapshot.fields.map((field, i) => [field.value, snapshot.values[i]]));
+    const selectionFields = snapshot => snapshot;
     textarea.value = '中🐈文';
     textarea.setSelectionRange(1, 3);
     a.equal(browser.text_selection_host(textarea), textarea);
@@ -269,23 +269,23 @@ export async function run() {
   a.equal(documentEvents, 1);
   a.equal(unwrap(browser.query_selector('body')), document.body);
   a.equal(isNone(browser.query_selector('#js-ffi-missing-element')), true);
-  a.equal(browser.document_ready_state().tag.value, browser.decode_document_ready_state(document.readyState).tag.value);
-  a.equal(browser.visibility_state().tag.value, browser.decode_visibility_state(document.visibilityState).tag.value);
+  a.equal(browser.document_ready_state().tag, browser.decode_document_ready_state(document.readyState).tag);
+  a.equal(browser.visibility_state().tag, browser.decode_visibility_state(document.visibilityState).tag);
   for (const [decode, states] of [
     [browser.decode_document_ready_state, ['loading', 'interactive', 'complete']],
     [browser.decode_visibility_state, ['visible', 'hidden', 'prerender']],
   ]) {
-    for (const state of states) a.equal(decode(state).tag.value, state);
+    for (const state of states) a.equal(decode(state).tag, state);
     for (const state of ['future-state', '']) {
       const decoded = decode(state);
-      a.equal(decoded.tag.value, 'unknown');
-      a.equal(decoded.extra[0], state);
+      a.equal(decoded.tag, 'unknown');
+      a.equal(decoded.fields[0], state);
     }
   }
   a.equal(unwrap(browser.document_element()), document.documentElement);
   a.equal(unwrap(browser.document_body()), document.body);
   a.equal(browser.location_host(), location);
-  const locationField = (snapshot, name) => snapshot.values[snapshot.fields.findIndex(field => field.value === name)];
+  const locationField = (snapshot, name) => snapshot[name];
   const locationSnapshot = browser.location_snapshot();
   a.equal(locationField(locationSnapshot, 'href'), location.href);
   a.equal(locationField(locationSnapshot, 'origin'), location.origin);
@@ -343,7 +343,7 @@ export async function run() {
   a.equal(blob.size, 6);
   const blobText = await browser.blob_text(blob);
   a.equal(isOk(blobText), true);
-  a.equal(blobText.extra[0], '你好');
+  a.equal(blobText.fields[0], '你好');
   const objectUrl = browser.object_url_create(blob);
   a.equal(typeof objectUrl, 'string');
   a.equal(browser.object_url_revoke_$x_(objectUrl), undefined);
