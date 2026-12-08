@@ -1811,7 +1811,7 @@
                   &let
                     calcit-kind $ type-of value
                     if
-                      or (= calcit-kind :js-object) (= calcit-kind :buffer)
+                      or (= calcit-kind :js-object) (= calcit-kind :buffer) (= calcit-kind :list)
                       unsafe-coerce value JsObject
                       raise $ str "|JS FFI contract violation: " label "| expected host Object, got Calcit value " calcit-kind
                   raise $ str "|JS FFI contract violation: " label "| expected Object, got " kind

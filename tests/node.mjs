@@ -8,11 +8,10 @@ import * as node from '../js-out/js-ffi.node.mjs';
 import { path_label as pathLabel } from '../js-out/js-ffi.node-test.mjs';
 import * as shared from '../js-out/js-ffi.shared.mjs';
 import { result_$o_err_$q_ as isErr, result_$o_ok_$q_ as isOk, option_$o_unwrap as unwrap, option_$o_none_$q_ as isNone, option_$o_some_$q_ as isSome, nil__GT_option as nilToOption } from '../js-out/calcit.core.mjs';
-import * as procs from '@calcit/procs';
 import { assertions, testShared } from './shared.mjs';
 import { testWebGpuCapabilities } from './webgpu-capabilities.mjs';
 
-const structField = (value, name) => value.values[value.fields.findIndex(field => field.value === name)];
+const structField = (value, name) => value[name];
 
 test('shared Web API adapters on Node', async () => {
   const a = assertions();
@@ -179,10 +178,10 @@ test('checked async fetch, Response body and filesystem adapters', async () => {
     try {
       const fetched = await shared.fetch_response(url);
       a.equal(isOk(fetched), true);
-      const response = fetched.extra[0];
+      const response = fetched.fields[0];
       const body = await shared.response_text(response);
       a.equal(isOk(body), true);
-      a.equal(body.extra[0], '本地响应\n');
+      a.equal(body.fields[0], '本地响应\n');
       const consumed = await shared.response_text(response);
       a.equal(isErr(consumed), true);
 
@@ -216,7 +215,7 @@ test('checked async fetch, Response body and filesystem adapters', async () => {
         a.equal(isOk(await node.write_text_async_$x_(file, '异步文件\n')), true);
         const read = await node.read_text_async_$x_(file);
         a.equal(isOk(read), true);
-        a.equal(read.extra[0], '异步文件\n');
+        a.equal(read.fields[0], '异步文件\n');
         a.equal(isErr(await node.read_text_async_$x_(path.join(root, 'missing.txt'))), true);
       } finally {
         fs.rmSync(root, { recursive: true, force: true });
@@ -235,8 +234,7 @@ test('checked async fetch, Response body and filesystem adapters', async () => {
 
 test('shared fetch-request sends method, headers and optional body', async () => {
   const a = assertions();
-  const tags = procs.init_tags(['get', 'post', 'put', 'patch', 'delete', 'head', 'options']);
-  const postMethod = procs._PCT__$o__$o_(shared.HttpMethod, tags.post);
+  const postMethod = Object.freeze({ __enum: 'js-ffi.shared/HttpMethod', tag: 'post', fields: [] });
   const server = createServer((request, response) => {
     let body = '';
     request.on('data', chunk => { body += chunk; });
@@ -252,13 +250,13 @@ test('shared fetch-request sends method, headers and optional body', async () =>
     a.equal(shared.headers_set_$x_(headers, 'X-Test', 'yes'), undefined);
     const withBody = await shared.fetch_request(url, postMethod, headers, nilToOption('payload'));
     a.equal(isOk(withBody), true);
-    const body = await shared.response_text(withBody.extra[0]);
+    const body = await shared.response_text(withBody.fields[0]);
     a.equal(isOk(body), true);
-    a.equal(body.extra[0], 'POST:yes:payload');
+    a.equal(body.fields[0], 'POST:yes:payload');
     const withoutBody = await shared.fetch_request(url, postMethod, headers, nilToOption(null));
     a.equal(isOk(withoutBody), true);
-    const empty = await shared.response_text(withoutBody.extra[0]);
-    a.equal(empty.extra[0], 'POST:yes:');
+    const empty = await shared.response_text(withoutBody.fields[0]);
+    a.equal(empty.fields[0], 'POST:yes:');
     console.log(`Fetch request: ${a.count} assertions`);
   } finally {
     await new Promise(resolve => server.close(resolve));
@@ -332,8 +330,8 @@ test('shared search-params->map and promise-create', async () => {
   const mapped = shared.search_params__GT_map(params);
   a.equal(mapped.get('a'), '3');
   a.equal(mapped.get('b'), '2');
-  const pairs = procs.listToArray(shared.search_params__GT_pairs(params));
-  a.equal(JSON.stringify(pairs.map((entry) => procs.listToArray(entry))), JSON.stringify([['a', '1'], ['b', '2'], ['a', '3']]));
+  const pairs = shared.search_params__GT_pairs(params);
+  a.equal(JSON.stringify(pairs), JSON.stringify([['a', '1'], ['b', '2'], ['a', '3']]));
   const created = await new Promise((resolve) => {
     shared.promise_observe_$x_(shared.promise_create((res) => res('created-value')), (value) => resolve(value), () => resolve('rejected'));
   });
@@ -368,10 +366,10 @@ test('shared response-json parses object bodies', async () => {
     const url = `http://127.0.0.1:${server.address().port}/json`;
     const fetched = await shared.fetch_response(url);
     a.equal(isOk(fetched), true);
-    const parsed = await shared.response_json(fetched.extra[0]);
+    const parsed = await shared.response_json(fetched.fields[0]);
     a.equal(isOk(parsed), true);
-    a.equal(parsed.extra[0].ok, true);
-    a.equal(parsed.extra[0].n, 1);
+    a.equal(parsed.fields[0].ok, true);
+    a.equal(parsed.fields[0].n, 1);
     console.log(`Response json: ${a.count} assertions`);
   } finally {
     await new Promise(resolve => server.close(resolve));
