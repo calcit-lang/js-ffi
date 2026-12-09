@@ -123,7 +123,7 @@ js-ffi.contract :as contract
 Schema:
 
 ```text
-Fn js-ffi.shared/PromiseHost (Fn String (-> Unit)) (Fn js-ffi.shared/JsError (-> Unit)) (-> Unit) (:features :js-ffi)
+Fn js-ffi.shared/PromiseHost (Fn String (-> Unit)) (Fn js-ffi.shared/JsError (-> Unit)) (-> Unit) (:features :js-ffi :io :state)
 ```
 
 Source: [examples/observe-string.cirru](../examples/observe-string.cirru)

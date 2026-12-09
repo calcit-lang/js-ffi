@@ -199,7 +199,7 @@ API 目录改从官方 `query schema` 的规范视图生成既有 tagged `schema
 
 从 `0.2.1-alpha.12` 起，`promise-create` 接受完整的 executor 签名：`Fn(Fn(T) → Unit, Fn(E) → Unit) → Unit`。resolve 与 reject 都应声明实际接收的类型，两者可以不同，不把精确 callback 擦成 `DynFn`。旧代码只标注 resolve、把未使用的 reject 标为 `DynFn` 时，也需要为 reject 提供完整 Fn 合同；真正开放的宿主错误可声明为 `Fn(JsNullish<JsObject>) → Unit`，不需要业务强转。
 
-`PromiseHost` 表示宿主能力，不携带 awaited payload 的类型证明；`promise-observe!` 与 `.then!/.catch!` 的 callback 接收 `JsNullish<JsObject>`。使用现有 `js-ffi.contract/expect-string` 等 decoder 校验后再交给业务 callback，失败可经 `normalize-error` 转成 `JsError`。不能把输入 Promise 对象的类型当成它最终产生的值类型。
+`PromiseHost` 的观察回调允许 `:io` 和 `:state`，调用观察函数的代码也需要声明相应能力。`PromiseHost` 表示宿主能力，不携带 awaited payload 的类型证明；`promise-observe!` 与 `.then!/.catch!` 的 callback 接收 `JsNullish<JsObject>`。使用现有 `js-ffi.contract/expect-string` 等 decoder 校验后再交给业务 callback，失败可经 `normalize-error` 转成 `JsError`。不能把输入 Promise 对象的类型当成它最终产生的值类型。
 
 可执行的 Calcit [创建示例](examples/promise-string.cirru)和[观察示例](examples/observe-string.cirru)在 Node 与浏览器使用同一源码验证。`calcit query schema js-ffi.shared/promise-create`、`calcit query def js-ffi.shared/PromiseHost` 与 `calcit query tests js-ffi.shared/promise-observe!` 可发现完整合同。
 

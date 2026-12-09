@@ -112,8 +112,10 @@ const promiseCases = [
   ["fn (host)\n    hint-fn $ Fn js-ffi.shared/PromiseHost (-> Unit) (:features :js-ffi)\n    shared/promise-observe! host\n      fn (value)\n        hint-fn $ Fn js-ffi.shared/PromiseHost (-> Unit) (:features :js-ffi)\n        value .then! $ fn (item) &unit\n        , &unit\n      fn (error) &unit\n  , &unit", false],
   ["shared/promise-observe! |ok\n    fn (value)\n      hint-fn $ Fn String (-> Unit)\n      , &unit\n    fn (error) &unit", false],
   ["shared/promise-observe! |ok\n    fn (value) &unit\n    fn (error)\n      hint-fn $ Fn String (-> Unit)\n      , &unit", false],
-  [hostSetup + "\n    host .then! $ fn (value)\n      hint-fn $ Fn String (-> Unit)\n      , &unit\n    , &unit", false, /Method `\.then!` arg 2 expects type `fn\(js-nullish<:js-object>\) -> :unit`/],
-  [hostSetup + "\n    host .catch! $ fn (error)\n      hint-fn $ Fn String (-> Unit)\n      , &unit\n    , &unit", false, /Method `\.catch!` arg 2 expects type `fn\(js-nullish<:js-object>\) -> :unit`/],
+  [hostSetup + "\n    host .then! $ fn (value)\n      hint-fn $ Fn String (-> Unit)\n      , &unit\n    , &unit", false, /Method `\.then!` arg 2 expects type `fn\(js-nullish<:js-object>\) -> :unit(?: \(:features[^`]*\))?`/],
+  [hostSetup + "\n    host .catch! $ fn (error)\n      hint-fn $ Fn String (-> Unit)\n      , &unit\n    , &unit", false, /Method `\.catch!` arg 2 expects type `fn\(js-nullish<:js-object>\) -> :unit(?: \(:features[^`]*\))?`/],
+  ["let ((counter (ref 0)))\n    shared/promise-observe! |ok\n      fn (value)\n        hint-fn $ Fn (JsNullish JsObject) (-> Unit) (:features :state)\n        swap! counter inc\n        , &unit\n      fn (error) &unit\n  , &unit", true],
+  ["shared/promise-observe! |ok\n    fn (value)\n      hint-fn $ Fn (JsNullish JsObject) (-> Unit) (:features :io)\n      println |observed\n      , &unit\n    fn (error) &unit\n  , &unit", true],
 ];
 for (const [body, accepted, diagnostic = /(?:TYPE_MISMATCH|ARITY_MISMATCH|CALL_ARGUMENT_UNPROVEN)/] of promiseCases) {
   const dir = mkdtempSync(join(tmpdir(), 'js-ffi-promise-contract-'));
@@ -124,7 +126,7 @@ for (const [body, accepted, diagnostic = /(?:TYPE_MISMATCH|ARITY_MISMATCH|CALL_A
     const target = 'js-ffi.node-test/promise-contract!';
     const mutate = args => execFileSync(calcitBin, [snapshot, ...args], { cwd: dir, stdio: 'pipe' });
     mutate(['edit', 'def', target, '--input-format', 'cirru', '--code', `quote $ defn promise-contract! ()\n  ${body}`]);
-    mutate(['edit', 'schema', target, '--code', "quote $ Fn (-> Unit) (:features :js-ffi)"]);
+    mutate(['edit', 'schema', target, '--code', "quote $ Fn (-> Unit) (:features :js-ffi :io :state)"]);
     const result = spawnSync(calcitBin, [snapshot, '--entry', 'node', '--init-fn', target, '--check-only'], { cwd: dir, encoding: 'utf8' });
     assert.ifError(result.error);
     if (accepted) assert.equal(result.status, 0, result.stdout + result.stderr);
