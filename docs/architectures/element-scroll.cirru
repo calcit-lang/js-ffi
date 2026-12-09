@@ -19,7 +19,7 @@
       :schema $ :: 'Fn $ {} (:args $ [] 'js-ffi.browser/DomElementHost) (:return 'Unit) (:features $ #{} :js-ffi)
       :doc "|Assign checked scrollHeight to scrollTop immediately. Native DOM clamps the value; no smooth scrolling, viewport scroll or exception fallback."
       :code $ quote $ defn element-scroll-to-bottom! (element)
-        js-set element :scroll-top $ element-scroll-height element
+        calcit.js/js-set element :scroll-top $ element-scroll-height element
         , &unit
   :edges $ #{}
     :: :call 'js-ffi.browser/element-scroll-to-bottom! 'js-ffi.browser/element-scroll-height
