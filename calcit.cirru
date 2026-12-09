@@ -2960,7 +2960,7 @@
           :tests $ [] $ %{} 'TestEntry (:name |decoded-callback-contract)
             :code $ quote $ assert= true
               fn? $ fn (host)
-                hint-fn $ Fn PromiseHost (-> Unit) (:features :js-ffi)
+                hint-fn $ Fn PromiseHost (-> Unit) (:features :js-ffi :io :state)
                 promise-observe! host
                   fn (raw)
                     hint-fn $ Fn (JsNullish JsObject) (-> Unit) (:features :js-ffi)
