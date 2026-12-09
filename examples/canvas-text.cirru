@@ -1,10 +1,10 @@
 quote $ defn canvas-text (context text)
   hint-fn $ Fn js-ffi.canvas-batches/CanvasContextHost String (-> Number) (:features :js-ffi)
   context .save!
-  js-set context :font "|20px monospace"
-  js-set context :text-align |left
-  js-set context :text-baseline |alphabetic
-  js-set context :direction |ltr
+  calcit.js/js-set context :font "|20px monospace"
+  calcit.js/js-set context :text-align |left
+  calcit.js/js-set context :text-baseline |alphabetic
+  calcit.js/js-set context :direction |ltr
   let
       metrics $ context .measure-text text
       width $ metrics :width

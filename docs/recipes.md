@@ -31,12 +31,12 @@ quote $ defn canvas-surface (context offscreen? mode)
       source $ match (canvas/surface-2d-context surface)
         (:some value) value
         (:none) (raise |2d-context-unavailable)
-    js-set source :fill-style |#ff0000
+    calcit.js/js-set source :fill-style |#ff0000
     source .fill-rect! 0 0 24 24
-    js-set source :fill-style |#0000ff
+    calcit.js/js-set source :fill-style |#0000ff
     source .fill-rect! 16 0 16 24
     context .save!
-    js-set context :global-alpha 0.5
+    calcit.js/js-set context :global-alpha 0.5
     match mode
       0 $ canvas/draw-surface-at! context surface 4 5
       1 $ canvas/draw-surface-sized! context surface 4 5 40 30
@@ -163,10 +163,10 @@ Source: [examples/canvas-text.cirru](../examples/canvas-text.cirru)
 quote $ defn canvas-text (context text)
   hint-fn $ Fn js-ffi.canvas-batches/CanvasContextHost String (-> Number) (:features :js-ffi)
   context .save!
-  js-set context :font "|20px monospace"
-  js-set context :text-align |left
-  js-set context :text-baseline |alphabetic
-  js-set context :direction |ltr
+  calcit.js/js-set context :font "|20px monospace"
+  calcit.js/js-set context :text-align |left
+  calcit.js/js-set context :text-baseline |alphabetic
+  calcit.js/js-set context :direction |ltr
   let
       metrics $ context .measure-text text
       width $ metrics :width
@@ -228,11 +228,11 @@ quote $ defn canvas-path (context cap line-join closed)
   hint-fn $ Fn js-ffi.canvas-batches/CanvasContextHost String String Bool (-> Unit) (:features :js-ffi)
   context .save!
   context .transform! 1 0 0 1 7 9
-  js-set context :stroke-style |#ea580c
-  js-set context :line-width 10
-  js-set context :line-cap cap
-  js-set context :line-join line-join
-  js-set context :miter-limit 8
+  calcit.js/js-set context :stroke-style |#ea580c
+  calcit.js/js-set context :line-width 10
+  calcit.js/js-set context :line-cap cap
+  calcit.js/js-set context :line-join line-join
+  calcit.js/js-set context :miter-limit 8
   context .begin-path!
   context .move-to! 15 45
   context .line-to! 35 15
@@ -272,8 +272,8 @@ quote $ defn canvas-filled-path (context)
   context .bezier-curve-to! 18 20 82 20 82 74
   context .arc! 70 68 12 0 3.141592653589793 false
   context .close-path!
-  js-set context :fill-style |#0ea5e9
-  js-set context :stroke-style |#ea580c
+  calcit.js/js-set context :fill-style |#0ea5e9
+  calcit.js/js-set context :stroke-style |#ea580c
   context .fill!
   context .stroke!
   context .restore!
