@@ -5,9 +5,13 @@ JavaScript explicit, checkable, and reusable across Calcit projects.
 
 `js-ffi.shared/regex-match-first` returns `Option String` for the first result of native `String.match`. No match returns `None`; an empty match returns `Some |`. RegExp flags and `lastIndex` follow native JavaScript behavior. It is available from Git tag 0.2.32. Use 0.2.33 or newer for matching module provenance metadata.
 
+## 0.2.43：Promise 观察回调效果
+
+使用者继续配对 Calcit 和 `@calcit/procs` 0.62.0-alpha.3；调用 `promise-observe!` 或 `PromiseHost` 的观察操作时，调用方须声明回调使用的 `:io`、`:state` 能力，纯回调仍可使用。Promise 值和错误处理逻辑不变。待 0.2.43 Git tag 发布后再更新依赖；alpha.4 迁移仍由 [#249](https://github.com/calcit-lang/js-ffi/issues/249) 跟踪。
+
 ## 0.2.42：配对 Calcit 0.62.0-alpha.3
 
-使用者需配套 Calcit 0.62.0-alpha.3（Typed Core JS 后端与强制 `CoreLint`），并等待本版本正式 tag 后更新依赖和重新生成 JavaScript（`0.2.42` 替代此前未完整收尾的 `0.2.41` tag）。自 `0.2.40` 起，`append-child!` 改为返回 `DomElementHost`（不再使用泛型 `T`）；在 Typed Core JS 运行时下，`contract/expect-object` 也接受原生 JS 数组（`:list`），其余宿主 API 和 Node、浏览器合同保持不变。已发布的 0.2.40 配对 0.62.0-alpha.2，0.2.39 配对 0.61.0，0.2.38 配对 0.60.1，0.2.37 配对 0.58.2，0.2.36 配对 0.58.1，0.2.35 配对 0.58.0，0.2.34 配对 0.57.0，0.2.33 配对 0.53.0。
+使用者需配套 Calcit 0.62.0-alpha.3（Typed Core JS 后端与强制 `CoreLint`），并使用已发布的 `0.2.42` tag 后重新生成 JavaScript（`0.2.42` 替代此前未完整收尾的 `0.2.41` tag）。自 `0.2.40` 起，`append-child!` 改为返回 `DomElementHost`（不再使用泛型 `T`）；在 Typed Core JS 运行时下，`contract/expect-object` 也接受原生 JS 数组（`:list`），其余宿主 API 和 Node、浏览器合同保持不变。已发布的 0.2.40 配对 0.62.0-alpha.2，0.2.39 配对 0.61.0，0.2.38 配对 0.60.1，0.2.37 配对 0.58.2，0.2.36 配对 0.58.1，0.2.35 配对 0.58.0，0.2.34 配对 0.57.0，0.2.33 配对 0.53.0。
 
 ## 0.2.30：配对 Calcit 0.52.0
 
