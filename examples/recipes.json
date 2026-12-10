@@ -39,7 +39,7 @@
     "runtimes": ["browser", "node"],
     "source": "examples/observe-string.cirru",
     "imports": ["js-ffi.shared :as shared", "js-ffi.contract :as contract"],
-    "schema": "Fn js-ffi.shared/PromiseHost (Fn String (-> Unit)) (Fn js-ffi.shared/JsError (-> Unit)) (-> Unit) (:features :js-ffi)",
+    "schema": "Fn js-ffi.shared/PromiseHost (Fn String (-> Unit)) (Fn js-ffi.shared/JsError (-> Unit)) (-> Unit) (:features :js-ffi :io :state)",
     "apis": ["js-ffi.shared/promise-observe!", "js-ffi.contract/expect-string", "js-ffi.shared/normalize-error"],
     "validation": "tests/shared.mjs"
   },

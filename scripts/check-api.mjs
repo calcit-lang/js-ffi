@@ -39,7 +39,7 @@ for (const runtime of [compile]) {
     }
     edit(['edit', 'add-import', `js-ffi.${runtime}-test`, '--code', 'quote $ js-ffi.typed-arrays :as typed-arrays']);
     edit(['edit', 'def', target, '--code', `quote $ defn check-api! ()\n  ${refs.map(ref => `, ${ref}`).join('\n  ')}\n  , &unit`]);
-    edit(['edit', 'schema', target, '--code', "quote $ Fn (-> Unit)"]);
+    edit(['edit', 'schema', target, '--code', "quote $ Fn (-> Unit) (:features :io :state)"]);
     edit(['tree', 'insert', `js-ffi.${runtime}-test/main!`, '--path', '@3', '--at', 'before', '--code', 'quote $ check-api!']);
     // Recipes are normal Calcit consumers, injected only into the temporary build snapshot.
     for (const recipe of recipes.filter(recipe => recipe.runtimes.includes(runtime))) {
@@ -50,6 +50,7 @@ for (const runtime of [compile]) {
       edit(['edit', 'add-import', `js-ffi.${runtime}-test`, '--code', `quote $ ${recipe.namespace} :refer $ ${recipe.name}`]);
       edit(['tree', 'insert', `js-ffi.${runtime}-test/main!`, '--path', '@3', '--at', 'before', '--code', `quote ${recipe.name}`]);
     }
+    edit(['edit', 'schema', `js-ffi.${runtime}-test/main!`, '--code', "quote $ Fn (-> Unit) (:features :io :state)"]);
     mkdirSync(join(root, 'js-out'), { recursive: true });
     edit(['--entry', runtime, '--emit-path', join(root, 'js-out'), 'js']);
     console.log(`${runtime}: ${selected.length} public definitions and consumer recipes compiled`);

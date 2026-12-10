@@ -2528,10 +2528,10 @@
           :doc "|External Promise capability. Fulfillment and rejection callbacks receive opaque, potentially nullish host values and must decode them before concrete use."
           :code $ quote $ deftrait PromiseHost
             .then! $ Fn js-ffi.shared/PromiseHost
-              Fn (JsNullish JsObject) (-> Unit)
+              Fn (JsNullish JsObject) (-> Unit) (:features :io :state)
               -> js-ffi.shared/PromiseHost
             .catch! $ Fn js-ffi.shared/PromiseHost
-              Fn (JsNullish JsObject) (-> Unit)
+              Fn (JsNullish JsObject) (-> Unit) (:features :io :state)
               -> js-ffi.shared/PromiseHost
           :examples $ []
           :ffi $ {} (:backend :js) (:kind :external-object)
@@ -2952,15 +2952,15 @@
               , &unit
           :examples $ []
           :schema $ quote $ Fn T
-            Fn (JsNullish JsObject) (-> Unit)
-            Fn (JsNullish JsObject) (-> Unit)
+            Fn (JsNullish JsObject) (-> Unit) (:features :io :state)
+            Fn (JsNullish JsObject) (-> Unit) (:features :io :state)
             -> Unit
             :generics T
-            :features :js-ffi
+            :features :io :js-ffi :state
           :tests $ [] $ %{} 'TestEntry (:name |decoded-callback-contract)
             :code $ quote $ assert= true
               fn? $ fn (host)
-                hint-fn $ Fn PromiseHost (-> Unit) (:features :js-ffi)
+                hint-fn $ Fn PromiseHost (-> Unit) (:features :js-ffi :io :state)
                 promise-observe! host
                   fn (raw)
                     hint-fn $ Fn (JsNullish JsObject) (-> Unit) (:features :js-ffi)
