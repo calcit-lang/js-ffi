@@ -7,7 +7,7 @@ JavaScript explicit, checkable, and reusable across Calcit projects.
 
 ## 0.2.43：Promise 观察回调效果
 
-使用者继续配对 Calcit 和 `@calcit/procs` 0.62.0-alpha.3；调用 `promise-observe!` 或 `PromiseHost` 的观察操作时，调用方须声明回调使用的 `:io`、`:state` 能力，纯回调仍可使用。Promise 值和错误处理逻辑不变。待 0.2.43 Git tag 发布后再更新依赖；alpha.4 迁移仍由 [#249](https://github.com/calcit-lang/js-ffi/issues/249) 跟踪。
+使用者继续配对 Calcit 和 `@calcit/procs` 0.62.0-alpha.3；调用 `promise-observe!` 或 `PromiseHost` 的观察操作时，调用方须声明 `:io`、`:state` 能力，即使传入的回调是纯函数也一样；纯回调仍可使用。Promise 值和错误处理逻辑不变。待 0.2.43 Git tag 发布后再更新依赖；alpha.4 迁移仍由 [#249](https://github.com/calcit-lang/js-ffi/issues/249) 跟踪。
 
 ## 0.2.42：配对 Calcit 0.62.0-alpha.3
 
