@@ -82,7 +82,7 @@ try {
 }
 
 // A Calcit runtime value is a JavaScript object but never a host capability.
-assert.throws(() => element_host(calcitMap("a", 1)), /DOM\.element-host expected host Object, got Calcit value :map/);
+assert.throws(() => element_host(calcitMap("a", 1)), /DOM\.element-host expected host Object, got Calcit value/);
 const hostElement = { nodeType: 1, tagName: "DIV", localName: "div" };
 assert.equal(element_host(hostElement), hostElement);
 

@@ -415,10 +415,11 @@
               -> $ Result String shared/JsError
               :features :js-ffi
               :async
-            try
-              Result :ok $ contract/expect-string |blob.text $ calcit.js/js-await (blob .text)
-              fn (error)
-                Result :err $ shared/normalize-error error
+            match
+              try-js $ contract/expect-string |blob.text $ calcit.js/js-await (blob .text)
+              (:ok text) (Result :ok text)
+              (:err message)
+                Result :err $ shared/normalize-error message
           :examples $ []
           :schema $ quote $ Fn BlobHost
             -> $ Result String shared/JsError
@@ -456,10 +457,11 @@
               -> $ Result String shared/JsError
               :features :js-ffi
               :async
-            try
-              Result :ok $ contract/expect-string |navigator.clipboard.readText $ calcit.js/js-await (js/navigator.clipboard.readText)
-              fn (error)
-                Result :err $ shared/normalize-error error
+            match
+              try-js $ contract/expect-string |navigator.clipboard.readText $ calcit.js/js-await (js/navigator.clipboard.readText)
+              (:ok text) (Result :ok text)
+              (:err message)
+                Result :err $ shared/normalize-error message
           :examples $ []
           :schema $ quote $ Fn
             -> $ Result String shared/JsError
@@ -972,7 +974,7 @@
         'event-listener-host $ %{} 'CodeEntry
           :doc "|Validate an opaque host value as a browser Event listener callback."
           :code $ quote $ defn event-listener-host (value)
-            unsafe-coerce (contract/expect-function |DOM.event-listener-host value)
+            js-cast (contract/expect-function |DOM.event-listener-host value)
               Fn js-ffi.browser/EventHost $ -> Unit
           :examples $ []
           :schema $ quote $ Fn T
@@ -1065,12 +1067,13 @@
               -> $ Result Unit shared/JsError
               :features :js-ffi
               :async
-            try
-              do
+            match
+              try-js $ do
                 calcit.js/js-await $ image .decode
-                Result :ok &unit
-              fn (error)
-                Result :err $ shared/normalize-error error
+                , &unit
+              (:ok _) (Result :ok &unit)
+              (:err message)
+                Result :err $ shared/normalize-error message
           :examples $ []
           :schema $ quote $ Fn ImageHost
             -> $ Result Unit shared/JsError
@@ -1108,8 +1111,10 @@
         'local-storage-available? $ %{} 'CodeEntry
           :doc "|Return whether localStorage is available. Browsers may deny storage in privacy or sandboxed modes, where merely reading window.localStorage throws a SecurityError; that case returns false instead of throwing, so callers can branch on this Boolean. Example: (local-storage-available?) => true"
           :code $ quote $ defn local-storage-available? ()
-            try (calcit.js/exists? js/localStorage)
-              fn (error) false
+            match
+              try-js $ calcit.js/exists? js/localStorage
+              (:ok available?) available?
+              (:err _) false
           :examples $ [] $ quote "(local-storage-available?)"
           :ffi $ {} (:backend :js) (:target :browser)
           :schema $ quote $ Fn (-> Bool) (:features :js-ffi)
@@ -1145,9 +1150,10 @@
           :doc "|Return window.matchMedia(query).matches as Bool; false when window or matchMedia is unavailable or yields no list, while a non-Bool matches value raises a contract violation."
           :code $ quote $ defn media-matches? (query)
             if
-              try
-                = |function $ js/typeof js/window.matchMedia
-                fn (error) false
+              match
+                try-js $ = |function $ js/typeof js/window.matchMedia
+                (:ok ok?) ok?
+                (:err _) false
               let
                   result $ js/window.matchMedia query
                 if
@@ -1181,10 +1187,11 @@
               -> $ Result String shared/JsError
               :features :js-ffi
               :async
-            try
-              Result :ok $ contract/expect-string |Notification.requestPermission $ calcit.js/js-await (js/Notification.requestPermission)
-              fn (error)
-                Result :err $ shared/normalize-error error
+            match
+              try-js $ contract/expect-string |Notification.requestPermission $ calcit.js/js-await (js/Notification.requestPermission)
+              (:ok permission) (Result :ok permission)
+              (:err message)
+                Result :err $ shared/normalize-error message
           :examples $ []
           :schema $ quote $ Fn
             -> $ Result String shared/JsError
@@ -1303,15 +1310,13 @@
         'session-storage-get $ %{} 'CodeEntry
           :doc "|Read one sessionStorage key as Option<String>. A missing key, unavailable storage and a host exception while reading all become none, while a non-String host value raises a contract violation."
           :code $ quote $ defn session-storage-get (key)
-            let
-                raw $ try
-                  if (calcit.js/exists? js/sessionStorage) (js/sessionStorage.getItem key) js/undefined
-                  fn (error) js/undefined
-                kind $ js/typeof raw
-              if
-                or (= |undefined kind)
-                  = "|[object Null]" $ contract/expect-string |Object.prototype.toString $ js/Reflect.apply js/Object.prototype.toString raw (js/Array.of)
-                , None $ Some $ contract/expect-string |sessionStorage.getItem raw
+            match
+              try-js $ if (calcit.js/exists? js/sessionStorage)
+                js-value:from $ js/sessionStorage.getItem key
+                js-value:from js/undefined
+              (:ok raw)
+                if (js-value:nullish? raw) None $ Some $ contract/expect-string |sessionStorage.getItem raw
+              (:err _) None
           :examples $ [] $ quote (session-storage-get |draft)
           :ffi $ {} (:backend :js) (:target :browser)
           :schema $ quote $ Fn String
@@ -1321,8 +1326,10 @@
           :doc "|Write a String key/value pair to sessionStorage and return Unit. Unavailable storage is skipped; a full storage quota still raises the host QuotaExceededError."
           :code $ quote $ defn session-storage-set! (key value)
             when
-              try (calcit.js/exists? js/sessionStorage)
-                fn (error) false
+              match
+                try-js $ calcit.js/exists? js/sessionStorage
+                (:ok ok?) ok?
+                (:err _) false
               js/sessionStorage.setItem key value
             , &unit
           :examples $ [] $ quote (session-storage-set! |draft |text)
@@ -1378,11 +1385,12 @@
           :doc "|Read one localStorage key as Option<String>. A missing key, a JavaScript nullish value, unavailable storage (server-side rendering, sandboxed or privacy-restricted pages) and a host exception while reading all become none."
           :code $ quote $ defn storage-get (key)
             if (local-storage-available?)
-              try
-                let
+              match
+                try-js $ let
                     storage $ window-local-storage
                   js-nullish->option $ storage .get-item key
-                fn (error) None
+                (:ok value) value
+                (:err _) None
               , None
           :examples $ [] $ quote (storage-get |theme)
           :schema $ quote $ Fn String
@@ -1780,10 +1788,13 @@
         'expect-bool $ %{} 'CodeEntry
           :doc "|Decode an opaque JavaScript value as Bool after a runtime kind check. Null and undefined are reported as nullish; other mismatches raise a stable JS FFI contract violation."
           :code $ quote $ defn expect-bool (label value)
-            if (bool? value) value $ raise $ str "|JS FFI contract violation: " label "| expected Bool, got "
-              if (js-nullish? value) |nullish $ js/typeof value
+            match
+              js-value:as-bool $ js-value:from value
+              (:some result) result
+              (:none)
+                raise $ str "|JS FFI contract violation: " label "| expected Bool, got " $ if (js-nullish? value) |nullish (js/typeof value)
           :examples $ []
-          :schema $ quote $ Fn String T (-> Bool) (:generics T) (:features :js-ffi) (:open :decode)
+          :schema $ quote $ Fn String T (-> Bool) (:generics T) (:features :js-ffi)
         'expect-function $ %{} 'CodeEntry
           :doc "|Validate that an opaque JavaScript value is a non-null JavaScript function and return its opaque host identity. Use a small typed adapter for its call schema and receiver contract."
           :code $ quote $ defn expect-function (label value)
@@ -1794,36 +1805,48 @@
           :examples $ []
           :schema $ quote $ Fn String T (-> JsObject) (:generics T) (:features :js-ffi)
         'expect-number $ %{} 'CodeEntry
-          :doc "|Decode an opaque JavaScript value as Number after a runtime kind check. Null and undefined are reported as nullish; other mismatches raise a stable JS FFI contract violation."
+          :doc "|Decode an opaque JavaScript value as a finite Number via js-value:as-number. Null, undefined, NaN, infinities, and non-Number values raise a stable JS FFI contract violation."
           :code $ quote $ defn expect-number (label value)
-            if (number? value) value $ raise $ str "|JS FFI contract violation: " label "| expected Number, got "
-              if (js-nullish? value) |nullish $ js/typeof value
+            match
+              js-value:as-number $ js-value:from value
+              (:some result) result
+              (:none)
+                raise $ str "|JS FFI contract violation: " label "| expected Number, got " $ if (js-nullish? value) |nullish (js/typeof value)
           :examples $ []
-          :schema $ quote $ Fn String T (-> Number) (:generics T) (:features :js-ffi) (:open :decode)
+          :schema $ quote $ Fn String T (-> Number) (:generics T) (:features :js-ffi)
         'expect-object $ %{} 'CodeEntry
           :doc "|Validate that an opaque JavaScript value is a non-null host object and return it as JsObject. Calcit-owned values (lists, maps, structs, enums, refs and other runtime data) are rejected even though JavaScript reports them as objects, so a Calcit value cannot be mistaken for a host capability. This proves only the shallow host kind; decode or check members before exposing concrete data."
           :code $ quote $ defn expect-object (label value)
-            if (js-nullish? value)
-              raise $ str "|JS FFI contract violation: " label "| expected Object, got nullish"
-              &let
-                kind $ js/typeof value
-                if (= |object kind)
-                  &let
-                    calcit-kind $ type-of value
-                    if
-                      or (= calcit-kind :js-object) (= calcit-kind :buffer) (= calcit-kind :list)
-                      unsafe-coerce value JsObject
-                      raise $ str "|JS FFI contract violation: " label "| expected host Object, got Calcit value " calcit-kind
-                  raise $ str "|JS FFI contract violation: " label "| expected Object, got " kind
+            let
+                wrapped $ js-value:from value
+              if (js-value:nullish? wrapped)
+                raise $ str "|JS FFI contract violation: " label "| expected Object, got nullish"
+                match (js-value:as-object wrapped)
+                  (:some obj) obj
+                  (:none)
+                    match (js-value:as-array wrapped)
+                      (:some arr) arr
+                      (:none)
+                        match (js-value:as-buffer wrapped)
+                          (:some _) (unsafe-coerce value JsObject)
+                          (:none)
+                            let
+                                kind $ js/typeof value
+                              if (= |object kind)
+                                raise $ str "|JS FFI contract violation: " label "| expected host Object, got Calcit value"
+                                raise $ str "|JS FFI contract violation: " label "| expected Object, got " kind
           :examples $ []
-          :schema $ quote $ Fn String T (-> JsObject) (:generics T) (:features :js-ffi) (:open :decode)
+          :schema $ quote $ Fn String T (-> JsObject) (:generics T) (:features :js-ffi)
         'expect-string $ %{} 'CodeEntry
           :doc "|Decode an opaque JavaScript value as String after a runtime kind check. Null and undefined are reported as nullish; other mismatches raise a stable JS FFI contract violation."
           :code $ quote $ defn expect-string (label value)
-            if (string? value) value $ raise $ str "|JS FFI contract violation: " label "| expected String, got "
-              if (js-nullish? value) |nullish $ js/typeof value
+            match
+              js-value:as-string $ js-value:from value
+              (:some result) result
+              (:none)
+                raise $ str "|JS FFI contract violation: " label "| expected String, got " $ if (js-nullish? value) |nullish (js/typeof value)
           :examples $ []
-          :schema $ quote $ Fn String T (-> String) (:generics T) (:features :js-ffi) (:open :decode)
+          :schema $ quote $ Fn String T (-> String) (:generics T) (:features :js-ffi)
         'object-field $ %{} 'CodeEntry
           :doc "|Read one named field from an opaque JavaScript object after checking the receiver. The result remains JsNullish<JsObject>; pass it through an expect primitive guard or explicitly normalize absence before returning concrete data."
           :code $ quote $ defn object-field (label object key)
@@ -2221,10 +2244,11 @@
               -> $ Result String shared/JsError
               :features :js-ffi
               :async
-            try
-              Result :ok $ contract/expect-string |fs.promises.readFile $ calcit.js/js-await (fs-promises/readFile file-path |utf8)
-              fn (error)
-                Result :err $ shared/normalize-error error
+            match
+              try-js $ contract/expect-string |fs.promises.readFile $ calcit.js/js-await (fs-promises/readFile file-path |utf8)
+              (:ok text) (Result :ok text)
+              (:err message)
+                Result :err $ shared/normalize-error message
           :examples $ []
           :ffi $ {} (:backend :js) (:target :node)
           :schema $ quote $ Fn String
@@ -2396,12 +2420,13 @@
               -> $ Result Unit shared/JsError
               :features :js-ffi
               :async
-            try
-              do
+            match
+              try-js $ do
                 calcit.js/js-await $ fs-promises/writeFile file-path text |utf8
-                Result :ok &unit
-              fn (error)
-                Result :err $ shared/normalize-error error
+                , &unit
+              (:ok _) (Result :ok &unit)
+              (:err message)
+                Result :err $ shared/normalize-error message
           :examples $ []
           :ffi $ {} (:backend :js) (:target :node)
           :schema $ quote $ Fn String String
@@ -2795,14 +2820,15 @@
               :async
             let
                 method-label $ http-method-label method
-              try
-                Result :ok $ response-host $ js-ffi.contract/expect-object |fetch.response
+              match
+                try-js $ response-host $ js-ffi.contract/expect-object |fetch.response
                   calcit.js/js-await $ if (body .some?)
                     js/fetch url $ js-object (:method method-label) (:headers headers)
                       :body $ body .unwrap
                     js/fetch url $ js-object (:method method-label) (:headers headers)
-                fn (error)
-                  Result :err $ normalize-error error
+                (:ok resp) (Result :ok resp)
+                (:err message)
+                  Result :err $ normalize-error message
           :examples $ []
           :schema $ quote $ Fn String HttpMethod HeadersHost (Option String)
             -> $ Result ResponseHost JsError
@@ -2814,11 +2840,12 @@
               -> $ Result ResponseHost JsError
               :features :js-ffi
               :async
-            try
-              Result :ok $ response-host $ js-ffi.contract/expect-object |fetch.response
+            match
+              try-js $ response-host $ js-ffi.contract/expect-object |fetch.response
                 calcit.js/js-await $ js/fetch url
-              fn (error)
-                Result :err $ normalize-error error
+              (:ok resp) (Result :ok resp)
+              (:err message)
+                Result :err $ normalize-error message
           :examples $ []
           :ffi $ {} $ :backend :js
           :schema $ quote $ Fn String
@@ -2879,18 +2906,20 @@
           :doc "|Normalize a synchronous throw or Promise rejection into JsError."
           :code $ quote $ defn normalize-error (error)
             let
-                name $ contract/expect-string |Error.name $ try
-                  let
+                name $ match
+                  try-js $ let
                       raw-name $ contract/object-field |Error error |name
                     if (js-nullish? raw-name) |Error $ contract/expect-string |Error.name raw-name
-                  fn (_) |Error
-                message $ contract/expect-string |Error.message $ try
-                  let
+                  (:ok value) value
+                  (:err _) |Error
+                message $ match
+                  try-js $ let
                       raw-message $ contract/object-field |Error error |message
                     if (js-nullish? raw-message)
                       contract/expect-string |Error $ js/String error
                       contract/expect-string |Error.message raw-message
-                  fn (_)
+                  (:ok value) value
+                  (:err _)
                     contract/expect-string |Error $ js/String error
                 kind $ match name
                   |TypeError $ JsErrorKind :type-error
@@ -3127,12 +3156,13 @@
               -> $ Result JsObject JsError
               :features :js-ffi
               :async
-            try
-              let
+            match
+              try-js $ let
                   text $ calcit.js/js-await $ response .text
-                Result :ok $ contract/expect-object |response.json $ js/JSON.parse (contract/expect-string |response.text text)
-              fn (error)
-                Result :err $ normalize-error error
+                contract/expect-object |response.json $ js/JSON.parse $ contract/expect-string |response.text text
+              (:ok value) (Result :ok value)
+              (:err message)
+                Result :err $ normalize-error message
           :examples $ []
           :schema $ quote $ Fn ResponseHost
             -> $ Result JsObject JsError
@@ -3144,10 +3174,11 @@
               -> $ Result String JsError
               :features :js-ffi
               :async
-            try
-              Result :ok $ contract/expect-string |Response.text $ calcit.js/js-await (response .text)
-              fn (error)
-                Result :err $ normalize-error error
+            match
+              try-js $ contract/expect-string |Response.text $ calcit.js/js-await (response .text)
+              (:ok text) (Result :ok text)
+              (:err message)
+                Result :err $ normalize-error message
           :examples $ []
           :ffi $ {} $ :backend :js
           :schema $ quote $ Fn ResponseHost
@@ -3274,7 +3305,7 @@
           :code $ quote $ defn float32-at (snapshot index)
             hint-fn $ Fn Float32SnapshotHost Number (-> Number) (:features :js-ffi)
             let
-                read-at $ unsafe-coerce float32At $ Fn js-ffi.typed-arrays/Float32SnapshotHost Number (-> Number)
+                read-at $ js-cast float32At $ Fn js-ffi.typed-arrays/Float32SnapshotHost Number (-> Number)
               read-at snapshot index
           :examples $ []
           :ffi $ {} $ :backend :js
@@ -3283,7 +3314,7 @@
           :code $ quote $ defn float32-byte-length (snapshot)
             hint-fn $ Fn Float32SnapshotHost (-> Number) (:features :js-ffi)
             let
-                read-byte-length $ unsafe-coerce float32ByteLength $ Fn js-ffi.typed-arrays/Float32SnapshotHost (-> Number)
+                read-byte-length $ js-cast float32ByteLength $ Fn js-ffi.typed-arrays/Float32SnapshotHost (-> Number)
               read-byte-length snapshot
           :examples $ []
           :ffi $ {} $ :backend :js
@@ -3293,7 +3324,7 @@
           :code $ quote $ defn float32-copy-range (snapshot start amount)
             hint-fn $ Fn Float32SnapshotHost Number Number (-> Float32ArrayHost) (:features :js-ffi)
             let
-                copy-range $ unsafe-coerce float32CopyRange $ Fn js-ffi.typed-arrays/Float32SnapshotHost Number Number (-> js-ffi.typed-arrays/Float32ArrayHost)
+                copy-range $ js-cast float32CopyRange $ Fn js-ffi.typed-arrays/Float32SnapshotHost Number Number (-> js-ffi.typed-arrays/Float32ArrayHost)
               copy-range snapshot start amount
           :examples $ []
           :ffi $ {} $ :backend :js
@@ -3302,7 +3333,7 @@
           :code $ quote $ defn float32-length (snapshot)
             hint-fn $ Fn Float32SnapshotHost (-> Number) (:features :js-ffi)
             let
-                read-length $ unsafe-coerce float32Length $ Fn js-ffi.typed-arrays/Float32SnapshotHost (-> Number)
+                read-length $ js-cast float32Length $ Fn js-ffi.typed-arrays/Float32SnapshotHost (-> Number)
               read-length snapshot
           :examples $ []
           :ffi $ {} $ :backend :js
@@ -3312,7 +3343,7 @@
           :code $ quote $ defn snapshot-float32 (source)
             hint-fn $ Fn Float32ArrayHost (-> Float32SnapshotHost) (:features :js-ffi)
             let
-                snapshot $ unsafe-coerce snapshotFloat32 $ Fn js-ffi.typed-arrays/Float32ArrayHost (-> js-ffi.typed-arrays/Float32SnapshotHost)
+                snapshot $ js-cast snapshotFloat32 $ Fn js-ffi.typed-arrays/Float32ArrayHost (-> js-ffi.typed-arrays/Float32SnapshotHost)
               snapshot source
           :examples $ []
           :ffi $ {} $ :backend :js
@@ -3527,11 +3558,11 @@
           :code $ quote $ defn probe-device! (navigator-host)
             hint-fn $ Fn (JsNullish NavigatorHost) (-> DeviceProbe) (:features :js-ffi) (:async)
             let
-                probe $ unsafe-coerce probeWebGpuDevice $ Fn (JsNullish js-ffi.webgpu-capabilities/NavigatorHost) (-> JsObject) (:async)
+                probe $ js-cast probeWebGpuDevice $ Fn (JsNullish js-ffi.webgpu-capabilities/NavigatorHost) (-> JsObject) (:async)
                 result $ calcit.js/js-await $ probe navigator-host
                 kind $ contract/expect-string |WebGPU.probe.kind $ contract/object-field |WebGPU.probe result |kind
               if (= kind |ready)
-                DeviceProbe :ready $ unsafe-coerce result ReadyDeviceHost
+                DeviceProbe :ready $ js-cast result ReadyDeviceHost
                 if (= kind |unavailable)
                   let
                       stage $ contract/expect-string |WebGPU.probe.stage $ contract/object-field |WebGPU.probe result |stage
@@ -3591,9 +3622,10 @@
           :schema $ quote $ Fn (JsNullish JsObject) (-> js-ffi.webgpu/DeviceHost) (:features :js-ffi)
         'error-message $ %{} 'CodeEntry (:doc |)
           :code $ quote $ defn error-message (value)
-            try
-              contract/expect-string |WebGPU.error $ js/String value
-              fn (error) |WebGPU.error-unprintable
+            match
+              try-js $ contract/expect-string |WebGPU.error $ js/String value
+              (:ok text) text
+              (:err _) |WebGPU.error-unprintable
           :examples $ []
           :schema $ quote $ Fn T (-> String) (:generics T) (:features :js-ffi)
         'gpu-host $ %{} 'CodeEntry (:doc |)
@@ -3611,9 +3643,11 @@
                 host $ promise-host promise
               host .then
                 fn (value)
-                  try (ready! value)
-                    fn (error)
-                      failed! $ error-message error
+                  match
+                    try-js $ ready! value
+                    (:ok _) &unit
+                    (:err message)
+                      failed! $ error-message message
                 fn (error)
                   failed! $ error-message error
               , &unit
