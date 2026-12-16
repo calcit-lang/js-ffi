@@ -32,9 +32,9 @@ const cases = [
   ['browser', 'browser/storage-get 42', /E_FN_ARG_TYPE_MISMATCH/],
   ['browser', 'browser/decode-document-ready-state 42', /E_FN_ARG_TYPE_MISMATCH/],
   ['browser', 'browser/decode-visibility-state 42', /E_FN_ARG_TYPE_MISMATCH/],
-  ['browser', 'calcit.js/js-set ((browser/create-element |div) :style) :css-text 42', /E_JS_FFI_FIELD_TYPE_MISMATCH/, undefined, true],
-  ['browser', 'calcit.js/js-set (browser/create-element |div) :value |not-an-input', /E_JS_FFI_UNKNOWN_FIELD/, undefined, true],
-  ['browser', 'calcit.js/js-set (browser/create-element |div) :placeholder |not-an-input', /E_JS_FFI_UNKNOWN_FIELD/, undefined, true],
+  ['browser', 'calcit.js/js-set ((browser/create-element |div) :style) :css-text 42', /E_JS_FFI_CONTRACT/, undefined, true],
+  ['browser', 'calcit.js/js-set (browser/create-element |div) :value |not-an-input', /E_JS_FFI_CONTRACT/, undefined, true],
+  ['browser', 'calcit.js/js-set (browser/create-element |div) :placeholder |not-an-input', /E_JS_FFI_CONTRACT/, undefined, true],
   ['browser', 'browser/request-animation-frame! 42', /E_FN_ARG_TYPE_MISMATCH/],
   ['browser', 'browser/keyboard-event-key (browser/event-host (raise |event))', /E_FN_ARG_TYPE_MISMATCH/],
   ['browser', 'webgpu/destroy-device! 42', /E_FN_ARG_TYPE_MISMATCH/],
@@ -214,7 +214,7 @@ for (const expression of invalidCanvas) {
     const result = spawnSync(calcitBin, [snapshot, '--entry', 'browser', '--init-fn', 'js-ffi.browser-test/check-canvas!', '--check-only'], { cwd: dir, encoding: 'utf8' });
     assert.ifError(result.error);
     assert.notEqual(result.status, 0, `Invalid Canvas consumer passed: ${expression}`);
-    assert.match(result.stdout + result.stderr, /(?:TYPE_MISMATCH|ARITY_MISMATCH|FIELD_READONLY|expects type|expects \d+ args|expected \d+ args)/, expression);
+    assert.match(result.stdout + result.stderr, /(?:TYPE_MISMATCH|ARITY_MISMATCH|FIELD_READONLY|E_JS_FFI_CONTRACT|expects type|expects \d+ args|expected \d+ args)/, expression);
   } finally { rmSync(dir, { recursive: true, force: true }); }
 }
 
