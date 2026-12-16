@@ -3059,41 +3059,61 @@
           :doc "|Replace matches in input using String.prototype.replace via Reflect.apply and a typed RegexMatch callback. Unmatched capture groups are normalized to Option.none, trailing named-group objects are handled, and callback results are checked with expect-string."
           :code $ quote $ defn regex-replace-with (input regex replacer)
             let
-                replace-fn $ js/Reflect.get js/String.prototype |replace
-                raw-fn $ fn (matched & args)
-                  hint-fn $ Fn (JsNullish JsObject)
-                    & $ JsNullish JsObject
-                    -> String
-                    :features :js-ffi
+                regex-obj $ contract/expect-object |RegExp regex
+                exec-fn $ js/Reflect.get js/RegExp.prototype |exec
+                slice-fn $ js/Reflect.get js/String.prototype |slice
+                is-global? $ contract/expect-bool |RegExp.global $ js/Reflect.get regex-obj |global
+                extract-match $ fn (m)
+                  hint-fn $ Fn JsObject (-> RegexMatch) (:features :js-ffi)
                   let
-                      text $ contract/expect-string |RegExp.match matched
-                      total $ count args
-                      _check $ if (< total 2) (raise |RegExp.replace-args) &unit
-                      last-item $ .unwrap $ nth args (dec total)
-                      has-groups? $ not $ = |string (js/typeof last-item)
-                      _check-groups $ if
-                        and has-groups? $ < total 3
-                        raise |RegExp.replace-args
-                        , &unit
-                      _check-groups-obj $ if has-groups?
-                        do (contract/expect-object |RegExp.named-groups last-item) &unit
-                        , &unit
-                      capture-end $ if has-groups? (- total 3) (- total 2)
-                      input-raw $ if has-groups?
-                        .unwrap $ nth args $ - total 2
-                        , last-item
-                      offset-raw $ .unwrap $ nth args
-                        if has-groups? (- total 3) (- total 2)
-                      offset $ contract/expect-number |RegExp.offset offset-raw
-                      full-input $ contract/expect-string |RegExp.input input-raw
-                      groups $ map (range capture-end)
+                      text $ contract/expect-string |RegExp.match $ calcit.js/aget m 0
+                      offset $ contract/expect-number |RegExp.offset $ js/Reflect.get m |index
+                      total $ contract/expect-number |RegExp.length $ js/Reflect.get m |length
+                      groups $ map (range 1 total)
                         fn (idx)
                           let
-                              item $ .unwrap $ nth args idx
+                              item $ calcit.js/aget m idx
                             if (js-nullish? item) None $ Some $ contract/expect-string |RegExp.group item
-                      result $ replacer $ RegexMatch :text text :groups groups :offset offset :input full-input
-                    contract/expect-string |RegExp.replacer result
-              contract/expect-string |String.prototype.replace $ js/Reflect.apply replace-fn input $ js/Array.of regex raw-fn
+                    RegexMatch :text text :groups groups :offset offset :input input
+              if is-global?
+                do (js/Reflect.set regex-obj |lastIndex 0)
+                  loop
+                      acc |
+                      cursor 0
+                    let
+                        m $ js/Reflect.apply exec-fn regex $ js/Array.of input
+                      if (js-nullish? m)
+                        let
+                            tail $ contract/expect-string |String.prototype.slice $ js/Reflect.apply slice-fn input (js/Array.of cursor)
+                          str acc tail
+                        let
+                            rm $ extract-match $ contract/expect-object |RegExp.exec m
+                            replacement $ contract/expect-string |RegExp.replacer $ replacer rm
+                            offset $ :offset rm
+                            text-len $ contract/expect-number |String.length $ js/Reflect.get
+                              js/Object $ :text rm
+                              , |length
+                            prefix $ contract/expect-string |String.prototype.slice $ js/Reflect.apply slice-fn input (js/Array.of cursor offset)
+                            next-cursor $ + offset text-len
+                          if (= 0 text-len)
+                            do
+                              js/Reflect.set regex-obj |lastIndex $ + offset 1
+                              , &unit
+                            , &unit
+                          recur (str acc prefix replacement) next-cursor
+                let
+                    m $ js/Reflect.apply exec-fn regex $ js/Array.of input
+                  if (js-nullish? m) input $ let
+                      rm $ extract-match $ contract/expect-object |RegExp.exec m
+                      replacement $ contract/expect-string |RegExp.replacer $ replacer rm
+                      offset $ :offset rm
+                      text-len $ contract/expect-number |String.length $ js/Reflect.get
+                        js/Object $ :text rm
+                        , |length
+                      prefix $ contract/expect-string |String.prototype.slice $ js/Reflect.apply slice-fn input (js/Array.of 0 offset)
+                      suffix $ contract/expect-string |String.prototype.slice $ js/Reflect.apply slice-fn input
+                        js/Array.of $ + offset text-len
+                    str prefix replacement suffix
           :examples $ []
           :ffi $ {} $ :backend :js
           :schema $ quote $ Fn String RegExpHost
