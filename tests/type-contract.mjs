@@ -1,8 +1,9 @@
 import assert from 'node:assert/strict';
 import { execFileSync, spawnSync } from 'node:child_process';
-import { copyFileSync, mkdtempSync, rmSync } from 'node:fs';
+import { copyFileSync, cpSync, mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
 
 const calcitBin = process.env.CALCIT_BIN ?? 'calcit';
 
@@ -65,6 +66,7 @@ for (const [runtime, expression, diagnostic, extraImport, hostFeature] of cases)
     const snapshot = join(dir, 'calcit.cirru');
     copyFileSync(new URL('../calcit.cirru', import.meta.url), snapshot);
     copyFileSync(new URL('../deps.cirru', import.meta.url), join(dir, 'deps.cirru'));
+    cpSync(fileURLToPath(new URL('../js-ffi-assets', import.meta.url)), join(dir, 'js-ffi-assets'), { recursive: true });
     const target = `js-ffi.${runtime}-test/invalid-call!`;
     const mutate = args => execFileSync(calcitBin, [snapshot, ...args], { cwd: dir, stdio: 'pipe' });
     if (runtime === 'browser') mutate(['edit', 'add-import', 'js-ffi.browser-test', '--code', 'quote $ js-ffi.canvas-batches :as canvas-batches']);
@@ -87,6 +89,7 @@ for (const [runtime, expression, diagnostic, extraImport, hostFeature] of cases)
     const snapshot = join(dir, 'calcit.cirru');
     copyFileSync(new URL('../calcit.cirru', import.meta.url), snapshot);
     copyFileSync(new URL('../deps.cirru', import.meta.url), join(dir, 'deps.cirru'));
+    cpSync(fileURLToPath(new URL('../js-ffi-assets', import.meta.url)), join(dir, 'js-ffi-assets'), { recursive: true });
     const target = 'js-ffi.node-test/generic-promise-calls?';
     const mutate = args => execFileSync(calcitBin, [snapshot, ...args], { cwd: dir, stdio: 'pipe' });
     mutate(['edit', 'def', target, '--code', 'quote $ defn generic-promise-calls? ()\n  and\n    not $ shared/promise? 42\n    not $ shared/promise? |text\n    not $ shared/promise? $ {} (:x 1)']);
@@ -124,6 +127,7 @@ for (const [body, accepted, diagnostic = /(?:TYPE_MISMATCH|ARITY_MISMATCH|CALL_A
     const snapshot = join(dir, 'calcit.cirru');
     copyFileSync(new URL('../calcit.cirru', import.meta.url), snapshot);
     copyFileSync(new URL('../deps.cirru', import.meta.url), join(dir, 'deps.cirru'));
+    cpSync(fileURLToPath(new URL('../js-ffi-assets', import.meta.url)), join(dir, 'js-ffi-assets'), { recursive: true });
     const target = 'js-ffi.node-test/promise-contract!';
     const mutate = args => execFileSync(calcitBin, [snapshot, ...args], { cwd: dir, stdio: 'pipe' });
     mutate(['edit', 'def', target, '--input-format', 'cirru', '--code', `quote $ defn promise-contract! ()\n  ${body}`]);
@@ -146,6 +150,7 @@ for (const [body, accepted, diagnostic = /(?:TYPE_MISMATCH|ARITY_MISMATCH|CALL_A
     const snapshot = join(dir, 'calcit.cirru');
     copyFileSync(new URL('../calcit.cirru', import.meta.url), snapshot);
     copyFileSync(new URL('../deps.cirru', import.meta.url), join(dir, 'deps.cirru'));
+    cpSync(fileURLToPath(new URL('../js-ffi-assets', import.meta.url)), join(dir, 'js-ffi-assets'), { recursive: true });
     const target = 'js-ffi.browser-test/event-upcast!';
     const mutate = args => execFileSync(calcitBin, [snapshot, ...args], { cwd: dir, stdio: 'pipe' });
     mutate(['edit', 'def', target, '--code', 'quote $ defn event-upcast! ()\n  do\n    browser/event-stop-propagation! $ browser/keyboard-event-host $ raise |keyboard\n    browser/event-stop-propagation! $ browser/mouse-event-host $ raise |mouse\n    , &unit']);
@@ -199,6 +204,7 @@ for (const expression of invalidCanvas) {
     const snapshot = join(dir, 'calcit.cirru');
     copyFileSync(new URL('../calcit.cirru', import.meta.url), snapshot);
     copyFileSync(new URL('../deps.cirru', import.meta.url), join(dir, 'deps.cirru'));
+    cpSync(fileURLToPath(new URL('../js-ffi-assets', import.meta.url)), join(dir, 'js-ffi-assets'), { recursive: true });
     const mutate = args => execFileSync(calcitBin, [snapshot, ...args], { cwd: dir, stdio: 'pipe' });
     const target = 'js-ffi.browser-test/invalid-canvas!';
     mutate(['edit', 'def', target, '--code', `quote $ defn invalid-canvas! (context)\n  do (${expression}) &unit`]);
@@ -220,6 +226,7 @@ for (const expression of invalidCanvas) {
     const snapshot = join(dir, 'calcit.cirru');
     copyFileSync(new URL('../calcit.cirru', import.meta.url), snapshot);
     copyFileSync(new URL('../deps.cirru', import.meta.url), join(dir, 'deps.cirru'));
+    cpSync(fileURLToPath(new URL('../js-ffi-assets', import.meta.url)), join(dir, 'js-ffi-assets'), { recursive: true });
     const mutate = args => execFileSync(calcitBin, [snapshot, ...args], { cwd: dir, stdio: 'pipe' });
     mutate(['edit', 'def', 'js-ffi.node-test/accept-sync-loader', '--code', 'quote $ defn accept-sync-loader (loader) &unit']);
     mutate(['edit', 'schema', 'js-ffi.node-test/accept-sync-loader', '--code', "quote $ Fn (Fn String (-> (Result js-ffi.shared/ResponseHost js-ffi.shared/JsError))) (-> Unit)"]);
@@ -240,6 +247,7 @@ for (const expression of invalidCanvas) {
     const snapshot = join(dir, 'calcit.cirru');
     copyFileSync(new URL('../calcit.cirru', import.meta.url), snapshot);
     copyFileSync(new URL('../deps.cirru', import.meta.url), join(dir, 'deps.cirru'));
+    cpSync(fileURLToPath(new URL('../js-ffi-assets', import.meta.url)), join(dir, 'js-ffi-assets'), { recursive: true });
     const mutate = args => execFileSync(calcitBin, [snapshot, ...args], { cwd: dir, stdio: 'pipe' });
     mutate(['edit', 'def', 'js-ffi.node-test/fake-response', '--code', 'quote $ defn fake-response ()\n  raise |not-executed']);
     mutate(['edit', 'schema', 'js-ffi.node-test/fake-response', '--code', "quote $ Fn (-> js-ffi.shared/ResponseHost)"]);
@@ -262,6 +270,7 @@ console.log(`Type contracts: ${cases.length + invalidCanvas.length + 2 + promise
     const snapshot = join(dir, 'calcit.cirru');
     copyFileSync(new URL('../calcit.cirru', import.meta.url), snapshot);
     copyFileSync(new URL('../deps.cirru', import.meta.url), join(dir, 'deps.cirru'));
+    cpSync(fileURLToPath(new URL('../js-ffi-assets', import.meta.url)), join(dir, 'js-ffi-assets'), { recursive: true });
     const target = 'js-ffi.browser-test/effectful-listener-contract!';
     const mutate = args => execFileSync(calcitBin, [snapshot, ...args], { cwd: dir, stdio: 'pipe' });
     const body = `quote $ defn effectful-listener-contract! ()
@@ -306,6 +315,7 @@ for (const [entry, calls] of [
     const snapshot = join(dir, 'calcit.cirru');
     copyFileSync(new URL('../calcit.cirru', import.meta.url), snapshot);
     copyFileSync(new URL('../deps.cirru', import.meta.url), join(dir, 'deps.cirru'));
+    cpSync(fileURLToPath(new URL('../js-ffi-assets', import.meta.url)), join(dir, 'js-ffi-assets'), { recursive: true });
     const target = `js-ffi.${entry}-test/effectful-schedule-contract!`;
     const mutate = args => execFileSync(calcitBin, [snapshot, ...args], { cwd: dir, stdio: 'pipe' });
     const body = `quote $ defn effectful-schedule-contract! ()
