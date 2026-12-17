@@ -145,7 +145,7 @@ test('public check rejects a wrong-target namespace before checking any definiti
   const report = JSON.parse(result.stdout);
   assert.equal(report.data.summary.definitions_checked, 0);
   assert.equal(report.data.summary.complete, false);
-  assert.ok(report.diagnostics.some(diagnostic => diagnostic.code === 'E_JS_FFI_TARGET_MISMATCH'));
+  assert.ok(report.diagnostics.some(diagnostic => diagnostic.code === 'E_TARGET_MISMATCH'));
   assert.ok(report.data.definitions.some(definition => definition.kind === 'data' && definition.status === 'rejected'));
 });
 
