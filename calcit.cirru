@@ -411,7 +411,7 @@
         'blob-text $ %{} 'CodeEntry
           :doc "|Await Blob.text once and decode the UTF-8 String or normalize a JsError."
           :code $ quote $ defn blob-text (blob)
-            hint-fn $ Fn BlobHost
+            fn-type $ Fn BlobHost
               -> $ Result String shared/JsError
               :features :js-ffi
               :async
@@ -453,7 +453,7 @@
         'clipboard-read-text! $ %{} 'CodeEntry
           :doc "|Await navigator.clipboard.readText exactly once and normalize failures as Result.err<JsError>."
           :code $ quote $ defn clipboard-read-text! ()
-            hint-fn $ Fn
+            fn-type $ Fn
               -> $ Result String shared/JsError
               :features :js-ffi
               :async
@@ -1063,7 +1063,7 @@
         'image-decode! $ %{} 'CodeEntry
           :doc "|Await image.decode once so the natural size is available, or normalize a JsError."
           :code $ quote $ defn image-decode! (image)
-            hint-fn $ Fn ImageHost
+            fn-type $ Fn ImageHost
               -> $ Result Unit shared/JsError
               :features :js-ffi
               :async
@@ -1183,7 +1183,7 @@
         'notification-request-permission! $ %{} 'CodeEntry
           :doc "|Await Notification.requestPermission once and normalize the String permission or JsError."
           :code $ quote $ defn notification-request-permission! ()
-            hint-fn $ Fn
+            fn-type $ Fn
               -> $ Result String shared/JsError
               :features :js-ffi
               :async
@@ -1514,7 +1514,7 @@
           :doc "|Install a callback receiving each incoming message decoded as String."
           :code $ quote $ defn web-socket-on-message! (socket callback)
             calcit.js/js-set socket :on-message $ fn (event)
-              hint-fn $ Fn EventHost (-> Unit) (:features :js-ffi)
+              fn-type $ Fn EventHost (-> Unit) (:features :js-ffi)
               callback $ contract/expect-string |ws.message $ contract/object-field |ws.message event |data
             , &unit
           :examples $ []
@@ -1577,7 +1577,7 @@
                 result $ browser/probe
                 element $ browser/create-element |div
                 on-resize $ fn (event)
-                  hint-fn $ Fn browser/EventHost $ -> Unit
+                  fn-type $ Fn browser/EventHost $ -> Unit
                   , &unit
               assert-type result browser/BrowserProbe
               assert-type element browser/DomElementHost
@@ -1678,7 +1678,7 @@
           :schema $ quote Trait
         'clear-canvas! $ %{} 'CodeEntry (:doc "|在单位变换下清除给定实际像素区域，再恢复 Canvas 绘制状态；调用方传入像素宽高。")
           :code $ quote $ defn clear-canvas! (context pixel-width pixel-height)
-            hint-fn $ Fn CanvasContextHost Number Number (-> Unit) (:features :js-ffi)
+            fn-type $ Fn CanvasContextHost Number Number (-> Unit) (:features :js-ffi)
             context .save!
             context .set-transform! 1 0 0 1 0 0
             context .clear-rect! 0 0 pixel-width pixel-height
@@ -1732,7 +1732,7 @@
           :schema $ quote $ Fn CanvasContextHost CanvasSurfaceHost Number Number Number Number (-> Unit) (:features :js-ffi)
         'fill-solid-rect! $ %{} 'CodeEntry (:doc "|通过 Calcit 类型化 Canvas2D 基础方法绘制一个纯色矩形，并恢复绘制状态。")
           :code $ quote $ defn fill-solid-rect! (context x y width height fill-style)
-            hint-fn $ Fn CanvasContextHost Number Number Number Number String (-> Unit) (:features :js-ffi)
+            fn-type $ Fn CanvasContextHost Number Number Number Number String (-> Unit) (:features :js-ffi)
             context .save!
             calcit.js/js-set context :fill-style fill-style
             context .fill-rect! x y width height
@@ -1743,7 +1743,7 @@
         'fill-transformed-clipped-rect! $ %{} 'CodeEntry
           :doc "|通用 Calcit 组合：在 save/restore 作用域内应用变换、矩形裁剪并绘制纯色矩形；当前路径不是 Canvas 保存状态的一部分，调用后路径会变更。"
           :code $ quote $ defn fill-transformed-clipped-rect! (context transform clip rect fill-style)
-            hint-fn $ Fn CanvasContextHost CanvasAffine2D CanvasRect CanvasRect String (-> Unit) (:features :js-ffi)
+            fn-type $ Fn CanvasContextHost CanvasAffine2D CanvasRect CanvasRect String (-> Unit) (:features :js-ffi)
             context .save!
             context .transform! (:a transform) (:b transform) (:c transform) (:d transform) (:e transform) (:f transform)
             context .begin-path!
@@ -2074,7 +2074,7 @@
           :code $ quote $ defn http-create-server (handler)
             unsafe-coerce
               http/createServer $ fn (raw-request raw-response)
-                hint-fn $ Fn JsObject JsObject $ -> Unit
+                fn-type $ Fn JsObject JsObject $ -> Unit
                 handler (unsafe-coerce raw-request NodeRequestHost) (unsafe-coerce raw-response NodeServerResponseHost)
               , NodeServerHost
           :examples $ []
@@ -2088,7 +2088,7 @@
           :code $ quote $ defn http-get! (url callback)
             unsafe-coerce
               http/get url $ fn (raw-response)
-                hint-fn $ Fn JsObject $ -> Unit
+                fn-type $ Fn JsObject $ -> Unit
                 callback $ unsafe-coerce raw-response NodeIncomingResponseHost
               , JsObject
           :examples $ []
@@ -2240,7 +2240,7 @@
         'read-text-async! $ %{} 'CodeEntry
           :doc "|Await node:fs/promises.readFile exactly once and return UTF-8 text or normalized JsError."
           :code $ quote $ defn read-text-async! (file-path)
-            hint-fn $ Fn String
+            fn-type $ Fn String
               -> $ Result String shared/JsError
               :features :js-ffi
               :async
@@ -2271,7 +2271,7 @@
           :doc "|Collect a Node request body into UTF-8 text and resolve a PromiseHost, optionally invoking a callback."
           :code $ quote $ defn request-body-text (request callback)
             shared/promise-create $ fn (resolve reject)
-              hint-fn $ Fn
+              fn-type $ Fn
                 Fn String $ -> Unit
                 Fn JsObject $ -> Unit
                 -> Unit
@@ -2416,7 +2416,7 @@
         'write-text-async! $ %{} 'CodeEntry
           :doc "|Await node:fs/promises.writeFile exactly once and return Unit or normalized JsError."
           :code $ quote $ defn write-text-async! (file-path text)
-            hint-fn $ Fn String String
+            fn-type $ Fn String String
               -> $ Result Unit shared/JsError
               :features :js-ffi
               :async
@@ -2690,7 +2690,7 @@
             let
                 binary $ contract/expect-string |atob $ js/atob text
                 bytes $ js/Uint8Array.from binary $ fn (char _index)
-                  hint-fn $ Fn JsObject Number
+                  fn-type $ Fn JsObject Number
                     -> $ JsNullish JsObject
                     :features :js-ffi
                   js/Reflect.apply js/String.prototype.charCodeAt char $ js/Array.of 0
@@ -2706,7 +2706,7 @@
                 encoder $ calcit.js/new js/TextEncoder
                 bytes $ js/Reflect.apply (js/Reflect.get encoder |encode) encoder $ js/Array.of text
                 chars $ js/Array.from bytes $ fn (byte _index)
-                  hint-fn $ Fn Number Number
+                  fn-type $ Fn Number Number
                     -> $ JsNullish JsObject
                     :features :js-ffi
                   js/String.fromCharCode byte
@@ -2814,7 +2814,7 @@
         'fetch-request $ %{} 'CodeEntry
           :doc "|Await one fetch built from a typed HttpMethod, HeadersHost and optional String body; normalize throws and rejections as Result.err<JsError>."
           :code $ quote $ defn fetch-request (url method headers body)
-            hint-fn $ Fn String HttpMethod HeadersHost (Option String)
+            fn-type $ Fn String HttpMethod HeadersHost (Option String)
               -> $ Result ResponseHost JsError
               :features :js-ffi
               :async
@@ -2836,7 +2836,7 @@
         'fetch-response $ %{} 'CodeEntry
           :doc "|Await fetch exactly once and normalize synchronous throws or Promise rejections as Result.err."
           :code $ quote $ defn fetch-response (url)
-            hint-fn $ Fn String
+            fn-type $ Fn String
               -> $ Result ResponseHost JsError
               :features :js-ffi
               :async
@@ -2963,9 +2963,9 @@
           :tests $ [] $ %{} 'TestEntry (:name |precise-executor-contract)
             :code $ quote $ assert= true
               fn? $ fn ()
-                hint-fn $ Fn (-> PromiseHost) (:features :js-ffi)
+                fn-type $ Fn (-> PromiseHost) (:features :js-ffi)
                 promise-create $ fn (resolve reject)
-                  hint-fn $ Fn
+                  fn-type $ Fn
                     Fn String $ -> Unit
                     Fn String $ -> Unit
                     -> Unit
@@ -2989,14 +2989,14 @@
           :tests $ [] $ %{} 'TestEntry (:name |decoded-callback-contract)
             :code $ quote $ assert= true
               fn? $ fn (host)
-                hint-fn $ Fn PromiseHost (-> Unit) (:features :js-ffi :io :state)
+                fn-type $ Fn PromiseHost (-> Unit) (:features :js-ffi :io :state)
                 promise-observe! host
                   fn (raw)
-                    hint-fn $ Fn (JsNullish JsObject) (-> Unit) (:features :js-ffi)
+                    fn-type $ Fn (JsNullish JsObject) (-> Unit) (:features :js-ffi)
                     assert= |checked $ contract/expect-string |Promise.payload raw
                     , &unit
                   fn (raw-error)
-                    hint-fn $ Fn (JsNullish JsObject) (-> Unit) (:features :js-ffi)
+                    fn-type $ Fn (JsNullish JsObject) (-> Unit) (:features :js-ffi)
                     normalize-error raw-error
                     , &unit
         'promise? $ %{} 'CodeEntry (:doc "|检测任意类型的值是否符合 Promise 合约；泛型参数保留调用方的静态类型。")
@@ -3037,7 +3037,7 @@
           :tests $ [] $ %{} 'TestEntry (:name |typed-regexp-contract)
             :code $ quote $ assert= true
               fn? $ fn ()
-                hint-fn $ Fn (-> String) (:features :js-ffi)
+                fn-type $ Fn (-> String) (:features :js-ffi)
                 let
                     r1 $ regex-create |a+ None
                     r2 $ regex-create |[a-z]+ $ Some |g
@@ -3064,7 +3064,7 @@
                 slice-fn $ js/Reflect.get js/String.prototype |slice
                 is-global? $ contract/expect-bool |RegExp.global $ js/Reflect.get regex-obj |global
                 extract-match $ fn (m)
-                  hint-fn $ Fn JsObject (-> RegexMatch) (:features :js-ffi)
+                  fn-type $ Fn JsObject (-> RegexMatch) (:features :js-ffi)
                   let
                       text $ contract/expect-string |RegExp.match $ calcit.js/aget m 0
                       offset $ contract/expect-number |RegExp.offset $ js/Reflect.get m |index
@@ -3123,7 +3123,7 @@
           :tests $ [] $ %{} 'TestEntry (:name |typed-replace-callback-contract)
             :code $ quote $ assert= true
               fn? $ fn ()
-                hint-fn $ Fn (-> String) (:features :js-ffi)
+                fn-type $ Fn (-> String) (:features :js-ffi)
                 let
                     re $ regex-create "|([aoeiuü])(ng?)?([→↗↺↘])$" $ Some |g
                   regex-replace-with "|shang→" re $ fn (m)
@@ -3145,7 +3145,7 @@
           :tests $ [] $ %{} 'TestEntry (:name |typed-test-contract)
             :code $ quote $ assert= true
               fn? $ fn ()
-                hint-fn $ Fn (-> Bool) (:features :js-ffi)
+                fn-type $ Fn (-> Bool) (:features :js-ffi)
                 regex-test? (regex-create |^[a-z]+$ None) |hello
         'response-host $ %{} 'CodeEntry
           :doc "|Validate a host Response object and expose its typed capability."
@@ -3172,7 +3172,7 @@
         'response-json $ %{} 'CodeEntry
           :doc "|Await one response text, parse JSON, and expose the resulting object as Result<JsObject, JsError>."
           :code $ quote $ defn response-json (response)
-            hint-fn $ Fn ResponseHost
+            fn-type $ Fn ResponseHost
               -> $ Result JsObject JsError
               :features :js-ffi
               :async
@@ -3190,7 +3190,7 @@
         'response-text $ %{} 'CodeEntry
           :doc "|Await Response.text exactly once and normalize synchronous throws or Promise rejections as Result.err."
           :code $ quote $ defn response-text (response)
-            hint-fn $ Fn ResponseHost
+            fn-type $ Fn ResponseHost
               -> $ Result String JsError
               :features :js-ffi
               :async
@@ -3249,7 +3249,7 @@
           :tests $ [] $ %{} 'TestEntry (:name |typed-method-consumer)
             :code $ quote $ assert= true
               fn? $ fn ()
-                hint-fn $ Fn (-> String) (:features :js-ffi)
+                fn-type $ Fn (-> String) (:features :js-ffi)
                 let
                     params $ search-params-create |page=1
                   params .set! |q |checked
@@ -3323,7 +3323,7 @@
           :schema $ quote Trait
         'float32-at $ %{} 'CodeEntry (:doc "|读取一个有界索引；索引必须为范围内非负安全整数。")
           :code $ quote $ defn float32-at (snapshot index)
-            hint-fn $ Fn Float32SnapshotHost Number (-> Number) (:features :js-ffi)
+            fn-type $ Fn Float32SnapshotHost Number (-> Number) (:features :js-ffi)
             let
                 read-at $ js-cast float32At $ Fn js-ffi.typed-arrays/Float32SnapshotHost Number (-> Number)
               read-at snapshot index
@@ -3332,7 +3332,7 @@
           :schema $ quote $ Fn Float32SnapshotHost Number (-> Number) (:features :js-ffi)
         'float32-byte-length $ %{} 'CodeEntry (:doc "|读取快照字节数；每个 Float32 元素为四字节。")
           :code $ quote $ defn float32-byte-length (snapshot)
-            hint-fn $ Fn Float32SnapshotHost (-> Number) (:features :js-ffi)
+            fn-type $ Fn Float32SnapshotHost (-> Number) (:features :js-ffi)
             let
                 read-byte-length $ js-cast float32ByteLength $ Fn js-ffi.typed-arrays/Float32SnapshotHost (-> Number)
               read-byte-length snapshot
@@ -3342,7 +3342,7 @@
         'float32-copy-range $ %{} 'CodeEntry
           :doc "|按元素范围复制快照为新的可变 Float32Array；调用方可缓存用于 Canvas/GPU 上传。"
           :code $ quote $ defn float32-copy-range (snapshot start amount)
-            hint-fn $ Fn Float32SnapshotHost Number Number (-> Float32ArrayHost) (:features :js-ffi)
+            fn-type $ Fn Float32SnapshotHost Number Number (-> Float32ArrayHost) (:features :js-ffi)
             let
                 copy-range $ js-cast float32CopyRange $ Fn js-ffi.typed-arrays/Float32SnapshotHost Number Number (-> js-ffi.typed-arrays/Float32ArrayHost)
               copy-range snapshot start amount
@@ -3351,7 +3351,7 @@
           :schema $ quote $ Fn Float32SnapshotHost Number Number (-> Float32ArrayHost) (:features :js-ffi)
         'float32-length $ %{} 'CodeEntry (:doc "|读取快照的 Float32 元素数，不暴露原数组。")
           :code $ quote $ defn float32-length (snapshot)
-            hint-fn $ Fn Float32SnapshotHost (-> Number) (:features :js-ffi)
+            fn-type $ Fn Float32SnapshotHost (-> Number) (:features :js-ffi)
             let
                 read-length $ js-cast float32Length $ Fn js-ffi.typed-arrays/Float32SnapshotHost (-> Number)
               read-length snapshot
@@ -3361,7 +3361,7 @@
         'snapshot-float32 $ %{} 'CodeEntry
           :doc "|校验并复制 Float32Array 为不可变快照；拒绝非有限值和 SharedArrayBuffer。"
           :code $ quote $ defn snapshot-float32 (source)
-            hint-fn $ Fn Float32ArrayHost (-> Float32SnapshotHost) (:features :js-ffi)
+            fn-type $ Fn Float32ArrayHost (-> Float32SnapshotHost) (:features :js-ffi)
             let
                 snapshot $ js-cast snapshotFloat32 $ Fn js-ffi.typed-arrays/Float32ArrayHost (-> js-ffi.typed-arrays/Float32SnapshotHost)
               snapshot source
@@ -3576,7 +3576,7 @@
         'probe-device! $ %{} 'CodeEntry
           :doc "|异步探测宿主 GPU，返回封闭的 ready/unavailable/failed 分支；ready 的设备由调用方释放。"
           :code $ quote $ defn probe-device! (navigator-host)
-            hint-fn $ Fn (JsNullish NavigatorHost) (-> DeviceProbe) (:features :js-ffi) (:async)
+            fn-type $ Fn (JsNullish NavigatorHost) (-> DeviceProbe) (:features :js-ffi) (:async)
             let
                 probe $ js-cast probeWebGpuDevice $ Fn (JsNullish js-ffi.webgpu-capabilities/NavigatorHost) (-> JsObject) (:async)
                 result $ calcit.js/js-await $ probe navigator-host
