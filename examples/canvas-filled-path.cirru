@@ -1,5 +1,5 @@
 quote $ defn canvas-filled-path (context)
-  hint-fn $ Fn js-ffi.canvas-batches/CanvasContextHost (-> Unit) (:features :js-ffi)
+  fn-type $ Fn js-ffi.canvas-batches/CanvasContextHost (-> Unit) (:features :js-ffi)
   context .save!
   context .begin-path!
   context .move-to! 18 74

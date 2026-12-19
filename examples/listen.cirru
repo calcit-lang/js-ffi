@@ -1,5 +1,5 @@
 quote $ defn listen (event-name callback)
   browser/add-event-listener! event-name callback
   fn ()
-    hint-fn $ Fn (-> Unit)
+    fn-type $ Fn (-> Unit)
     browser/remove-event-listener! event-name callback

@@ -1,5 +1,5 @@
 quote $ defn canvas-text (context text)
-  hint-fn $ Fn js-ffi.canvas-batches/CanvasContextHost String (-> Number) (:features :js-ffi)
+  fn-type $ Fn js-ffi.canvas-batches/CanvasContextHost String (-> Number) (:features :js-ffi)
   context .save!
   calcit.js/js-set context :font "|20px monospace"
   calcit.js/js-set context :text-align |left

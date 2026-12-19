@@ -102,7 +102,7 @@ Source: [examples/promise-string.cirru](../examples/promise-string.cirru)
 ```text
 quote $ defn promise-string (text)
   shared/promise-create $ fn (resolve reject)
-    hint-fn $ Fn (Fn String (-> Unit)) (Fn String (-> Unit)) (-> Unit)
+    fn-type $ Fn (Fn String (-> Unit)) (Fn String (-> Unit)) (-> Unit)
     resolve text
     , &unit
 ```
@@ -132,10 +132,10 @@ Source: [examples/observe-string.cirru](../examples/observe-string.cirru)
 quote $ defn observe-string! (host ready! failed!)
   shared/promise-observe! host
     fn (raw)
-      hint-fn $ Fn (JsNullish JsObject) (-> Unit) (:features :js-ffi)
+      fn-type $ Fn (JsNullish JsObject) (-> Unit) (:features :js-ffi)
       ready! $ contract/expect-string |Promise.payload raw
     fn (raw-error)
-      hint-fn $ Fn (JsNullish JsObject) (-> Unit) (:features :js-ffi)
+      fn-type $ Fn (JsNullish JsObject) (-> Unit) (:features :js-ffi)
       failed! $ shared/normalize-error raw-error
 ```
 
@@ -161,7 +161,7 @@ Source: [examples/canvas-text.cirru](../examples/canvas-text.cirru)
 
 ```text
 quote $ defn canvas-text (context text)
-  hint-fn $ Fn js-ffi.canvas-batches/CanvasContextHost String (-> Number) (:features :js-ffi)
+  fn-type $ Fn js-ffi.canvas-batches/CanvasContextHost String (-> Number) (:features :js-ffi)
   context .save!
   calcit.js/js-set context :font "|20px monospace"
   calcit.js/js-set context :text-align |left
@@ -197,7 +197,7 @@ Source: [examples/canvas-text-ink.cirru](../examples/canvas-text-ink.cirru)
 
 ```text
 quote $ defn canvas-text-ink (context text)
-  hint-fn $ Fn js-ffi.canvas-batches/CanvasContextHost String (-> (List Number)) (:features :js-ffi)
+  fn-type $ Fn js-ffi.canvas-batches/CanvasContextHost String (-> (List Number)) (:features :js-ffi)
   let
       metrics $ canvas/measure-text-ink context text
     [] (metrics :width) (metrics :actual-bounding-box-left) (metrics :actual-bounding-box-right) (metrics :actual-bounding-box-ascent) (metrics :actual-bounding-box-descent)
@@ -225,7 +225,7 @@ Source: [examples/canvas-path.cirru](../examples/canvas-path.cirru)
 
 ```text
 quote $ defn canvas-path (context cap line-join closed)
-  hint-fn $ Fn js-ffi.canvas-batches/CanvasContextHost String String Bool (-> Unit) (:features :js-ffi)
+  fn-type $ Fn js-ffi.canvas-batches/CanvasContextHost String String Bool (-> Unit) (:features :js-ffi)
   context .save!
   context .transform! 1 0 0 1 7 9
   calcit.js/js-set context :stroke-style |#ea580c
@@ -265,7 +265,7 @@ Source: [examples/canvas-filled-path.cirru](../examples/canvas-filled-path.cirru
 
 ```text
 quote $ defn canvas-filled-path (context)
-  hint-fn $ Fn js-ffi.canvas-batches/CanvasContextHost (-> Unit) (:features :js-ffi)
+  fn-type $ Fn js-ffi.canvas-batches/CanvasContextHost (-> Unit) (:features :js-ffi)
   context .save!
   context .begin-path!
   context .move-to! 18 74
@@ -302,7 +302,7 @@ Source: [examples/canvas-card.cirru](../examples/canvas-card.cirru)
 
 ```text
 quote $ defn canvas-card (context)
-  hint-fn $ Fn js-ffi.canvas-batches/CanvasContextHost (-> Unit) (:features :js-ffi)
+  fn-type $ Fn js-ffi.canvas-batches/CanvasContextHost (-> Unit) (:features :js-ffi)
   let
       transform $ canvas/CanvasAffine2D :a 1 :b 0 :c 0 :d 1 :e 5 :f 0
       clip $ canvas/CanvasRect :x 2 :y 2 :width 10 :height 10
@@ -425,7 +425,7 @@ Source: [examples/listen.cirru](../examples/listen.cirru)
 quote $ defn listen (event-name callback)
   browser/add-event-listener! event-name callback
   fn ()
-    hint-fn $ Fn (-> Unit)
+    fn-type $ Fn (-> Unit)
     browser/remove-event-listener! event-name callback
 ```
 

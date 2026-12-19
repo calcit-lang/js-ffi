@@ -102,8 +102,8 @@ for (const [runtime, expression, diagnostic, extraImport, hostFeature] of cases)
 
 // Promise host handles do not prove the type of an awaited payload.
 const stringCallback = "Fn String (-> Unit)";
-const preciseExecutor = `shared/promise-create $ fn (resolve reject)\n    hint-fn $ Fn (${stringCallback}) (${stringCallback}) (-> Unit)\n    resolve |ok\n    , &unit`;
-const hostSetup = `let\n      host $ shared/promise-create $ fn (resolve reject)\n        hint-fn $ Fn (${stringCallback}) (${stringCallback}) (-> Unit)\n        resolve |ok\n        , &unit`;
+const preciseExecutor = `shared/promise-create $ fn (resolve reject)\n    fn-type $ Fn (${stringCallback}) (${stringCallback}) (-> Unit)\n    resolve |ok\n    , &unit`;
+const hostSetup = `let\n      host $ shared/promise-create $ fn (resolve reject)\n        fn-type $ Fn (${stringCallback}) (${stringCallback}) (-> Unit)\n        resolve |ok\n        , &unit`;
 const promiseCases = [
   [preciseExecutor + '\n  , &unit', true],
   [preciseExecutor.replace(`(${stringCallback}) (${stringCallback})`, `(${stringCallback}) (Fn (JsNullish JsObject) (-> Unit))`) + '\n  , &unit', true],
@@ -111,14 +111,14 @@ const promiseCases = [
   [preciseExecutor.replace('resolve |ok', 'reject 42') + '\n  , &unit', false],
   [preciseExecutor.replace(`(${stringCallback}) (${stringCallback})`, `(${stringCallback}) AnyFn`) + '\n  , &unit', false],
   [preciseExecutor.replace(`(${stringCallback}) (${stringCallback})`, `(${stringCallback}) (JsNullish AnyFn)`) + '\n  , &unit', false],
-  ["shared/promise-create $ fn (resolve)\n    hint-fn $ Fn (" + stringCallback + ") (-> Unit)\n    resolve |ok\n    , &unit\n  , &unit", false],
-  ["fn (host)\n    hint-fn $ Fn js-ffi.shared/PromiseHost (-> Unit) (:features :js-ffi)\n    shared/promise-observe! host\n      fn (value)\n        hint-fn $ Fn js-ffi.shared/PromiseHost (-> Unit) (:features :js-ffi)\n        value .then! $ fn (item) &unit\n        , &unit\n      fn (error) &unit\n  , &unit", false],
-  ["shared/promise-observe! |ok\n    fn (value)\n      hint-fn $ Fn String (-> Unit)\n      , &unit\n    fn (error) &unit", false],
-  ["shared/promise-observe! |ok\n    fn (value) &unit\n    fn (error)\n      hint-fn $ Fn String (-> Unit)\n      , &unit", false],
-  [hostSetup + "\n    host .then! $ fn (value)\n      hint-fn $ Fn String (-> Unit)\n      , &unit\n    , &unit", false, /Method `\.then!` arg 2 expects type `fn\(js-nullish<:js-object>\) -> :unit(?: \(:features[^`]*\))?`/],
-  [hostSetup + "\n    host .catch! $ fn (error)\n      hint-fn $ Fn String (-> Unit)\n      , &unit\n    , &unit", false, /Method `\.catch!` arg 2 expects type `fn\(js-nullish<:js-object>\) -> :unit(?: \(:features[^`]*\))?`/],
-  ["let ((counter (ref 0)))\n    shared/promise-observe! |ok\n      fn (value)\n        hint-fn $ Fn (JsNullish JsObject) (-> Unit) (:features :state)\n        swap! counter inc\n        , &unit\n      fn (error) &unit\n  , &unit", true],
-  ["shared/promise-observe! |ok\n    fn (value)\n      hint-fn $ Fn (JsNullish JsObject) (-> Unit) (:features :io)\n      println |observed\n      , &unit\n    fn (error) &unit\n  , &unit", true],
+  ["shared/promise-create $ fn (resolve)\n    fn-type $ Fn (" + stringCallback + ") (-> Unit)\n    resolve |ok\n    , &unit\n  , &unit", false],
+  ["fn (host)\n    fn-type $ Fn js-ffi.shared/PromiseHost (-> Unit) (:features :js-ffi)\n    shared/promise-observe! host\n      fn (value)\n        fn-type $ Fn js-ffi.shared/PromiseHost (-> Unit) (:features :js-ffi)\n        value .then! $ fn (item) &unit\n        , &unit\n      fn (error) &unit\n  , &unit", false],
+  ["shared/promise-observe! |ok\n    fn (value)\n      fn-type $ Fn String (-> Unit)\n      , &unit\n    fn (error) &unit", false],
+  ["shared/promise-observe! |ok\n    fn (value) &unit\n    fn (error)\n      fn-type $ Fn String (-> Unit)\n      , &unit", false],
+  [hostSetup + "\n    host .then! $ fn (value)\n      fn-type $ Fn String (-> Unit)\n      , &unit\n    , &unit", false, /Method `\.then!` arg 2 expects type `fn\(js-nullish<:js-object>\) -> :unit(?: \(:features[^`]*\))?`/],
+  [hostSetup + "\n    host .catch! $ fn (error)\n      fn-type $ Fn String (-> Unit)\n      , &unit\n    , &unit", false, /Method `\.catch!` arg 2 expects type `fn\(js-nullish<:js-object>\) -> :unit(?: \(:features[^`]*\))?`/],
+  ["let ((counter (ref 0)))\n    shared/promise-observe! |ok\n      fn (value)\n        fn-type $ Fn (JsNullish JsObject) (-> Unit) (:features :state)\n        swap! counter inc\n        , &unit\n      fn (error) &unit\n  , &unit", true],
+  ["shared/promise-observe! |ok\n    fn (value)\n      fn-type $ Fn (JsNullish JsObject) (-> Unit) (:features :io)\n      println |observed\n      , &unit\n    fn (error) &unit\n  , &unit", true],
   ["shared/promise-observe! |ok\n    fn (value) &unit\n    fn (error) &unit\n  , &unit", false, /E_(?:IO|STATE)_FEATURE_REQUIRED/, "(:features :js-ffi)"],
 ];
 for (const [body, accepted, diagnostic = /(?:TYPE_MISMATCH|ARITY_MISMATCH|CALL_ARGUMENT_UNPROVEN)/, features = "(:features :js-ffi :io :state)"] of promiseCases) {
@@ -277,12 +277,12 @@ console.log(`Type contracts: ${cases.length + invalidCanvas.length + 2 + promise
   let
       *count $ ref 0
       handler $ fn (event)
-        hint-fn $ Fn browser/EventHost (-> Unit) (:features :io :state :js-ffi)
+        fn-type $ Fn browser/EventHost (-> Unit) (:features :io :state :js-ffi)
         reset! *count $ + 1 @*count
         println |event
         , &unit
       pure-handler $ fn (event)
-        hint-fn $ Fn browser/EventHost (-> Unit)
+        fn-type $ Fn browser/EventHost (-> Unit)
         , &unit
       element $ browser/create-element |div
     browser/add-event-listener! |click handler
@@ -322,13 +322,13 @@ for (const [entry, calls] of [
   let
       *count $ ref 0
       timeout $ fn ()
-        hint-fn $ Fn (-> Unit) (:features :io :state)
+        fn-type $ Fn (-> Unit) (:features :io :state)
         reset! *count $ + 1 @*count
         println |timeout
         , &unit
       pure-timeout $ fn () &unit
       frame $ fn (timestamp)
-        hint-fn $ Fn Number (-> Unit) (:features :io :state)
+        fn-type $ Fn Number (-> Unit) (:features :io :state)
         reset! *count $ + 1 @*count
         println timestamp
         , &unit
