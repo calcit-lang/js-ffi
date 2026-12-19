@@ -96,9 +96,11 @@
             :dataset 'JsObject
             :style 'js-ffi.browser/StyleHost
             :parent-element $ JsNullish js-ffi.browser/DomElementHost
+            :first-element-child $ JsNullish js-ffi.browser/DomElementHost
             .append-child! $ Fn T T (-> js-ffi.browser/DomElementHost) (:generics T)
             .clone-node $ Fn js-ffi.browser/DomElementHost Bool $ -> js-ffi.browser/DomElementHost
             .remove! $ Fn js-ffi.browser/DomElementHost $ -> Unit
+            .dispatch-event! $ Fn js-ffi.browser/DomElementHost js-ffi.browser/EventHost $ -> Bool
             .matches? $ Fn js-ffi.browser/DomElementHost String $ -> Bool
             .query-selector $ Fn js-ffi.browser/DomElementHost String $ -> (JsNullish js-ffi.browser/DomElementHost)
             .get-attribute $ Fn js-ffi.browser/DomElementHost String $ -> (JsNullish String)
@@ -120,7 +122,7 @@
             :scroll-height 'Number
           :examples $ [] $ quote DomElementHost
           :ffi $ {} (:backend :js) (:kind :external-object) (:target :browser)
-            :names $ {} (:add-event-listener! |addEventListener) (:append-child! |appendChild) (:blur! |blur) (:child-element-count |childElementCount) (:class-name |className) (:client-height |clientHeight) (:client-width |clientWidth) (:clone-node |cloneNode) (:focus! |focus) (:get-attribute |getAttribute) (:hidden |hidden) (:inner-html |innerHTML) (:local-name |localName) (:matches? |matches) (:offset-left |offsetLeft) (:offset-top |offsetTop) (:parent-element |parentElement) (:query-selector |querySelector) (:remove! |remove) (:remove-attribute! |removeAttribute) (:remove-event-listener! |removeEventListener) (:request-fullscreen! |requestFullscreen) (:scroll-height |scrollHeight) (:scroll-top |scrollTop) (:set-attribute! |setAttribute) (:text-content |textContent)
+            :names $ {} (:add-event-listener! |addEventListener) (:append-child! |appendChild) (:blur! |blur) (:child-element-count |childElementCount) (:class-name |className) (:client-height |clientHeight) (:client-width |clientWidth) (:clone-node |cloneNode) (:dispatch-event! |dispatchEvent) (:first-element-child |firstElementChild) (:focus! |focus) (:get-attribute |getAttribute) (:hidden |hidden) (:inner-html |innerHTML) (:local-name |localName) (:matches? |matches) (:offset-left |offsetLeft) (:offset-top |offsetTop) (:parent-element |parentElement) (:query-selector |querySelector) (:remove! |remove) (:remove-attribute! |removeAttribute) (:remove-event-listener! |removeEventListener) (:request-fullscreen! |requestFullscreen) (:scroll-height |scrollHeight) (:scroll-top |scrollTop) (:set-attribute! |setAttribute) (:text-content |textContent)
             :writable $ #{} :class-name :hidden :inner-html :scroll-top :text-content
           :schema $ quote Trait
           :tags $ #{} :ffi :js-host
@@ -403,7 +405,7 @@
         'blob-create $ %{} 'CodeEntry
           :doc "|Create a browser Blob containing one UTF-8 String part."
           :code $ quote $ defn blob-create (text)
-            unsafe-coerce
+            js-cast
               calcit.js/new js/Blob $ js/Array.of text
               , BlobHost
           :examples $ []
@@ -563,13 +565,10 @@
         'document-append-body! $ %{} 'CodeEntry
           :doc "|将元素附加到 document.body，返回 Unit；若 body 尚不存在，则明确报告 JS FFI 契约错误。"
           :code $ quote $ defn document-append-body! (element)
-            let
-                maybe-body $ document-body
-              if (maybe-body .some?)
-                let
-                    body-element $ maybe-body .unwrap
-                  append-child! body-element element
-                  , &unit
+            match (document-body)
+              (:some body-element)
+                do (append-child! body-element element) &unit
+              (:none)
                 raise "|JS FFI contract violation: document.body expected Object, got nullish"
           :examples $ []
           :schema $ quote $ Fn DomElementHost (-> Unit) (:features :js-ffi)
@@ -741,19 +740,19 @@
           :schema $ quote $ Fn DomElementHost String String (-> Unit) (:features :js-ffi)
         'element-dataset $ %{} 'CodeEntry
           :doc "|Returns the raw DOM element dataset object. Prefer element-data-get / element-data-set! / element-data-remove! for typed access; this raw accessor is deprecated and will be removed in a future release."
-          :code $ quote $ defn element-dataset (element) (.-dataset element)
+          :code $ quote $ defn element-dataset (element) (element :dataset)
           :examples $ []
           :schema $ quote $ Fn DomElementHost (-> JsObject) (:features :js-ffi)
         'element-dispatch-event! $ %{} 'CodeEntry
           :doc "|Dispatch a host Event through an element and return whether it was not canceled."
           :code $ quote $ defn element-dispatch-event! (element event)
-            contract/expect-bool |element.dispatchEvent $ .!dispatchEvent element event
+            contract/expect-bool |element.dispatchEvent $ element .dispatch-event! event
           :examples $ []
           :schema $ quote $ Fn DomElementHost EventHost (-> Bool) (:features :js-ffi)
         'element-first-child $ %{} 'CodeEntry
           :doc "|Return the first child element as Option, normalizing a missing child."
           :code $ quote $ defn element-first-child (element)
-            js-nullish->option $ unsafe-coerce (.-firstElementChild element) (JsNullish js-ffi.browser/DomElementHost)
+            js-nullish->option $ element :first-element-child
           :examples $ []
           :schema $ quote $ Fn DomElementHost
             -> $ Option DomElementHost
@@ -812,7 +811,7 @@
           :schema $ quote $ Fn PointerCaptureElementHost Number (-> Unit) (:features :js-ffi)
         'element-remove! $ %{} 'CodeEntry
           :doc "|Remove a DOM element from its current parent and return Unit."
-          :code $ quote $ defn element-remove! (element) (.!remove element) &unit
+          :code $ quote $ defn element-remove! (element) (element .remove!)
           :examples $ []
           :schema $ quote $ Fn DomElementHost (-> Unit) (:features :js-ffi)
         'element-remove-attribute! $ %{} 'CodeEntry (:doc "|Remove a DOM attribute.")
@@ -912,7 +911,7 @@
         'element-set-style! $ %{} 'CodeEntry
           :doc "|Set one inline CSS property on an element and return Unit."
           :code $ quote $ defn element-set-style! (element property value)
-            calcit.js/aset (.-style element) property value
+            calcit.js/aset (element :style) property value
             , &unit
           :examples $ []
           :schema $ quote $ Fn DomElementHost String String (-> Unit) (:features :js-ffi)
@@ -990,9 +989,9 @@
           :doc "|Decode the event target as Option<DomElementHost>; non-element or absent targets yield none."
           :code $ quote $ defn event-target-element (event)
             let
-                target $ unsafe-coerce (calcit.js/js-get event |target) (JsNullish JsObject)
+                target $ event :target
               if (host-kind? |element target)
-                Some $ unsafe-coerce target $ quote js-ffi.browser/DomElementHost
+                Some $ unsafe-coerce target 'js-ffi.browser/DomElementHost
                 , None
           :examples $ []
           :schema $ quote $ Fn EventHost
@@ -1002,7 +1001,7 @@
           :doc "|Read event.target.value as Option<String>; a null target or a non-String value becomes none and never throws."
           :code $ quote $ defn event-target-value (event)
             let
-                target $ calcit.js/js-get event |target
+                target $ event :target
               if (js-nullish? target) None $ let
                   value $ js/Reflect.get target |value
                 if
@@ -1031,7 +1030,7 @@
         'form-data-create $ %{} 'CodeEntry
           :doc "|Create an empty FormData capability for multipart request bodies."
           :code $ quote $ defn form-data-create ()
-            unsafe-coerce (calcit.js/new js/FormData) FormDataHost
+            js-cast (calcit.js/new js/FormData) FormDataHost
           :examples $ []
           :ffi $ {} (:backend :js) (:target :browser)
           :schema $ quote $ Fn (-> FormDataHost) (:features :js-ffi)
@@ -1057,7 +1056,7 @@
         'image-create $ %{} 'CodeEntry
           :doc "|Create an empty HTMLImageElement host capability."
           :code $ quote $ defn image-create ()
-            unsafe-coerce (calcit.js/new js/Image) ImageHost
+            js-cast (calcit.js/new js/Image) ImageHost
           :examples $ []
           :schema $ quote $ Fn (-> ImageHost) (:features :js-ffi)
         'image-decode! $ %{} 'CodeEntry
@@ -1120,7 +1119,7 @@
           :schema $ quote $ Fn (-> Bool) (:features :js-ffi)
         'location-host $ %{} 'CodeEntry
           :doc "|Return the typed LocationHost capability for browser navigation fields and effects."
-          :code $ quote $ defn location-host () (unsafe-coerce js/location LocationHost)
+          :code $ quote $ defn location-host () (js-cast js/location LocationHost)
           :examples $ []
           :ffi $ {} (:backend :js) (:target :browser)
           :schema $ quote $ Fn (-> LocationHost) (:features :js-ffi)
@@ -1169,7 +1168,7 @@
         'mouse-event-from-event $ %{} 'CodeEntry
           :doc "|Create a MouseEvent that preserves the source Event type and compatible initialization fields."
           :code $ quote $ defn mouse-event-from-event (event)
-            unsafe-coerce
+            js-cast
               calcit.js/new js/MouseEvent (event :event-type) event
               quote js-ffi.browser/EventHost
           :examples $ []
@@ -1493,7 +1492,7 @@
         'web-socket-create $ %{} 'CodeEntry
           :doc "|Create a WebSocket connection to the given ws:// or wss:// URL."
           :code $ quote $ defn web-socket-create (url)
-            unsafe-coerce (calcit.js/new js/WebSocket url) WebSocketHost
+            js-cast (calcit.js/new js/WebSocket url) WebSocketHost
           :examples $ []
           :schema $ quote $ Fn String (-> WebSocketHost) (:features :js-ffi)
         'web-socket-on-close! $ %{} 'CodeEntry (:doc "|Install a typed close-event callback.")
@@ -1541,7 +1540,7 @@
           :schema $ quote $ Fn WebSocketHost String (-> Unit) (:features :js-ffi)
         'window-host $ %{} 'CodeEntry
           :doc "|Return the typed WindowHost capability for the current browser window."
-          :code $ quote $ defn window-host () (unsafe-coerce js/window WindowHost)
+          :code $ quote $ defn window-host () (js-cast js/window WindowHost)
           :examples $ []
           :ffi $ {} (:backend :js) (:target :browser)
           :schema $ quote $ Fn (-> WindowHost) (:features :js-ffi)
@@ -1939,6 +1938,17 @@
             :writable $ #{} :status-code :status-message
           :schema $ quote Trait
           :tags $ #{} :ffi :js-host
+        'NodeStatsHost $ %{} 'CodeEntry
+          :doc "|External node:fs.Stats capability exposing opaque size, mtimeMs, and isDirectory() validated at runtime."
+          :code $ quote $ deftrait NodeStatsHost
+            :size $ JsNullish JsObject
+            :mtime-ms $ JsNullish JsObject
+            .is-directory $ Fn js-ffi.node/NodeStatsHost $ -> (JsNullish JsObject)
+          :examples $ []
+          :ffi $ {} (:backend :js) (:kind :external-object) (:target :node)
+            :names $ {} (:is-directory |isDirectory) (:mtime-ms |mtimeMs) (:size |size)
+          :schema $ quote Trait
+          :tags $ #{} :ffi :js-host
         'NodeTimerHost $ %{} 'CodeEntry
           :doc "|Node 定时器返回的不透明句柄；由 clear-timeout! 或 clear-interval! 取消。"
           :code $ quote $ deftrait NodeTimerHost
@@ -1982,9 +1992,7 @@
         'argv-count $ %{} 'CodeEntry
           :doc "|Return process.argv.length as Number. This deliberately narrows the host array at the boundary. Example: (argv-count) => 3"
           :code $ quote $ defn argv-count ()
-            let
-                argv $ unsafe-coerce js/process.argv ProcessArgvHost
-              contract/expect-number |process.argv.length $ .-length argv
+            contract/expect-number |process.argv.length $ contract/object-field |process.argv js/process.argv |length
           :examples $ [] $ quote "(argv-count)"
           :ffi $ {} (:backend :js) (:target :node)
           :schema $ quote $ Fn (-> Number) (:features :js-ffi)
@@ -2055,8 +2063,8 @@
           :doc "|Return the modification time of a path in epoch milliseconds from node:fs.statSync as Number; filesystem failures raise the original host exception."
           :code $ quote $ defn file-mtime-ms! (file-path)
             let
-                stats $ fs/statSync file-path
-              contract/expect-number |stats.mtimeMs $ js/Reflect.get stats |mtimeMs
+                stats $ js-cast (fs/statSync file-path) NodeStatsHost
+              contract/expect-number |stats.mtimeMs $ stats :mtime-ms
           :examples $ [] $ quote (file-mtime-ms! |package.json)
           :ffi $ {} (:backend :js) (:target :node)
           :schema $ quote $ Fn String (-> Number) (:features :js-ffi)
@@ -2064,18 +2072,18 @@
           :doc "|Return the byte size of a path from node:fs.statSync as Number; filesystem failures raise the original host exception."
           :code $ quote $ defn file-size! (file-path)
             let
-                stats $ fs/statSync file-path
-              contract/expect-number |stats.size $ js/Reflect.get stats |size
+                stats $ js-cast (fs/statSync file-path) NodeStatsHost
+              contract/expect-number |stats.size $ stats :size
           :examples $ [] $ quote (file-size! |package.json)
           :ffi $ {} (:backend :js) (:target :node)
           :schema $ quote $ Fn String (-> Number) (:features :js-ffi)
         'http-create-server $ %{} 'CodeEntry
           :doc "|Create a Node HTTP server from a typed request/response handler."
           :code $ quote $ defn http-create-server (handler)
-            unsafe-coerce
+            js-cast
               http/createServer $ fn (raw-request raw-response)
                 fn-type $ Fn JsObject JsObject $ -> Unit
-                handler (unsafe-coerce raw-request NodeRequestHost) (unsafe-coerce raw-response NodeServerResponseHost)
+                handler (js-cast raw-request NodeRequestHost) (js-cast raw-response NodeServerResponseHost)
               , NodeServerHost
           :examples $ []
           :ffi $ {} (:backend :js) (:target :node)
@@ -2086,11 +2094,9 @@
         'http-get! $ %{} 'CodeEntry
           :doc "|Start a Node HTTP GET and return the opaque client request object. The request has no error listener, so a connection failure (for example ECONNREFUSED) is an unhandled 'error' event that terminates the Node process. Prefer js-ffi.shared/fetch-response, which returns Result<ResponseHost, JsError>."
           :code $ quote $ defn http-get! (url callback)
-            unsafe-coerce
-              http/get url $ fn (raw-response)
-                fn-type $ Fn JsObject $ -> Unit
-                callback $ unsafe-coerce raw-response NodeIncomingResponseHost
-              , JsObject
+            contract/expect-object |http.get $ http/get url $ fn (raw-response)
+              fn-type $ Fn JsObject $ -> Unit
+              callback $ js-cast raw-response NodeIncomingResponseHost
           :examples $ []
           :ffi $ {} (:backend :js) (:target :node)
           :schema $ quote $ Fn String
@@ -2106,10 +2112,11 @@
           :doc "|Return whether a path is a directory as Bool; a missing path returns false while other node:fs.statSync failures raise the original host exception."
           :code $ quote $ defn is-directory? (dir-path)
             let
-                stats $ fs/statSync dir-path $ js-object (:throwIfNoEntry false)
-              if
-                = |undefined $ js/typeof stats
-                , false $ contract/expect-bool |stats.isDirectory $ js/Reflect.apply (js/Reflect.get stats |isDirectory) stats (js/Array.of)
+                raw $ js-value:from $ fs/statSync dir-path
+                  js-object $ :throwIfNoEntry false
+              if (js-value:nullish? raw) false $ let
+                  stats $ js-cast raw NodeStatsHost
+                contract/expect-bool |stats.isDirectory $ stats .is-directory
           :examples $ [] $ quote (is-directory? |src)
           :ffi $ {} (:backend :js) (:target :node)
           :schema $ quote $ Fn String (-> Bool) (:features :js-ffi)
@@ -2363,7 +2370,7 @@
         'set-interval! $ %{} 'CodeEntry
           :doc "|安排重复执行的 Node 回调，返回不透明 NodeTimerHost；使用 clear-interval! 取消。"
           :code $ quote $ defn set-interval! (callback millis)
-            unsafe-coerce (js/setInterval callback millis) 'js-ffi.node/NodeTimerHost
+            js-cast (js/setInterval callback millis) NodeTimerHost
           :examples $ [] $ quote
             let
                 handle $ set-interval!
@@ -2377,7 +2384,7 @@
         'set-timeout! $ %{} 'CodeEntry
           :doc "|安排 Node 定时器并返回不透明 NodeTimerHost；与浏览器数值 timer id 不同。"
           :code $ quote $ defn set-timeout! (callback millis)
-            unsafe-coerce (js/setTimeout callback millis) 'js-ffi.node/NodeTimerHost
+            js-cast (js/setTimeout callback millis) NodeTimerHost
           :examples $ []
           :ffi $ {} (:backend :js) (:target :node)
           :schema $ quote $ Fn
@@ -2663,7 +2670,7 @@
         'abort-controller-create $ %{} 'CodeEntry
           :doc "|Construct a native AbortController and retain its typed host identity. Invalid constructor inputs raise host exceptions."
           :code $ quote $ defn abort-controller-create ()
-            unsafe-coerce (calcit.js/new js/AbortController) AbortControllerHost
+            js-cast (calcit.js/new js/AbortController) AbortControllerHost
           :examples $ []
           :ffi $ {} $ :backend :js
           :schema $ quote $ Fn (-> AbortControllerHost) (:features :js-ffi)
@@ -2735,7 +2742,7 @@
           :schema $ quote $ Fn String (-> Unit) (:features :js-ffi)
         'console-host $ %{} 'CodeEntry
           :doc "|Return the shared ConsoleHost capability for method-style calls such as (.log! message)."
-          :code $ quote $ defn console-host () (unsafe-coerce js/console ConsoleHost)
+          :code $ quote $ defn console-host () (js-cast js/console ConsoleHost)
           :examples $ []
           :schema $ quote $ Fn (-> ConsoleHost) (:features :js-ffi)
         'console-info! $ %{} 'CodeEntry
@@ -2771,7 +2778,7 @@
             if
               and (>= timestamp -8640000000000000) (<= timestamp 8640000000000000)
               let
-                  date $ unsafe-coerce (calcit.js/new js/Date timestamp) DateHost
+                  date $ js-cast (calcit.js/new js/Date timestamp) DateHost
                   validated-timestamp $ date .get-time
                 if (= validated-timestamp validated-timestamp) date $ raise $ str "|JS FFI contract violation: date-from-ms expected a valid Date timestamp, got " timestamp
               raise $ str "|JS FFI contract violation: date-from-ms expected a finite in-range timestamp, got " timestamp
@@ -2788,7 +2795,7 @@
         'date-now-snapshot $ %{} 'CodeEntry
           :doc "|Create a host Date and immediately normalize it to DateSnapshot in browser or Node."
           :code $ quote $ defn date-now-snapshot ()
-            date-snapshot $ unsafe-coerce (calcit.js/new js/Date) DateHost
+            date-snapshot $ js-cast (calcit.js/new js/Date) DateHost
           :examples $ [] $ quote (date-now-snapshot)
           :schema $ quote $ Fn (-> DateSnapshot) (:features :js-ffi)
         'date-snapshot $ %{} 'CodeEntry
@@ -2822,10 +2829,11 @@
                 method-label $ http-method-label method
               match
                 try-js $ response-host $ js-ffi.contract/expect-object |fetch.response
-                  calcit.js/js-await $ if (body .some?)
-                    js/fetch url $ js-object (:method method-label) (:headers headers)
-                      :body $ body .unwrap
-                    js/fetch url $ js-object (:method method-label) (:headers headers)
+                  calcit.js/js-await $ match body
+                    (:some b)
+                      js/fetch url $ js-object (:method method-label) (:headers headers) (:body b)
+                    (:none)
+                      js/fetch url $ js-object (:method method-label) (:headers headers)
                 (:ok resp) (Result :ok resp)
                 (:err message)
                   Result :err $ normalize-error message
@@ -2860,7 +2868,7 @@
         'headers-create $ %{} 'CodeEntry
           :doc "|Construct a native Headers and retain its typed host identity. Invalid constructor inputs raise host exceptions."
           :code $ quote $ defn headers-create ()
-            unsafe-coerce (calcit.js/new js/Headers) HeadersHost
+            js-cast (calcit.js/new js/Headers) HeadersHost
           :examples $ []
           :ffi $ {} $ :backend :js
           :schema $ quote $ Fn (-> HeadersHost) (:features :js-ffi)
@@ -2950,7 +2958,7 @@
         'promise-create $ %{} 'CodeEntry
           :doc "|Create a PromiseHost from an executor with typed resolve and reject callbacks. The host handle does not retain awaited payload evidence; decode observer inputs at the host boundary."
           :code $ quote $ defn promise-create (executor)
-            unsafe-coerce (calcit.js/new js/Promise executor) PromiseHost
+            js-cast (calcit.js/new js/Promise executor) PromiseHost
           :examples $ []
           :schema $ quote $ Fn
             Fn
@@ -2975,7 +2983,7 @@
           :doc "|Resolve a value through the host Promise queue. Callbacks receive opaque, potentially nullish host values; decode before concrete use. A thrown fulfillment callback is delivered to the rejection callback."
           :code $ quote $ defn promise-observe! (value ready! failed!)
             let
-                host $ unsafe-coerce (js/Promise.resolve value) 'js-ffi.shared/PromiseHost
+                host $ js-cast (js/Promise.resolve value) 'js-ffi.shared/PromiseHost
                 handled $ host .then! ready!
               handled .catch! failed!
               , &unit
@@ -3165,7 +3173,7 @@
               contract/expect-function |Response.headers.set $ contract/object-field |Response.headers headers |set
               contract/expect-function |Response.headers.append $ contract/object-field |Response.headers headers |append
               contract/expect-function |Response.headers.delete $ contract/object-field |Response.headers headers |delete
-              unsafe-coerce object ResponseHost
+              js-cast object ResponseHost
           :examples $ []
           :ffi $ {} $ :backend :js
           :schema $ quote $ Fn (JsNullish JsObject) (-> ResponseHost) (:features :js-ffi)
@@ -3295,7 +3303,7 @@
         'url-create $ %{} 'CodeEntry
           :doc "|Construct a native URL and retain its typed host identity. Invalid constructor inputs raise host exceptions."
           :code $ quote $ defn url-create (input base)
-            unsafe-coerce (calcit.js/new js/URL input base) UrlHost
+            js-cast (calcit.js/new js/URL input base) UrlHost
           :examples $ []
           :ffi $ {} $ :backend :js
           :schema $ quote $ Fn String String (-> UrlHost) (:features :js-ffi)
@@ -3617,7 +3625,7 @@
             let
                 object $ contract/expect-object |WebGPU.adapter-host value
               contract/expect-function |WebGPU.adapter-host.requestDevice $ contract/object-field |WebGPU.adapter-host object |requestDevice
-              unsafe-coerce object 'js-ffi.webgpu/AdapterHost
+              js-cast object 'js-ffi.webgpu/AdapterHost
           :examples $ []
           :schema $ quote $ Fn (JsNullish JsObject) (-> js-ffi.webgpu/AdapterHost) (:features :js-ffi)
         'buffer-host $ %{} 'CodeEntry (:doc |)
@@ -3637,7 +3645,7 @@
               contract/expect-function |WebGPU.device-host.createBuffer $ contract/object-field |WebGPU.device-host object |createBuffer
               contract/expect-function |WebGPU.device-host.pushErrorScope $ contract/object-field |WebGPU.device-host object |pushErrorScope
               contract/expect-function |WebGPU.device-host.popErrorScope $ contract/object-field |WebGPU.device-host object |popErrorScope
-              unsafe-coerce object 'js-ffi.webgpu/DeviceHost
+              js-cast object 'js-ffi.webgpu/DeviceHost
           :examples $ []
           :schema $ quote $ Fn (JsNullish JsObject) (-> js-ffi.webgpu/DeviceHost) (:features :js-ffi)
         'error-message $ %{} 'CodeEntry (:doc |)
@@ -3654,7 +3662,7 @@
                 object $ contract/expect-object |WebGPU.gpu-host value
               contract/expect-function |WebGPU.gpu-host.requestAdapter $ contract/object-field |WebGPU.gpu-host object |requestAdapter
               contract/expect-function |WebGPU.gpu-host.getPreferredCanvasFormat $ contract/object-field |WebGPU.gpu-host object |getPreferredCanvasFormat
-              unsafe-coerce object 'js-ffi.webgpu/GpuHost
+              js-cast object 'js-ffi.webgpu/GpuHost
           :examples $ []
           :schema $ quote $ Fn (JsNullish JsObject) (-> js-ffi.webgpu/GpuHost) (:features :js-ffi)
         'observe! $ %{} 'CodeEntry (:doc |)
@@ -3682,7 +3690,7 @@
             let
                 object $ contract/expect-object |WebGPU.promise-host value
               contract/expect-function |WebGPU.promise-host.then $ contract/object-field |WebGPU.promise-host object |then
-              unsafe-coerce object 'js-ffi.webgpu-internal/PromiseHost
+              js-cast object 'js-ffi.webgpu-internal/PromiseHost
           :examples $ []
           :schema $ quote $ Fn (JsNullish JsObject) (-> PromiseHost) (:features :js-ffi)
       :ns $ %{} 'NsEntry (:doc |)
