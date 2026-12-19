@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
-import { mkdirSync, mkdtempSync, rmSync, symlinkSync, utimesSync, writeFileSync } from "node:fs";
+import fs, { mkdirSync, mkdtempSync, rmSync, symlinkSync, utimesSync, writeFileSync } from "node:fs";
+import { syncBuiltinESMExports } from "node:module";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 
@@ -76,28 +77,73 @@ try {
 const sandbox = mkdtempSync(join(tmpdir(), "js-ffi-node-contract-"));
 try {
   const file = join(sandbox, "note.txt");
+  const emptyFile = join(sandbox, "empty.txt");
   writeFileSync(file, "héllo");
+  writeFileSync(emptyFile, "");
   mkdirSync(join(sandbox, "sub"));
   writeFileSync(join(sandbox, "sub", "inner.txt"), "x");
   utimesSync(file, new Date(1_700_000_000_000), new Date(1_700_000_000_000));
+  utimesSync(emptyFile, new Date(1_700_000_001_000), new Date(1_700_000_001_000));
 
-  assert.deepEqual([...read_dir_$x_(sandbox)].sort(), ["note.txt", "sub"]);
+  assert.deepEqual([...read_dir_$x_(sandbox)].sort(), ["empty.txt", "note.txt", "sub"]);
   assert.deepEqual(read_dir_$x_(join(sandbox, "sub")), ["inner.txt"]);
   assert.throws(() => read_dir_$x_(join(sandbox, "missing")), /ENOENT/);
   assert.throws(() => read_dir_$x_(file), /ENOTDIR/);
 
   assert.equal(is_directory_$q_(sandbox), true);
   assert.equal(is_directory_$q_(file), false);
+  assert.equal(is_directory_$q_(emptyFile), false);
   assert.equal(is_directory_$q_(join(sandbox, "missing")), false);
   const loop = join(sandbox, "loop");
   symlinkSync(loop, loop);
   assert.throws(() => is_directory_$q_(loop), /ELOOP/);
   assert.equal(is_directory_$q_(join(file, "child")), false); // a file used as a directory prefix counts as missing
 
+  assert.equal(file_size_$x_(emptyFile), 0);
   assert.equal(file_size_$x_(file), Buffer.byteLength("héllo"));
   assert.throws(() => file_size_$x_(join(sandbox, "missing")), /ENOENT/);
+  assert.equal(file_mtime_ms_$x_(emptyFile), 1_700_000_001_000);
   assert.equal(file_mtime_ms_$x_(file), 1_700_000_000_000);
   assert.throws(() => file_mtime_ms_$x_(join(sandbox, "missing")), /ENOENT/);
+
+  // Validate NodeStatsHost boundary: field types, method return types, receiver `this`, and malformed host shapes.
+  const originalStatSync = fs.statSync;
+  try {
+    let seenReceiver = null;
+    const statsDouble = {
+      size: 12,
+      mtimeMs: 1_700_000_002_000,
+      isDirectory() {
+        seenReceiver = this;
+        return this === statsDouble;
+      },
+    };
+    fs.statSync = () => statsDouble;
+    syncBuiltinESMExports();
+    assert.equal(is_directory_$q_("stub"), true);
+    assert.equal(seenReceiver, statsDouble);
+
+    fs.statSync = () => ({ size: "42", mtimeMs: 1, isDirectory: () => false });
+    syncBuiltinESMExports();
+    assert.throws(() => file_size_$x_("stub"), /stats\.size expected Number, got string/);
+
+    fs.statSync = () => ({ size: 1, mtimeMs: Number.NaN, isDirectory: () => false });
+    syncBuiltinESMExports();
+    assert.throws(() => file_mtime_ms_$x_("stub"), /stats\.mtimeMs expected Number, got number/);
+
+    fs.statSync = () => ({ size: 1, mtimeMs: 1, isDirectory: () => 1 });
+    syncBuiltinESMExports();
+    assert.throws(() => is_directory_$q_("stub"), /stats\.isDirectory expected Bool, got number/);
+
+    fs.statSync = () => ({});
+    syncBuiltinESMExports();
+    assert.throws(() => file_size_$x_("stub"), TypeError);
+    assert.throws(() => file_mtime_ms_$x_("stub"), TypeError);
+    assert.throws(() => is_directory_$q_("stub"), TypeError);
+  } finally {
+    fs.statSync = originalStatSync;
+    syncBuiltinESMExports();
+  }
 } finally {
   rmSync(sandbox, { recursive: true, force: true });
 }
