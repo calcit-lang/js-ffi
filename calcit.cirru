@@ -126,6 +126,15 @@
             :writable $ #{} :class-name :hidden :inner-html :scroll-top :text-content
           :schema $ quote Trait
           :tags $ #{} :ffi :js-host
+        'DomInnerTextHost $ %{} 'CodeEntry
+          :doc "|Minimal writable innerText capability for rendered HTML elements; not required of non-HTML elements such as SVG."
+          :code $ quote $ deftrait DomInnerTextHost (:inner-text 'String)
+          :examples $ []
+          :ffi $ {} (:backend :js) (:kind :external-object) (:target :browser)
+            :names $ {} $ :inner-text |innerText
+            :writable $ #{} :inner-text
+          :schema $ quote Trait
+          :tags $ #{} :ffi :js-host
         'DomInputHost $ %{} 'CodeEntry
           :doc "|External HTML input capability. Mutable fields are declared in FFI metadata, not in the core trait type."
           :code $ quote $ deftrait DomInputHost (:value 'String) (:checked 'Bool) (:disabled 'Bool) (:name 'String) (:input-type 'String)
@@ -790,6 +799,13 @@
             unsafe-coerce (expect-host-kind |DOM.element-host |element value) 'js-ffi.browser/DomElementHost
           :examples $ []
           :schema $ quote $ Fn T (-> DomElementHost) (:generics T) (:features :js-ffi)
+        'element-inner-text $ %{} 'CodeEntry
+          :doc "|Read rendered element.innerText as String; unlike textContent, innerText reflects CSS visibility and line breaks. Missing or non-String innerText (such as SVG elements) raises a contract violation."
+          :code $ quote $ defn element-inner-text (element)
+            contract/expect-string |element.innerText $ js/Reflect.get element |innerText
+          :examples $ []
+          :ffi $ {} (:backend :js) (:target :browser)
+          :schema $ quote $ Fn DomElementHost (-> String) (:features :js-ffi)
         'element-matches? $ %{} 'CodeEntry
           :doc "|Match a CSS selector; invalid selectors raise DOMException."
           :code $ quote $ defn element-matches? (element selector) (element .matches? selector)
@@ -893,6 +909,16 @@
           :doc "|Replace one element HTML through DomElementHost.innerHTML."
           :code $ quote $ defn element-set-inner-html! (element html) (calcit.js/js-set element :inner-html html) &unit
           :examples $ []
+          :schema $ quote $ Fn DomElementHost String (-> Unit) (:features :js-ffi)
+        'element-set-inner-text! $ %{} 'CodeEntry
+          :doc "|Replace rendered element.innerText through checked DomInnerTextHost; unlike textContent, writing innerText normalizes line breaks into rendered breaks and rejects non-HTML elements before writing."
+          :code $ quote $ defn element-set-inner-text! (element text)
+            let
+                host $ js-cast element 'js-ffi.browser/DomInnerTextHost
+              calcit.js/js-set host :inner-text text
+              , &unit
+          :examples $ []
+          :ffi $ {} (:backend :js) (:target :browser)
           :schema $ quote $ Fn DomElementHost String (-> Unit) (:features :js-ffi)
         'element-set-placeholder! $ %{} 'CodeEntry
           :doc "|Set an input-like element placeholder through checked DomPlaceholderHost; unsupported elements fail before writing."

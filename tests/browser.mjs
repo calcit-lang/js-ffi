@@ -36,6 +36,31 @@ export async function run() {
       a.equal('value' in element, false);
     }
   }
+  // Real HTML innerText reflects CSS visibility and line breaks; non-HTML SVG elements stay rejected.
+  const innerTextHost = document.createElement('div');
+  const visibleSpan = document.createElement('span');
+  visibleSpan.textContent = 'visible';
+  const hiddenSpan = document.createElement('span');
+  hiddenSpan.style.display = 'none';
+  hiddenSpan.textContent = 'hidden';
+  innerTextHost.append(visibleSpan, hiddenSpan);
+  document.body.appendChild(innerTextHost);
+  try {
+    a.equal(innerTextHost.textContent, 'visiblehidden');
+    a.equal(browser.element_inner_text(innerTextHost), 'visible');
+    a.equal(browser.element_set_inner_text_$x_(innerTextHost, 'first\nsecond'), undefined);
+    a.equal(innerTextHost.querySelectorAll('br').length, 1);
+    a.equal(browser.element_inner_text(innerTextHost), 'first\nsecond');
+    a.equal(browser.element_set_inner_text_$x_(innerTextHost, ''), undefined);
+    a.equal(browser.element_inner_text(innerTextHost), '');
+  } finally {
+    innerTextHost.remove();
+  }
+  const svgElement = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+  a.throws(() => browser.element_inner_text(svgElement), /element\.innerText expected String/);
+  a.throws(() => browser.element_set_inner_text_$x_(svgElement, 'rejected'), /missing field "innerText"/);
+  a.equal('innerText' in svgElement, false);
+  a.throws(() => browser.element_inner_text({ innerText: 42 }), /element\.innerText expected String/);
   const scrollElement = document.createElement('div');
   scrollElement.style.cssText = 'height:40px;overflow:auto;';
   const scrollContent = document.createElement('div');

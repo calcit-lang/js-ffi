@@ -17,10 +17,12 @@ import {
   element_class_remove_$x_,
   element_class_toggle_$x_,
   element_has_class_$q_,
+  element_inner_text,
   element_scroll_into_view_$x_,
   element_scroll_height,
   element_scroll_to_bottom_$x_,
   element_set_checked_$x_,
+  element_set_inner_text_$x_,
   element_value,
   event_target_value,
   keyboard_event_host,
@@ -210,6 +212,15 @@ const field = { value: "typed", checked: false };
 assert.equal(element_value(field), "typed");
 assert.throws(() => element_value({ value: 42 }), /element\.value expected String, got number/);
 assert.throws(() => element_value({}), /element\.value expected String, got nullish/);
+const renderedNode = { innerText: "line 1\nline 2" };
+assert.equal(element_inner_text(renderedNode), "line 1\nline 2");
+assert.equal(element_set_inner_text_$x_(renderedNode, "updated"), undefined);
+assert.equal(renderedNode.innerText, "updated");
+assert.throws(() => element_inner_text({ innerText: 42 }), /element\.innerText expected String, got number/);
+assert.throws(() => element_inner_text({}), /element\.innerText expected String, got nullish/);
+const plainNode = {};
+assert.throws(() => element_set_inner_text_$x_(plainNode, "rejected"), /missing field "innerText"/);
+assert.equal("innerText" in plainNode, false);
 assert.equal(element_checked_$q_(field), false);
 assert.equal(element_set_checked_$x_(field, true), undefined);
 assert.equal(field.checked, true);
