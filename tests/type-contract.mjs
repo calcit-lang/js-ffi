@@ -7,8 +7,9 @@ import { fileURLToPath } from 'node:url';
 
 const calcitBin = process.env.CALCIT_BIN ?? 'calcit';
 
-// The state decoders are pure Calcit despite living in the browser namespace.
-execFileSync(calcitBin, ['test', '--tag', 'state-decoder', '--require-match'], { stdio: 'inherit' });
+// The state decoders and WebGPU bitflag structs are pure Calcit living in browser-scoped namespaces.
+execFileSync(calcitBin, ['test', '--entry', 'browser', '--tag', 'state-decoder', '--require-match'], { stdio: 'inherit' });
+execFileSync(calcitBin, ['test', '--entry', 'browser', '--ns', 'js-ffi.webgpu', '--require-match'], { stdio: 'inherit' });
 
 // Each invalid consumer uses a separate snapshot. Never mutate library sources.
 const cases = [
@@ -614,5 +615,56 @@ for (const [entry, calls] of [
     const result = spawnSync(calcitBin, [snapshot, '--entry', 'browser', '--init-fn', 'js-ffi.browser-test/check-webgpu-texture!', '--check-only'], { cwd: dir, encoding: 'utf8' });
     assert.ifError(result.error);
     assert.equal(result.status, 0, result.stdout + result.stderr);
+  } finally { rmSync(dir, { recursive: true, force: true }); }
+}
+
+
+// Positive and negative type contracts for zero-copy TypedArray/ArrayBuffer/DataView hosts and WebGPU bitflags.
+{
+  const dir = mkdtempSync(join(tmpdir(), 'js-ffi-typed-arrays-bitflags-contract-'));
+  try {
+    const snapshot = join(dir, 'calcit.cirru');
+    copyFileSync(new URL('../calcit.cirru', import.meta.url), snapshot);
+    copyFileSync(new URL('../deps.cirru', import.meta.url), join(dir, 'deps.cirru'));
+    cpSync(fileURLToPath(new URL('../js-ffi-assets', import.meta.url)), join(dir, 'js-ffi-assets'), { recursive: true });
+    const mutate = args => execFileSync(calcitBin, [snapshot, ...args], { cwd: dir, stdio: 'pipe' });
+    mutate(['edit', 'add-import', 'js-ffi.browser-test', '--code', 'quote $ js-ffi.typed-arrays :as typed-arrays']);
+    const target = 'js-ffi.browser-test/webgpu-typed-arrays-bitflags-contract!';
+    const body = `quote $ defn webgpu-typed-arrays-bitflags-contract! (device)
+  fn-type $ Fn webgpu/DeviceHost (-> Number) (:features :js-ffi)
+  let
+      ab $ typed-arrays/alloc-array-buffer 32
+      dv $ typed-arrays/data-view ab 0 32
+      _ $ dv .set-float32! 0 1.5 true
+      f32 $ typed-arrays/float32-view ab 0 4
+      sub $ f32 .subarray 0 2
+      u16 $ typed-arrays/alloc-uint16 6
+      _ $ typed-arrays/uint16-set-at! u16 0 1
+      u32 $ typed-arrays/alloc-uint32 4
+      u8 $ typed-arrays/alloc-uint8 8
+      i32 $ typed-arrays/alloc-int32 2
+      buf-usage $ .or webgpu/buffer-usage-vertex webgpu/buffer-usage-copy-dst
+      tex-usage $ .or webgpu/texture-usage-copy-dst webgpu/texture-usage-texture-binding
+      stage $ .or webgpu/shader-stage-vertex webgpu/shader-stage-fragment
+      buf $ webgpu/create-buffer device (typed-arrays/array-buffer-byte-length ab) (.bits buf-usage)
+      desc $ webgpu/TextureDescriptor :width 4 :height 4 :format |rgba8unorm :usage (.bits tex-usage) :depth-or-array-layers None :mip-level-count None :sample-count None :dimension None
+      tex $ webgpu/create-texture device desc
+    webgpu/destroy-buffer! buf
+    webgpu/destroy-texture! tex
+    + (dv .get-float32 0 true) (typed-arrays/float32-array-at sub 0) (typed-arrays/uint16-at u16 0) (typed-arrays/uint32-at u32 0) (typed-arrays/uint8-at u8 0) (typed-arrays/int32-at i32 0) (.bits stage)`;
+    mutate(['edit', 'def', target, '--code', body]);
+    mutate(['edit', 'schema', target, '--code', 'quote $ Fn webgpu/DeviceHost (-> Number) (:features :js-ffi)']);
+    mutate(['edit', 'def', 'js-ffi.browser-test/check-webgpu-typed-arrays!', '--code', 'quote $ defn check-webgpu-typed-arrays! ()\n  do webgpu-typed-arrays-bitflags-contract! &unit']);
+    mutate(['edit', 'schema', 'js-ffi.browser-test/check-webgpu-typed-arrays!', '--code', 'quote $ Fn (-> Unit)']);
+    const ok = spawnSync(calcitBin, [snapshot, '--entry', 'browser', '--init-fn', 'js-ffi.browser-test/check-webgpu-typed-arrays!', '--check-only'], { cwd: dir, encoding: 'utf8' });
+    assert.ifError(ok.error);
+    assert.equal(ok.status, 0, ok.stdout + ok.stderr);
+
+    // Negative type contract: mixing BufferUsage and TextureUsage in .or must be rejected.
+    mutate(['edit', 'def', 'js-ffi.browser-test/bad-bitflag-mix!', '--code', 'quote $ defn bad-bitflag-mix! ()\n  .or webgpu/buffer-usage-vertex webgpu/texture-usage-copy-dst']);
+    mutate(['edit', 'schema', 'js-ffi.browser-test/bad-bitflag-mix!', '--code', 'quote $ Fn (-> webgpu/BufferUsage)']);
+    const bad = spawnSync(calcitBin, [snapshot, '--entry', 'browser', '--init-fn', 'js-ffi.browser-test/bad-bitflag-mix!', '--check-only'], { cwd: dir, encoding: 'utf8' });
+    assert.ifError(bad.error);
+    assert.notEqual(bad.status, 0, 'Expected mixing BufferUsage and TextureUsage to fail type checking');
   } finally { rmSync(dir, { recursive: true, force: true }); }
 }

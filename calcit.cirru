@@ -3863,16 +3863,202 @@
           :require $ js-ffi.contract :as contract
     'js-ffi.typed-arrays $ %{} 'FileEntry
       :defs $ {}
-        'Float32ArrayHost $ %{} 'CodeEntry (:doc "|同 realm Float32Array 宿主句柄，调用方不得把共享内存当稳定快照。")
-          :code $ quote $ deftrait Float32ArrayHost (:length 'Number) (:byteLength 'Number)
+        'ArrayBufferHost $ %{} 'CodeEntry
+          :doc "|Same-realm ArrayBuffer host handle for zero-copy GPU and canvas byte buffers."
+          :code $ quote $ deftrait ArrayBufferHost (:byte-length 'Number)
+            .slice $ Fn js-ffi.typed-arrays/ArrayBufferHost Number Number $ -> js-ffi.typed-arrays/ArrayBufferHost
           :examples $ []
           :ffi $ {} (:backend :js) (:kind :external-object)
+            :names $ {} (:byte-length |byteLength) (:slice |slice)
+          :schema $ quote Trait
+          :tags $ #{} :ffi :js-host
+        'DataViewHost $ %{} 'CodeEntry
+          :doc "|Same-realm DataView host handle for heterogeneous little/big-endian uniform and vertex packing."
+          :code $ quote $ deftrait DataViewHost (:byte-length 'Number) (:byte-offset 'Number) (:buffer 'js-ffi.typed-arrays/ArrayBufferHost)
+            .get-float32 $ Fn js-ffi.typed-arrays/DataViewHost Number Bool $ -> Number
+            .set-float32! $ Fn js-ffi.typed-arrays/DataViewHost Number Number Bool $ -> Unit
+            .get-uint32 $ Fn js-ffi.typed-arrays/DataViewHost Number Bool $ -> Number
+            .set-uint32! $ Fn js-ffi.typed-arrays/DataViewHost Number Number Bool $ -> Unit
+            .get-int32 $ Fn js-ffi.typed-arrays/DataViewHost Number Bool $ -> Number
+            .set-int32! $ Fn js-ffi.typed-arrays/DataViewHost Number Number Bool $ -> Unit
+            .get-uint16 $ Fn js-ffi.typed-arrays/DataViewHost Number Bool $ -> Number
+            .set-uint16! $ Fn js-ffi.typed-arrays/DataViewHost Number Number Bool $ -> Unit
+            .get-uint8 $ Fn js-ffi.typed-arrays/DataViewHost Number $ -> Number
+            .set-uint8! $ Fn js-ffi.typed-arrays/DataViewHost Number Number $ -> Unit
+          :examples $ []
+          :ffi $ {} (:backend :js) (:kind :external-object)
+            :names $ {} (:buffer |buffer) (:byte-length |byteLength) (:byte-offset |byteOffset) (:get-float32 |getFloat32) (:get-int32 |getInt32) (:get-uint16 |getUint16) (:get-uint32 |getUint32) (:get-uint8 |getUint8) (:set-float32! |setFloat32) (:set-int32! |setInt32) (:set-uint16! |setUint16) (:set-uint32! |setUint32) (:set-uint8! |setUint8)
+          :schema $ quote Trait
+          :tags $ #{} :ffi :js-host
+        'Float32ArrayHost $ %{} 'CodeEntry (:doc "|同 realm Float32Array 宿主句柄，调用方不得把共享内存当稳定快照。")
+          :code $ quote $ deftrait Float32ArrayHost (:length 'Number) (:byteLength 'Number) (:byte-length 'Number) (:byte-offset 'Number) (:buffer 'js-ffi.typed-arrays/ArrayBufferHost)
+            .subarray $ Fn js-ffi.typed-arrays/Float32ArrayHost Number Number $ -> js-ffi.typed-arrays/Float32ArrayHost
+            .slice $ Fn js-ffi.typed-arrays/Float32ArrayHost Number Number $ -> js-ffi.typed-arrays/Float32ArrayHost
+            .fill! $ Fn js-ffi.typed-arrays/Float32ArrayHost Number $ -> js-ffi.typed-arrays/Float32ArrayHost
+          :examples $ []
+          :ffi $ {} (:backend :js) (:kind :external-object)
+            :names $ {} (:buffer |buffer) (:byte-length |byteLength) (:byte-offset |byteOffset) (:fill! |fill) (:slice |slice) (:subarray |subarray)
           :schema $ quote Trait
         'Float32SnapshotHost $ %{} 'CodeEntry (:doc "|不可变不透明快照；由 snapshot-float32 构造，不能直接访问底层数组。")
           :code $ quote $ deftrait Float32SnapshotHost
           :examples $ []
           :ffi $ {} (:backend :js) (:kind :external-object)
           :schema $ quote Trait
+        'Int32ArrayHost $ %{} 'CodeEntry
+          :doc "|Same-realm Int32Array host handle for zero-copy signed 32-bit integer buffers."
+          :code $ quote $ deftrait Int32ArrayHost (:length 'Number) (:byte-length 'Number) (:byte-offset 'Number) (:buffer 'js-ffi.typed-arrays/ArrayBufferHost)
+            .subarray $ Fn js-ffi.typed-arrays/Int32ArrayHost Number Number $ -> js-ffi.typed-arrays/Int32ArrayHost
+            .slice $ Fn js-ffi.typed-arrays/Int32ArrayHost Number Number $ -> js-ffi.typed-arrays/Int32ArrayHost
+            .fill! $ Fn js-ffi.typed-arrays/Int32ArrayHost Number $ -> js-ffi.typed-arrays/Int32ArrayHost
+          :examples $ []
+          :ffi $ {} (:backend :js) (:kind :external-object)
+            :names $ {} (:buffer |buffer) (:byte-length |byteLength) (:byte-offset |byteOffset) (:fill! |fill) (:slice |slice) (:subarray |subarray)
+          :schema $ quote Trait
+          :tags $ #{} :ffi :js-host
+        'Uint16ArrayHost $ %{} 'CodeEntry
+          :doc "|Same-realm Uint16Array host handle for zero-copy 16-bit index and mesh buffers."
+          :code $ quote $ deftrait Uint16ArrayHost (:length 'Number) (:byte-length 'Number) (:byte-offset 'Number) (:buffer 'js-ffi.typed-arrays/ArrayBufferHost)
+            .subarray $ Fn js-ffi.typed-arrays/Uint16ArrayHost Number Number $ -> js-ffi.typed-arrays/Uint16ArrayHost
+            .slice $ Fn js-ffi.typed-arrays/Uint16ArrayHost Number Number $ -> js-ffi.typed-arrays/Uint16ArrayHost
+            .fill! $ Fn js-ffi.typed-arrays/Uint16ArrayHost Number $ -> js-ffi.typed-arrays/Uint16ArrayHost
+          :examples $ []
+          :ffi $ {} (:backend :js) (:kind :external-object)
+            :names $ {} (:buffer |buffer) (:byte-length |byteLength) (:byte-offset |byteOffset) (:fill! |fill) (:slice |slice) (:subarray |subarray)
+          :schema $ quote Trait
+          :tags $ #{} :ffi :js-host
+        'Uint32ArrayHost $ %{} 'CodeEntry
+          :doc "|Same-realm Uint32Array host handle for zero-copy 32-bit index and unsigned integer buffers."
+          :code $ quote $ deftrait Uint32ArrayHost (:length 'Number) (:byte-length 'Number) (:byte-offset 'Number) (:buffer 'js-ffi.typed-arrays/ArrayBufferHost)
+            .subarray $ Fn js-ffi.typed-arrays/Uint32ArrayHost Number Number $ -> js-ffi.typed-arrays/Uint32ArrayHost
+            .slice $ Fn js-ffi.typed-arrays/Uint32ArrayHost Number Number $ -> js-ffi.typed-arrays/Uint32ArrayHost
+            .fill! $ Fn js-ffi.typed-arrays/Uint32ArrayHost Number $ -> js-ffi.typed-arrays/Uint32ArrayHost
+          :examples $ []
+          :ffi $ {} (:backend :js) (:kind :external-object)
+            :names $ {} (:buffer |buffer) (:byte-length |byteLength) (:byte-offset |byteOffset) (:fill! |fill) (:slice |slice) (:subarray |subarray)
+          :schema $ quote Trait
+          :tags $ #{} :ffi :js-host
+        'Uint8ArrayHost $ %{} 'CodeEntry
+          :doc "|Same-realm Uint8Array host handle for zero-copy byte and pixel buffers."
+          :code $ quote $ deftrait Uint8ArrayHost (:length 'Number) (:byte-length 'Number) (:byte-offset 'Number) (:buffer 'js-ffi.typed-arrays/ArrayBufferHost)
+            .subarray $ Fn js-ffi.typed-arrays/Uint8ArrayHost Number Number $ -> js-ffi.typed-arrays/Uint8ArrayHost
+            .slice $ Fn js-ffi.typed-arrays/Uint8ArrayHost Number Number $ -> js-ffi.typed-arrays/Uint8ArrayHost
+            .fill! $ Fn js-ffi.typed-arrays/Uint8ArrayHost Number $ -> js-ffi.typed-arrays/Uint8ArrayHost
+          :examples $ []
+          :ffi $ {} (:backend :js) (:kind :external-object)
+            :names $ {} (:buffer |buffer) (:byte-length |byteLength) (:byte-offset |byteOffset) (:fill! |fill) (:slice |slice) (:subarray |subarray)
+          :schema $ quote Trait
+          :tags $ #{} :ffi :js-host
+        'alloc-array-buffer $ %{} 'CodeEntry
+          :doc "|Allocate a zero-initialized same-realm ArrayBuffer with a checked nonnegative safe-integer byte length."
+          :code $ quote $ defn alloc-array-buffer (byte-length)
+            fn-type $ Fn Number (-> ArrayBufferHost) (:features :js-ffi)
+            let
+                f $ js-cast allocArrayBuffer $ Fn Number (-> js-ffi.typed-arrays/ArrayBufferHost)
+              f byte-length
+          :examples $ []
+          :ffi $ {} $ :backend :js
+          :schema $ quote $ Fn Number (-> ArrayBufferHost) (:features :js-ffi)
+        'alloc-float32 $ %{} 'CodeEntry
+          :doc "|Allocate a zero-initialized same-realm Float32ArrayHost with a checked nonnegative safe-integer element length."
+          :code $ quote $ defn alloc-float32 (length)
+            fn-type $ Fn Number (-> Float32ArrayHost) (:features :js-ffi)
+            let
+                f $ js-cast allocFloat32 $ Fn Number (-> js-ffi.typed-arrays/Float32ArrayHost)
+              f length
+          :examples $ []
+          :ffi $ {} $ :backend :js
+          :schema $ quote $ Fn Number (-> Float32ArrayHost) (:features :js-ffi)
+        'alloc-int32 $ %{} 'CodeEntry
+          :doc "|Allocate a zero-initialized same-realm Int32ArrayHost with a checked nonnegative safe-integer element length."
+          :code $ quote $ defn alloc-int32 (length)
+            fn-type $ Fn Number (-> Int32ArrayHost) (:features :js-ffi)
+            let
+                f $ js-cast allocInt32 $ Fn Number (-> js-ffi.typed-arrays/Int32ArrayHost)
+              f length
+          :examples $ []
+          :ffi $ {} $ :backend :js
+          :schema $ quote $ Fn Number (-> Int32ArrayHost) (:features :js-ffi)
+        'alloc-uint16 $ %{} 'CodeEntry
+          :doc "|Allocate a zero-initialized same-realm Uint16ArrayHost with a checked nonnegative safe-integer element length."
+          :code $ quote $ defn alloc-uint16 (length)
+            fn-type $ Fn Number (-> Uint16ArrayHost) (:features :js-ffi)
+            let
+                f $ js-cast allocUint16 $ Fn Number (-> js-ffi.typed-arrays/Uint16ArrayHost)
+              f length
+          :examples $ []
+          :ffi $ {} $ :backend :js
+          :schema $ quote $ Fn Number (-> Uint16ArrayHost) (:features :js-ffi)
+        'alloc-uint32 $ %{} 'CodeEntry
+          :doc "|Allocate a zero-initialized same-realm Uint32ArrayHost with a checked nonnegative safe-integer element length."
+          :code $ quote $ defn alloc-uint32 (length)
+            fn-type $ Fn Number (-> Uint32ArrayHost) (:features :js-ffi)
+            let
+                f $ js-cast allocUint32 $ Fn Number (-> js-ffi.typed-arrays/Uint32ArrayHost)
+              f length
+          :examples $ []
+          :ffi $ {} $ :backend :js
+          :schema $ quote $ Fn Number (-> Uint32ArrayHost) (:features :js-ffi)
+        'alloc-uint8 $ %{} 'CodeEntry
+          :doc "|Allocate a zero-initialized same-realm Uint8ArrayHost with a checked nonnegative safe-integer element length."
+          :code $ quote $ defn alloc-uint8 (length)
+            fn-type $ Fn Number (-> Uint8ArrayHost) (:features :js-ffi)
+            let
+                f $ js-cast allocUint8 $ Fn Number (-> js-ffi.typed-arrays/Uint8ArrayHost)
+              f length
+          :examples $ []
+          :ffi $ {} $ :backend :js
+          :schema $ quote $ Fn Number (-> Uint8ArrayHost) (:features :js-ffi)
+        'array-buffer-byte-length $ %{} 'CodeEntry
+          :doc "|Read the byte length of a validated same-realm ArrayBufferHost."
+          :code $ quote $ defn array-buffer-byte-length (buffer)
+            fn-type $ Fn ArrayBufferHost (-> Number) (:features :js-ffi)
+            let
+                f $ js-cast arrayBufferByteLength $ Fn js-ffi.typed-arrays/ArrayBufferHost (-> Number)
+              f buffer
+          :examples $ []
+          :ffi $ {} $ :backend :js
+          :schema $ quote $ Fn ArrayBufferHost (-> Number) (:features :js-ffi)
+        'data-view $ %{} 'CodeEntry
+          :doc "|Create a zero-copy DataViewHost over a bounds-checked byte range of an ArrayBufferHost."
+          :code $ quote $ defn data-view (buffer byte-offset byte-length)
+            fn-type $ Fn ArrayBufferHost Number Number (-> DataViewHost) (:features :js-ffi)
+            let
+                f $ js-cast createDataView $ Fn js-ffi.typed-arrays/ArrayBufferHost Number Number (-> js-ffi.typed-arrays/DataViewHost)
+              f buffer byte-offset byte-length
+          :examples $ []
+          :ffi $ {} $ :backend :js
+          :schema $ quote $ Fn ArrayBufferHost Number Number (-> DataViewHost) (:features :js-ffi)
+        'float32-array-at $ %{} 'CodeEntry
+          :doc "|Bounds-checked zero-copy element read on a mutable Float32ArrayHost."
+          :code $ quote $ defn float32-array-at (arr index)
+            fn-type $ Fn Float32ArrayHost Number (-> Number) (:features :js-ffi)
+            let
+                f $ js-cast float32ArrayAt $ Fn js-ffi.typed-arrays/Float32ArrayHost Number (-> Number)
+              f arr index
+          :examples $ []
+          :ffi $ {} $ :backend :js
+          :schema $ quote $ Fn Float32ArrayHost Number (-> Number) (:features :js-ffi)
+        'float32-array-set-at! $ %{} 'CodeEntry
+          :doc "|Bounds-checked and value-checked in-place element write on a mutable Float32ArrayHost."
+          :code $ quote $ defn float32-array-set-at! (arr index value)
+            fn-type $ Fn Float32ArrayHost Number Number (-> Unit) (:features :js-ffi)
+            let
+                f $ js-cast float32ArraySetAt $ Fn js-ffi.typed-arrays/Float32ArrayHost Number Number (-> Unit)
+              f arr index value
+              , &unit
+          :examples $ []
+          :ffi $ {} $ :backend :js
+          :schema $ quote $ Fn Float32ArrayHost Number Number (-> Unit) (:features :js-ffi)
+        'float32-array-subarray $ %{} 'CodeEntry
+          :doc "|Create a bounds-checked zero-copy subarray view [start, end) sharing the same backing ArrayBuffer."
+          :code $ quote $ defn float32-array-subarray (arr start end)
+            fn-type $ Fn Float32ArrayHost Number Number (-> Float32ArrayHost) (:features :js-ffi)
+            let
+                f $ js-cast float32ArraySubarray $ Fn js-ffi.typed-arrays/Float32ArrayHost Number Number (-> js-ffi.typed-arrays/Float32ArrayHost)
+              f arr start end
+          :examples $ []
+          :ffi $ {} $ :backend :js
+          :schema $ quote $ Fn Float32ArrayHost Number Number (-> Float32ArrayHost) (:features :js-ffi)
         'float32-at $ %{} 'CodeEntry (:doc "|读取一个有界索引；索引必须为范围内非负安全整数。")
           :code $ quote $ defn float32-at (snapshot index)
             fn-type $ Fn Float32SnapshotHost Number (-> Number) (:features :js-ffi)
@@ -3910,6 +4096,57 @@
           :examples $ []
           :ffi $ {} $ :backend :js
           :schema $ quote $ Fn Float32SnapshotHost (-> Number) (:features :js-ffi)
+        'float32-view $ %{} 'CodeEntry
+          :doc "|Create a zero-copy Float32ArrayHost view over an ArrayBufferHost with 4-byte alignment and bounds checks."
+          :code $ quote $ defn float32-view (buffer byte-offset length)
+            fn-type $ Fn ArrayBufferHost Number Number (-> Float32ArrayHost) (:features :js-ffi)
+            let
+                f $ js-cast float32View $ Fn js-ffi.typed-arrays/ArrayBufferHost Number Number (-> js-ffi.typed-arrays/Float32ArrayHost)
+              f buffer byte-offset length
+          :examples $ []
+          :ffi $ {} $ :backend :js
+          :schema $ quote $ Fn ArrayBufferHost Number Number (-> Float32ArrayHost) (:features :js-ffi)
+        'int32-at $ %{} 'CodeEntry
+          :doc "|Bounds-checked zero-copy element read on a mutable Int32ArrayHost."
+          :code $ quote $ defn int32-at (arr index)
+            fn-type $ Fn Int32ArrayHost Number (-> Number) (:features :js-ffi)
+            let
+                f $ js-cast int32At $ Fn js-ffi.typed-arrays/Int32ArrayHost Number (-> Number)
+              f arr index
+          :examples $ []
+          :ffi $ {} $ :backend :js
+          :schema $ quote $ Fn Int32ArrayHost Number (-> Number) (:features :js-ffi)
+        'int32-set-at! $ %{} 'CodeEntry
+          :doc "|Bounds-checked and value-checked in-place element write on a mutable Int32ArrayHost."
+          :code $ quote $ defn int32-set-at! (arr index value)
+            fn-type $ Fn Int32ArrayHost Number Number (-> Unit) (:features :js-ffi)
+            let
+                f $ js-cast int32SetAt $ Fn js-ffi.typed-arrays/Int32ArrayHost Number Number (-> Unit)
+              f arr index value
+              , &unit
+          :examples $ []
+          :ffi $ {} $ :backend :js
+          :schema $ quote $ Fn Int32ArrayHost Number Number (-> Unit) (:features :js-ffi)
+        'int32-subarray $ %{} 'CodeEntry
+          :doc "|Create a bounds-checked zero-copy subarray view [start, end) sharing the same backing ArrayBuffer."
+          :code $ quote $ defn int32-subarray (arr start end)
+            fn-type $ Fn Int32ArrayHost Number Number (-> Int32ArrayHost) (:features :js-ffi)
+            let
+                f $ js-cast int32Subarray $ Fn js-ffi.typed-arrays/Int32ArrayHost Number Number (-> js-ffi.typed-arrays/Int32ArrayHost)
+              f arr start end
+          :examples $ []
+          :ffi $ {} $ :backend :js
+          :schema $ quote $ Fn Int32ArrayHost Number Number (-> Int32ArrayHost) (:features :js-ffi)
+        'int32-view $ %{} 'CodeEntry
+          :doc "|Create a zero-copy Int32ArrayHost view over an ArrayBufferHost with 4-byte alignment and bounds checks."
+          :code $ quote $ defn int32-view (buffer byte-offset length)
+            fn-type $ Fn ArrayBufferHost Number Number (-> Int32ArrayHost) (:features :js-ffi)
+            let
+                f $ js-cast int32View $ Fn js-ffi.typed-arrays/ArrayBufferHost Number Number (-> js-ffi.typed-arrays/Int32ArrayHost)
+              f buffer byte-offset length
+          :examples $ []
+          :ffi $ {} $ :backend :js
+          :schema $ quote $ Fn ArrayBufferHost Number Number (-> Int32ArrayHost) (:features :js-ffi)
         'snapshot-float32 $ %{} 'CodeEntry
           :doc "|校验并复制 Float32Array 为不可变快照；拒绝非有限值和 SharedArrayBuffer。"
           :code $ quote $ defn snapshot-float32 (source)
@@ -3920,10 +4157,133 @@
           :examples $ []
           :ffi $ {} $ :backend :js
           :schema $ quote $ Fn Float32ArrayHost (-> Float32SnapshotHost) (:features :js-ffi)
+        'uint16-at $ %{} 'CodeEntry
+          :doc "|Bounds-checked zero-copy element read on a mutable Uint16ArrayHost."
+          :code $ quote $ defn uint16-at (arr index)
+            fn-type $ Fn Uint16ArrayHost Number (-> Number) (:features :js-ffi)
+            let
+                f $ js-cast uint16At $ Fn js-ffi.typed-arrays/Uint16ArrayHost Number (-> Number)
+              f arr index
+          :examples $ []
+          :ffi $ {} $ :backend :js
+          :schema $ quote $ Fn Uint16ArrayHost Number (-> Number) (:features :js-ffi)
+        'uint16-set-at! $ %{} 'CodeEntry
+          :doc "|Bounds-checked and value-checked in-place element write on a mutable Uint16ArrayHost."
+          :code $ quote $ defn uint16-set-at! (arr index value)
+            fn-type $ Fn Uint16ArrayHost Number Number (-> Unit) (:features :js-ffi)
+            let
+                f $ js-cast uint16SetAt $ Fn js-ffi.typed-arrays/Uint16ArrayHost Number Number (-> Unit)
+              f arr index value
+              , &unit
+          :examples $ []
+          :ffi $ {} $ :backend :js
+          :schema $ quote $ Fn Uint16ArrayHost Number Number (-> Unit) (:features :js-ffi)
+        'uint16-subarray $ %{} 'CodeEntry
+          :doc "|Create a bounds-checked zero-copy subarray view [start, end) sharing the same backing ArrayBuffer."
+          :code $ quote $ defn uint16-subarray (arr start end)
+            fn-type $ Fn Uint16ArrayHost Number Number (-> Uint16ArrayHost) (:features :js-ffi)
+            let
+                f $ js-cast uint16Subarray $ Fn js-ffi.typed-arrays/Uint16ArrayHost Number Number (-> js-ffi.typed-arrays/Uint16ArrayHost)
+              f arr start end
+          :examples $ []
+          :ffi $ {} $ :backend :js
+          :schema $ quote $ Fn Uint16ArrayHost Number Number (-> Uint16ArrayHost) (:features :js-ffi)
+        'uint16-view $ %{} 'CodeEntry
+          :doc "|Create a zero-copy Uint16ArrayHost view over an ArrayBufferHost with 2-byte alignment and bounds checks."
+          :code $ quote $ defn uint16-view (buffer byte-offset length)
+            fn-type $ Fn ArrayBufferHost Number Number (-> Uint16ArrayHost) (:features :js-ffi)
+            let
+                f $ js-cast uint16View $ Fn js-ffi.typed-arrays/ArrayBufferHost Number Number (-> js-ffi.typed-arrays/Uint16ArrayHost)
+              f buffer byte-offset length
+          :examples $ []
+          :ffi $ {} $ :backend :js
+          :schema $ quote $ Fn ArrayBufferHost Number Number (-> Uint16ArrayHost) (:features :js-ffi)
+        'uint32-at $ %{} 'CodeEntry
+          :doc "|Bounds-checked zero-copy element read on a mutable Uint32ArrayHost."
+          :code $ quote $ defn uint32-at (arr index)
+            fn-type $ Fn Uint32ArrayHost Number (-> Number) (:features :js-ffi)
+            let
+                f $ js-cast uint32At $ Fn js-ffi.typed-arrays/Uint32ArrayHost Number (-> Number)
+              f arr index
+          :examples $ []
+          :ffi $ {} $ :backend :js
+          :schema $ quote $ Fn Uint32ArrayHost Number (-> Number) (:features :js-ffi)
+        'uint32-set-at! $ %{} 'CodeEntry
+          :doc "|Bounds-checked and value-checked in-place element write on a mutable Uint32ArrayHost."
+          :code $ quote $ defn uint32-set-at! (arr index value)
+            fn-type $ Fn Uint32ArrayHost Number Number (-> Unit) (:features :js-ffi)
+            let
+                f $ js-cast uint32SetAt $ Fn js-ffi.typed-arrays/Uint32ArrayHost Number Number (-> Unit)
+              f arr index value
+              , &unit
+          :examples $ []
+          :ffi $ {} $ :backend :js
+          :schema $ quote $ Fn Uint32ArrayHost Number Number (-> Unit) (:features :js-ffi)
+        'uint32-subarray $ %{} 'CodeEntry
+          :doc "|Create a bounds-checked zero-copy subarray view [start, end) sharing the same backing ArrayBuffer."
+          :code $ quote $ defn uint32-subarray (arr start end)
+            fn-type $ Fn Uint32ArrayHost Number Number (-> Uint32ArrayHost) (:features :js-ffi)
+            let
+                f $ js-cast uint32Subarray $ Fn js-ffi.typed-arrays/Uint32ArrayHost Number Number (-> js-ffi.typed-arrays/Uint32ArrayHost)
+              f arr start end
+          :examples $ []
+          :ffi $ {} $ :backend :js
+          :schema $ quote $ Fn Uint32ArrayHost Number Number (-> Uint32ArrayHost) (:features :js-ffi)
+        'uint32-view $ %{} 'CodeEntry
+          :doc "|Create a zero-copy Uint32ArrayHost view over an ArrayBufferHost with 4-byte alignment and bounds checks."
+          :code $ quote $ defn uint32-view (buffer byte-offset length)
+            fn-type $ Fn ArrayBufferHost Number Number (-> Uint32ArrayHost) (:features :js-ffi)
+            let
+                f $ js-cast uint32View $ Fn js-ffi.typed-arrays/ArrayBufferHost Number Number (-> js-ffi.typed-arrays/Uint32ArrayHost)
+              f buffer byte-offset length
+          :examples $ []
+          :ffi $ {} $ :backend :js
+          :schema $ quote $ Fn ArrayBufferHost Number Number (-> Uint32ArrayHost) (:features :js-ffi)
+        'uint8-at $ %{} 'CodeEntry
+          :doc "|Bounds-checked zero-copy element read on a mutable Uint8ArrayHost."
+          :code $ quote $ defn uint8-at (arr index)
+            fn-type $ Fn Uint8ArrayHost Number (-> Number) (:features :js-ffi)
+            let
+                f $ js-cast uint8At $ Fn js-ffi.typed-arrays/Uint8ArrayHost Number (-> Number)
+              f arr index
+          :examples $ []
+          :ffi $ {} $ :backend :js
+          :schema $ quote $ Fn Uint8ArrayHost Number (-> Number) (:features :js-ffi)
+        'uint8-set-at! $ %{} 'CodeEntry
+          :doc "|Bounds-checked and value-checked in-place element write on a mutable Uint8ArrayHost."
+          :code $ quote $ defn uint8-set-at! (arr index value)
+            fn-type $ Fn Uint8ArrayHost Number Number (-> Unit) (:features :js-ffi)
+            let
+                f $ js-cast uint8SetAt $ Fn js-ffi.typed-arrays/Uint8ArrayHost Number Number (-> Unit)
+              f arr index value
+              , &unit
+          :examples $ []
+          :ffi $ {} $ :backend :js
+          :schema $ quote $ Fn Uint8ArrayHost Number Number (-> Unit) (:features :js-ffi)
+        'uint8-subarray $ %{} 'CodeEntry
+          :doc "|Create a bounds-checked zero-copy subarray view [start, end) sharing the same backing ArrayBuffer."
+          :code $ quote $ defn uint8-subarray (arr start end)
+            fn-type $ Fn Uint8ArrayHost Number Number (-> Uint8ArrayHost) (:features :js-ffi)
+            let
+                f $ js-cast uint8Subarray $ Fn js-ffi.typed-arrays/Uint8ArrayHost Number Number (-> js-ffi.typed-arrays/Uint8ArrayHost)
+              f arr start end
+          :examples $ []
+          :ffi $ {} $ :backend :js
+          :schema $ quote $ Fn Uint8ArrayHost Number Number (-> Uint8ArrayHost) (:features :js-ffi)
+        'uint8-view $ %{} 'CodeEntry
+          :doc "|Create a zero-copy Uint8ArrayHost view over an ArrayBufferHost with 1-byte alignment and bounds checks."
+          :code $ quote $ defn uint8-view (buffer byte-offset length)
+            fn-type $ Fn ArrayBufferHost Number Number (-> Uint8ArrayHost) (:features :js-ffi)
+            let
+                f $ js-cast uint8View $ Fn js-ffi.typed-arrays/ArrayBufferHost Number Number (-> js-ffi.typed-arrays/Uint8ArrayHost)
+              f buffer byte-offset length
+          :examples $ []
+          :ffi $ {} $ :backend :js
+          :schema $ quote $ Fn ArrayBufferHost Number Number (-> Uint8ArrayHost) (:features :js-ffi)
       :ns $ %{} 'NsEntry
         :doc "|跨 Node 与浏览器的 Float32 宿主快照边界；公开入口是 Calcit，JS 文件只保留底层复制和校验。"
         :code $ quote $ ns js-ffi.typed-arrays
-          :require $ |@calcit/js-ffi/typed-arrays.mjs :refer $ snapshotFloat32 float32Length float32ByteLength float32At float32CopyRange
+          :require $ |@calcit/js-ffi/typed-arrays.mjs :refer $ snapshotFloat32 float32Length float32ByteLength float32At float32CopyRange allocArrayBuffer arrayBufferByteLength createDataView allocFloat32 float32View float32ArrayAt float32ArraySetAt float32ArraySubarray allocUint8 uint8View uint8At uint8SetAt uint8Subarray allocUint16 uint16View uint16At uint16SetAt uint16Subarray allocUint32 uint32View uint32At uint32SetAt uint32Subarray allocInt32 int32View int32At int32SetAt int32Subarray
     'js-ffi.webgpu $ %{} 'FileEntry
       :defs $ {}
         'AdapterHost $ %{} 'CodeEntry
@@ -3933,6 +4293,15 @@
           :examples $ []
           :ffi $ {} (:backend :js) (:kind :external-object) (:target :browser)
             :names $ {} $ :request-device |requestDevice
+          :schema $ quote Trait
+        'BitFlags $ %{} 'CodeEntry
+          :doc "|Shared nominal bitflag operations (.or, .and, .has?, .bits) for strongly-typed WebGPU usage and stage masks."
+          :code $ quote $ deftrait BitFlags
+            .or $ Fn Self Self $ -> Self
+            .and $ Fn Self Self $ -> Self
+            .has? $ Fn Self Self $ -> Bool
+            .bits $ Fn Self $ -> Number
+          :examples $ []
           :schema $ quote Trait
         'BufferHost $ %{} 'CodeEntry
           :doc "|Small browser WebGPU host capability; use the checked public adapters to acquire it."
@@ -3945,6 +4314,45 @@
           :ffi $ {} (:backend :js) (:kind :external-object) (:target :browser)
             :names $ {}
           :schema $ quote Trait
+        'BufferUsage $ %{} 'CodeEntry
+          :doc "|Strongly-typed nominal WebGPU GPUBufferUsage bitmask. Combine constants with .or/.and/.has? and extract raw bits with .bits for create-buffer."
+          :code $ quote $ defstruct BufferUsage (:bits Number) (:impls BitFlags)
+          :examples $ []
+          :schema $ quote StructDef
+          :tests $ [] $ %{} 'TestEntry (:name |bitflag-operations)
+            :code $ quote $ let
+                combined $ .or buffer-usage-vertex buffer-usage-copy-dst
+                all-three $ .or combined buffer-usage-uniform
+              assert= 40 $ .bits combined
+              assert= 104 $ .bits all-three
+              assert= true $ .has? combined buffer-usage-vertex
+              assert= true $ .has? combined buffer-usage-copy-dst
+              assert= false $ .has? combined buffer-usage-index
+              assert= true $ .has? all-three combined
+              assert= 32 $ .bits $ .and all-three buffer-usage-vertex
+              assert= 1 $ .bits buffer-usage-map-read
+              assert= 2 $ .bits buffer-usage-map-write
+              assert= 4 $ .bits buffer-usage-copy-src
+              assert= 16 $ .bits buffer-usage-index
+              assert= 128 $ .bits buffer-usage-storage
+        'BufferUsageBitFlags $ %{} 'CodeEntry (:doc "|BitFlags trait implementation for BufferUsage.")
+          :code $ quote $ defimpl BufferUsage BitFlags
+            .or $ fn (self other)
+              fn-type $ Fn BufferUsage BufferUsage $ -> BufferUsage
+              BufferUsage :bits $ bit-or (:bits self) (:bits other)
+            .and $ fn (self other)
+              fn-type $ Fn BufferUsage BufferUsage $ -> BufferUsage
+              BufferUsage :bits $ bit-and (:bits self) (:bits other)
+            .has? $ fn (self flag)
+              fn-type $ Fn BufferUsage BufferUsage $ -> Bool
+              =
+                bit-and (:bits self) (:bits flag)
+                :bits flag
+            .bits $ fn (self)
+              fn-type $ Fn BufferUsage $ -> Number
+              :bits self
+          :examples $ []
+          :schema $ quote Impl
         'DeviceHost $ %{} 'CodeEntry
           :doc "|Small browser WebGPU host capability; use the checked public adapters to acquire it."
           :code $ quote $ deftrait DeviceHost
@@ -3973,6 +4381,40 @@
           :ffi $ {} (:backend :js) (:kind :external-object) (:target :browser)
             :names $ {} (:preferred-format |getPreferredCanvasFormat) (:request-adapter |requestAdapter)
           :schema $ quote Trait
+        'ShaderStage $ %{} 'CodeEntry
+          :doc "|Strongly-typed nominal WebGPU GPUShaderStage visibility bitmask. Combine constants with .or/.and/.has? and extract raw bits with .bits."
+          :code $ quote $ defstruct ShaderStage (:bits Number) (:impls BitFlags)
+          :examples $ []
+          :schema $ quote StructDef
+          :tests $ [] $ %{} 'TestEntry (:name |bitflag-operations)
+            :code $ quote $ let
+                vf $ .or shader-stage-vertex shader-stage-fragment
+                all $ .or vf shader-stage-compute
+              assert= 3 $ .bits vf
+              assert= 7 $ .bits all
+              assert= true $ .has? vf shader-stage-vertex
+              assert= true $ .has? vf shader-stage-fragment
+              assert= false $ .has? vf shader-stage-compute
+              assert= 2 $ .bits $ .and all shader-stage-fragment
+              assert= 4 $ .bits shader-stage-compute
+        'ShaderStageBitFlags $ %{} 'CodeEntry (:doc "|BitFlags trait implementation for ShaderStage.")
+          :code $ quote $ defimpl ShaderStage BitFlags
+            .or $ fn (self other)
+              fn-type $ Fn ShaderStage ShaderStage $ -> ShaderStage
+              ShaderStage :bits $ bit-or (:bits self) (:bits other)
+            .and $ fn (self other)
+              fn-type $ Fn ShaderStage ShaderStage $ -> ShaderStage
+              ShaderStage :bits $ bit-and (:bits self) (:bits other)
+            .has? $ fn (self flag)
+              fn-type $ Fn ShaderStage ShaderStage $ -> Bool
+              =
+                bit-and (:bits self) (:bits flag)
+                :bits flag
+            .bits $ fn (self)
+              fn-type $ Fn ShaderStage $ -> Number
+              :bits self
+          :examples $ []
+          :schema $ quote Impl
         'TextureDescriptor $ %{} 'CodeEntry
           :doc "|Typed WebGPU texture creation descriptor. Required width, height, format, and usage are validated before calling device.createTexture; omitted optional fields use WebGPU defaults (depthOrArrayLayers defaults to 1)."
           :code $ quote $ defstruct TextureDescriptor (:width Number) (:height Number) (:format String) (:usage Number)
@@ -3990,12 +4432,88 @@
           :ffi $ {} (:backend :js) (:kind :external-object) (:target :browser)
             :names $ {} (:depth-or-array-layers |depthOrArrayLayers) (:destroy |destroy) (:dimension |dimension) (:format |format) (:height |height) (:mip-level-count |mipLevelCount) (:sample-count |sampleCount) (:usage |usage) (:width |width)
           :schema $ quote Trait
+        'TextureUsage $ %{} 'CodeEntry
+          :doc "|Strongly-typed nominal WebGPU GPUTextureUsage bitmask. Combine constants with .or/.and/.has? and extract raw bits with .bits for TextureDescriptor."
+          :code $ quote $ defstruct TextureUsage (:bits Number) (:impls BitFlags)
+          :examples $ []
+          :schema $ quote StructDef
+          :tests $ [] $ %{} 'TestEntry (:name |bitflag-operations)
+            :code $ quote $ let
+                sampled $ .or texture-usage-copy-dst texture-usage-texture-binding
+                rt $ .or sampled texture-usage-render-attachment
+              assert= 6 $ .bits sampled
+              assert= 22 $ .bits rt
+              assert= true $ .has? rt texture-usage-copy-dst
+              assert= true $ .has? rt texture-usage-texture-binding
+              assert= true $ .has? rt texture-usage-render-attachment
+              assert= false $ .has? rt texture-usage-storage-binding
+              assert= 4 $ .bits $ .and rt texture-usage-texture-binding
+              assert= 1 $ .bits texture-usage-copy-src
+              assert= 8 $ .bits texture-usage-storage-binding
+        'TextureUsageBitFlags $ %{} 'CodeEntry (:doc "|BitFlags trait implementation for TextureUsage.")
+          :code $ quote $ defimpl TextureUsage BitFlags
+            .or $ fn (self other)
+              fn-type $ Fn TextureUsage TextureUsage $ -> TextureUsage
+              TextureUsage :bits $ bit-or (:bits self) (:bits other)
+            .and $ fn (self other)
+              fn-type $ Fn TextureUsage TextureUsage $ -> TextureUsage
+              TextureUsage :bits $ bit-and (:bits self) (:bits other)
+            .has? $ fn (self flag)
+              fn-type $ Fn TextureUsage TextureUsage $ -> Bool
+              =
+                bit-and (:bits self) (:bits flag)
+                :bits flag
+            .bits $ fn (self)
+              fn-type $ Fn TextureUsage $ -> Number
+              :bits self
+          :examples $ []
+          :schema $ quote Impl
         'buffer-size $ %{} 'CodeEntry
           :doc "|Read buffer byte size through a checked host field."
           :code $ quote $ defn buffer-size (buffer) (contract/expect-number |GPUBuffer.size buffer.:size)
           :examples $ []
           :ffi $ {} (:backend :js) (:target :browser)
           :schema $ quote $ Fn BufferHost (-> Number) (:features :js-ffi)
+        'buffer-usage-copy-dst $ %{} 'CodeEntry
+          :doc "|GPUBufferUsage.COPY_DST (0x0008): buffer can be used as a copy destination or queue.writeBuffer target."
+          :code $ quote $ def buffer-usage-copy-dst (BufferUsage :bits 8)
+          :examples $ []
+          :schema $ quote BufferUsage
+        'buffer-usage-copy-src $ %{} 'CodeEntry
+          :doc "|GPUBufferUsage.COPY_SRC (0x0004): buffer can be used as a copy source."
+          :code $ quote $ def buffer-usage-copy-src (BufferUsage :bits 4)
+          :examples $ []
+          :schema $ quote BufferUsage
+        'buffer-usage-index $ %{} 'CodeEntry
+          :doc "|GPUBufferUsage.INDEX (0x0010): buffer can be bound as an index buffer."
+          :code $ quote $ def buffer-usage-index (BufferUsage :bits 16)
+          :examples $ []
+          :schema $ quote BufferUsage
+        'buffer-usage-map-read $ %{} 'CodeEntry
+          :doc "|GPUBufferUsage.MAP_READ (0x0001): buffer can be mapped for reading."
+          :code $ quote $ def buffer-usage-map-read (BufferUsage :bits 1)
+          :examples $ []
+          :schema $ quote BufferUsage
+        'buffer-usage-map-write $ %{} 'CodeEntry
+          :doc "|GPUBufferUsage.MAP_WRITE (0x0002): buffer can be mapped for writing."
+          :code $ quote $ def buffer-usage-map-write (BufferUsage :bits 2)
+          :examples $ []
+          :schema $ quote BufferUsage
+        'buffer-usage-storage $ %{} 'CodeEntry
+          :doc "|GPUBufferUsage.STORAGE (0x0080): buffer can be bound as a storage buffer."
+          :code $ quote $ def buffer-usage-storage (BufferUsage :bits 128)
+          :examples $ []
+          :schema $ quote BufferUsage
+        'buffer-usage-uniform $ %{} 'CodeEntry
+          :doc "|GPUBufferUsage.UNIFORM (0x0040): buffer can be bound as a uniform buffer."
+          :code $ quote $ def buffer-usage-uniform (BufferUsage :bits 64)
+          :examples $ []
+          :schema $ quote BufferUsage
+        'buffer-usage-vertex $ %{} 'CodeEntry
+          :doc "|GPUBufferUsage.VERTEX (0x0020): buffer can be bound as a vertex buffer."
+          :code $ quote $ def buffer-usage-vertex (BufferUsage :bits 32)
+          :examples $ []
+          :schema $ quote BufferUsage
         'copy-external-image-to-texture! $ %{} 'CodeEntry
           :doc "|Upload an ImageHost into a TextureHost through device.queue.copyExternalImageToTexture. Copy width and height must be positive safe integers; WebGPU validation and upload failures propagate natively."
           :code $ quote $ defn copy-external-image-to-texture! (device image texture width height)
@@ -4205,6 +4723,46 @@
             Fn String $ -> Unit
             -> Unit
             :features :js-ffi
+        'shader-stage-compute $ %{} 'CodeEntry
+          :doc "|GPUShaderStage.COMPUTE (0x4): resource is visible to the compute shader stage."
+          :code $ quote $ def shader-stage-compute (ShaderStage :bits 4)
+          :examples $ []
+          :schema $ quote ShaderStage
+        'shader-stage-fragment $ %{} 'CodeEntry
+          :doc "|GPUShaderStage.FRAGMENT (0x2): resource is visible to the fragment shader stage."
+          :code $ quote $ def shader-stage-fragment (ShaderStage :bits 2)
+          :examples $ []
+          :schema $ quote ShaderStage
+        'shader-stage-vertex $ %{} 'CodeEntry
+          :doc "|GPUShaderStage.VERTEX (0x1): resource is visible to the vertex shader stage."
+          :code $ quote $ def shader-stage-vertex (ShaderStage :bits 1)
+          :examples $ []
+          :schema $ quote ShaderStage
+        'texture-usage-copy-dst $ %{} 'CodeEntry
+          :doc "|GPUTextureUsage.COPY_DST (0x02): texture can be used as a copy destination or upload target."
+          :code $ quote $ def texture-usage-copy-dst (TextureUsage :bits 2)
+          :examples $ []
+          :schema $ quote TextureUsage
+        'texture-usage-copy-src $ %{} 'CodeEntry
+          :doc "|GPUTextureUsage.COPY_SRC (0x01): texture can be used as a copy source."
+          :code $ quote $ def texture-usage-copy-src (TextureUsage :bits 1)
+          :examples $ []
+          :schema $ quote TextureUsage
+        'texture-usage-render-attachment $ %{} 'CodeEntry
+          :doc "|GPUTextureUsage.RENDER_ATTACHMENT (0x10): texture can be used as a render pass color or depth/stencil attachment."
+          :code $ quote $ def texture-usage-render-attachment (TextureUsage :bits 16)
+          :examples $ []
+          :schema $ quote TextureUsage
+        'texture-usage-storage-binding $ %{} 'CodeEntry
+          :doc "|GPUTextureUsage.STORAGE_BINDING (0x08): texture can be bound as a storage texture."
+          :code $ quote $ def texture-usage-storage-binding (TextureUsage :bits 8)
+          :examples $ []
+          :schema $ quote TextureUsage
+        'texture-usage-texture-binding $ %{} 'CodeEntry
+          :doc "|GPUTextureUsage.TEXTURE_BINDING (0x04): texture can be bound as a sampled texture."
+          :code $ quote $ def texture-usage-texture-binding (TextureUsage :bits 4)
+          :examples $ []
+          :schema $ quote TextureUsage
         'watch-device-lost! $ %{} 'CodeEntry
           :doc "|Observe device.lost without retrying or reusing the adapter. Listener lives until the promise settles; no cancellation is provided."
           :code $ quote $ defn watch-device-lost! (device ready! failed!)

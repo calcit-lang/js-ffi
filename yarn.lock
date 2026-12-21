@@ -16,21 +16,21 @@ __metadata:
   version: 0.0.0-use.local
   resolution: "@calcit/js-ffi@workspace:."
   dependencies:
-    "@calcit/procs": "npm:0.70.1"
+    "@calcit/procs": "npm:0.73.1"
     playwright: "npm:1.63.0"
     vite: "npm:^8.2.2"
   languageName: unknown
   linkType: soft
 
-"@calcit/procs@npm:0.70.1":
-  version: 0.70.1
-  resolution: "@calcit/procs@npm:0.70.1"
+"@calcit/procs@npm:0.73.1":
+  version: 0.73.1
+  resolution: "@calcit/procs@npm:0.73.1"
   dependencies:
     "@calcit/finger-vec": "npm:0.1.1"
     "@calcit/ternary-tree": "npm:0.0.26"
     "@cirru/parser.ts": "npm:0.0.10"
     "@cirru/writer.ts": "npm:^0.1.9"
-  checksum: 10c0/81eadff93f217122793a05881dbcea19897dbaf140aaa22bced999fd3263024003a16ca1ff056c379d1838c0718fc15c5b5e8de77c38bc141e479b0b1df68fe2
+  checksum: 10c0/5820b97cd4f2840da37781247b48de22501b48a322b7ef2ae4f9298c66676b2617cfa4ae0ddc644afb7c5b1b7b95035e20e7dbab5ca0bf8b03f077d3248635b2
   languageName: node
   linkType: hard
 
