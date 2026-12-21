@@ -131,6 +131,14 @@ and `screen-height`. `document-body` returns `Option<DomElementHost>` because
 | `element-set-value!`, `element-set-placeholder!` | DomElementHost, String → Unit |
 | `element-set-css-text!` | DomElementHost, String → Unit |
 | `element-add-event-listener!`, `element-remove-event-listener!` | DomElementHost, String, Fn(EventHost) → Unit |
+| `font-face-create` | String family, String source, Option<FontFaceDescriptors> → FontFaceHost |
+| `document-fonts` | () → FontFaceSetHost |
+| `font-face-status` | FontFaceHost → FontFaceStatus |
+| `font-face-load!` | FontFaceHost → async Result<FontFaceHost, JsError> |
+| `font-face-set-add!`, `font-face-set-delete!`, `font-face-set-has?` | FontFaceSetHost, FontFaceHost → FontFaceSetHost / Bool |
+| `font-face-set-check?` | FontFaceSetHost, String font, Option<String> text → Bool |
+| `font-face-set-load!` | FontFaceSetHost, String font, Option<String> text → async Result<List<FontFaceHost>, JsError> |
+| `font-face-set-ready!` | FontFaceSetHost → async Result<FontFaceSetHost, JsError> |
 
 监听 `visibilitychange` 等 document 事件时使用 `document-add-event-listener!`；
 取消监听时传入相同的回调函数。不要把 `document` 强行转换成 `DomElementHost`。

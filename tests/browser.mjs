@@ -610,5 +610,220 @@ export async function run() {
       wheelTarget.remove();
     }
   }
+
+  // #158: Real Chromium FontFace / FontFaceSet lifecycle, CJK glyph measurement & rendering (distinct from fallback/tofu), deterministic failure, and delete/re-add semantics.
+  {
+    const some = value => ({ tag: 'some', fields: [value] });
+    const none = { tag: 'none', fields: [] };
+    const buildWideCjkTtfDataUrl = (familyName, codePoint = 0x4E2D, advanceWidth = 3000) => {
+      const u16 = (arr, v) => { arr.push((v >> 8) & 0xff, v & 0xff); };
+      const i16 = (arr, v) => u16(arr, v < 0 ? 0x10000 + v : v);
+      const u32 = (arr, v) => { arr.push((v >>> 24) & 0xff, (v >>> 16) & 0xff, (v >>> 8) & 0xff, v & 0xff); };
+      const pad4 = bytes => { while (bytes.length % 4) bytes.push(0); return Uint8Array.from(bytes); };
+      const checksum = u8 => {
+        let sum = 0;
+        for (let i = 0; i < u8.length; i += 4) {
+          sum = (sum + (((u8[i] << 24) | (u8[i + 1] << 16) | (u8[i + 2] << 8) | u8[i + 3]) >>> 0)) >>> 0;
+        }
+        return sum;
+      };
+      // glyf: glyph 0 empty, glyph 1 solid rectangle (100,0)-(2900,800)
+      const glyfArr = [];
+      i16(glyfArr, 1); i16(glyfArr, 100); i16(glyfArr, 0); i16(glyfArr, 2900); i16(glyfArr, 800);
+      u16(glyfArr, 3); u16(glyfArr, 0);
+      glyfArr.push(0x01, 0x01, 0x01, 0x01);
+      i16(glyfArr, 100); i16(glyfArr, 2800); i16(glyfArr, 0); i16(glyfArr, -2800);
+      i16(glyfArr, 0); i16(glyfArr, 0); i16(glyfArr, 800); i16(glyfArr, 0);
+      const glyf = pad4(glyfArr);
+      const locaArr = [];
+      u32(locaArr, 0); u32(locaArr, 0); u32(locaArr, glyf.length);
+      const loca = pad4(locaArr);
+      // cmap format 4 mapping codePoint -> glyph 1
+      const cmapSub = [];
+      const delta = (1 - codePoint) & 0xffff;
+      u16(cmapSub, 4); u16(cmapSub, 32); u16(cmapSub, 0);
+      u16(cmapSub, 4); u16(cmapSub, 4); u16(cmapSub, 1); u16(cmapSub, 0);
+      u16(cmapSub, codePoint); u16(cmapSub, 0xffff); u16(cmapSub, 0);
+      u16(cmapSub, codePoint); u16(cmapSub, 0xffff);
+      u16(cmapSub, delta); u16(cmapSub, 1);
+      u16(cmapSub, 0); u16(cmapSub, 0);
+      const cmapArr = [];
+      u16(cmapArr, 0); u16(cmapArr, 1);
+      u16(cmapArr, 3); u16(cmapArr, 1); u32(cmapArr, 12);
+      cmapArr.push(...cmapSub);
+      const cmap = pad4(cmapArr);
+      // head (54 bytes)
+      const headArr = new Array(54).fill(0);
+      const setU16 = (b, o, v) => { b[o] = (v >> 8) & 0xff; b[o + 1] = v & 0xff; };
+      const setI16 = (b, o, v) => setU16(b, o, v < 0 ? 0x10000 + v : v);
+      const setU32 = (b, o, v) => { b[o] = (v >>> 24) & 0xff; b[o + 1] = (v >>> 16) & 0xff; b[o + 2] = (v >>> 8) & 0xff; b[o + 3] = v & 0xff; };
+      setU32(headArr, 0, 0x00010000); setU32(headArr, 4, 0x00010000);
+      setU32(headArr, 12, 0x5f0f3cf5); setU16(headArr, 16, 0x000b); setU16(headArr, 18, 1000);
+      setI16(headArr, 36, 100); setI16(headArr, 38, 0); setI16(headArr, 40, 2900); setI16(headArr, 42, 800);
+      setU16(headArr, 46, 8); setI16(headArr, 48, 2); setI16(headArr, 50, 1);
+      const head = pad4(headArr);
+      // hhea (36 bytes)
+      const hheaArr = new Array(36).fill(0);
+      setU32(hheaArr, 0, 0x00010000); setI16(hheaArr, 4, 800); setI16(hheaArr, 6, -200);
+      setU16(hheaArr, 10, advanceWidth); setI16(hheaArr, 16, 2900); setI16(hheaArr, 18, 1); setU16(hheaArr, 34, 2);
+      const hhea = pad4(hheaArr);
+      // hmtx (8 bytes)
+      const hmtxArr = [];
+      u16(hmtxArr, 500); i16(hmtxArr, 0); u16(hmtxArr, advanceWidth); i16(hmtxArr, 100);
+      const hmtx = pad4(hmtxArr);
+      // maxp (32 bytes)
+      const maxpArr = new Array(32).fill(0);
+      setU32(maxpArr, 0, 0x00010000); setU16(maxpArr, 4, 2); setU16(maxpArr, 6, 4); setU16(maxpArr, 8, 1); setU16(maxpArr, 14, 2);
+      const maxp = pad4(maxpArr);
+      // OS/2 (96 bytes, version 4)
+      const os2Arr = new Array(96).fill(0);
+      setU16(os2Arr, 0, 4); setI16(os2Arr, 2, 1000); setU16(os2Arr, 4, 400); setU16(os2Arr, 6, 5);
+      setU16(os2Arr, 62, 0x0040); setU16(os2Arr, 64, codePoint); setU16(os2Arr, 66, codePoint);
+      setI16(os2Arr, 68, 800); setI16(os2Arr, 70, -200); setU16(os2Arr, 74, 800); setU16(os2Arr, 76, 200);
+      setU32(os2Arr, 78, 1); setI16(os2Arr, 86, 500); setI16(os2Arr, 88, 700); setU16(os2Arr, 92, 32);
+      const os2 = pad4(os2Arr);
+      // name table
+      const encodeUtf16Be = s => { const out = []; for (let i = 0; i < s.length; i++) u16(out, s.charCodeAt(i)); return out; };
+      const entries = [[1, familyName], [2, 'Regular'], [4, familyName], [6, familyName.replace(/[^A-Za-z0-9]/g, '')]];
+      const strBytes = [];
+      const nameArr = [];
+      u16(nameArr, 0); u16(nameArr, entries.length); u16(nameArr, 6 + entries.length * 12);
+      for (const [id, text] of entries) {
+        const enc = encodeUtf16Be(text);
+        u16(nameArr, 3); u16(nameArr, 1); u16(nameArr, 0x0409); u16(nameArr, id); u16(nameArr, enc.length); u16(nameArr, strBytes.length);
+        strBytes.push(...enc);
+      }
+      nameArr.push(...strBytes);
+      const name = pad4(nameArr);
+      // post (32 bytes, version 3.0)
+      const postArr = new Array(32).fill(0);
+      setU32(postArr, 0, 0x00030000);
+      const post = pad4(postArr);
+
+      const tables = [
+        ['OS/2', os2], ['cmap', cmap], ['glyf', glyf], ['head', head], ['hhea', hhea],
+        ['hmtx', hmtx], ['loca', loca], ['maxp', maxp], ['name', name], ['post', post],
+      ];
+      const numTables = tables.length;
+      const header = [];
+      u32(header, 0x00010000); u16(header, numTables); u16(header, 128); u16(header, 3); u16(header, numTables * 16 - 128);
+      let offset = 12 + numTables * 16;
+      let headOffset = 0;
+      for (const [tag, data] of tables) {
+        for (let i = 0; i < 4; i++) header.push(tag.charCodeAt(i));
+        u32(header, checksum(data)); u32(header, offset); u32(header, data.length);
+        if (tag === 'head') headOffset = offset;
+        offset += data.length;
+      }
+      const font = new Uint8Array(offset);
+      font.set(header, 0);
+      let pos = 12 + numTables * 16;
+      for (const [, data] of tables) { font.set(data, pos); pos += data.length; }
+      const adj = (0xb1b0afba - checksum(font)) >>> 0;
+      font[headOffset + 8] = (adj >>> 24) & 0xff;
+      font[headOffset + 9] = (adj >>> 16) & 0xff;
+      font[headOffset + 10] = (adj >>> 8) & 0xff;
+      font[headOffset + 11] = adj & 0xff;
+      let binary = '';
+      for (const b of font) binary += String.fromCharCode(b);
+      return `url(data:font/ttf;base64,${btoa(binary)})`;
+    };
+
+    const fonts = browser.document_fonts();
+    a.equal(fonts, document.fonts);
+    const family = 'JsFfiTestCJK';
+    const fontSpec = `32px "${family}"`;
+    const fallbackSpec = `32px "${family}", monospace`;
+    const canvas = document.createElement('canvas');
+    canvas.width = 160;
+    canvas.height = 64;
+    const ctx = canvas.getContext('2d');
+    const measureAndPaint = () => {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      ctx.fillStyle = '#000000';
+      ctx.font = fallbackSpec;
+      const width = ctx.measureText('中').width;
+      ctx.fillText('中', 4, 48);
+      const data = ctx.getImageData(0, 0, canvas.width, canvas.height).data;
+      let inkPixels = 0;
+      let rightmostInkX = -1;
+      for (let y = 0; y < canvas.height; y++) {
+        for (let x = 0; x < canvas.width; x++) {
+          if (data[(y * canvas.width + x) * 4 + 3] > 0) {
+            inkPixels++;
+            if (x > rightmostInkX) rightmostInkX = x;
+          }
+        }
+      }
+      return { width, inkPixels, rightmostInkX };
+    };
+
+    const before = measureAndPaint();
+    // Before loading our custom 3000-UPM glyph, fallback/tofu width at 32px is well below 64px.
+    a.equal(before.width < 64, true);
+
+    const descriptors = {
+      style: some('normal'),
+      weight: some('400'),
+      stretch: none,
+      'unicode-range': some('U+4E2D'),
+      'feature-settings': none,
+      display: some('block'),
+    };
+    const face = browser.font_face_create(family, buildWideCjkTtfDataUrl(family), some(descriptors));
+    a.equal(face.family, family);
+    a.equal(face.weight, '400');
+    a.equal(face.display, 'block');
+    a.equal(browser.font_face_status(face).tag, 'unloaded');
+
+    try {
+      const loadedRes = await browser.font_face_load$bang(face);
+      a.equal(isOk(loadedRes), true);
+      a.equal(loadedRes.fields[0], face);
+      a.equal(browser.font_face_status(face).tag, 'loaded');
+
+      a.equal(browser.font_face_set_add$bang(fonts, face), fonts);
+      a.equal(browser.font_face_set_has_$q_(fonts, face), true);
+      const readyRes = await browser.font_face_set_ready$bang(fonts);
+      a.equal(isOk(readyRes), true);
+      a.equal(readyRes.fields[0], fonts);
+
+      a.equal(browser.font_face_set_check_$q_(fonts, fontSpec, some('中')), true);
+      const setLoadRes = await browser.font_face_set_load$bang(fonts, fontSpec, some('中'));
+      a.equal(isOk(setLoadRes), true);
+      a.equal(setLoadRes.fields[0].includes(face), true);
+
+      // Custom loaded font has advanceWidth=3000 at 1000 UPM -> 96px at 32px, with ink extending past x=80.
+      // This cleanly distinguishes true font load from both missing-glyph tofu and system fallback.
+      const after = measureAndPaint();
+      a.equal(after.width > 90 && after.width < 102, true);
+      a.equal(after.inkPixels > 200, true);
+      a.equal(after.rightmostInkX > 80, true);
+
+      // Delete removes the face (true first time, false second time) and restores fallback metrics.
+      a.equal(browser.font_face_set_delete$bang(fonts, face), true);
+      a.equal(browser.font_face_set_delete$bang(fonts, face), false);
+      a.equal(browser.font_face_set_has_$q_(fonts, face), false);
+      const afterDelete = measureAndPaint();
+      a.equal(afterDelete.width < 64, true);
+
+      // Re-adding the already-loaded FontFace restores custom rendering without reloading.
+      a.equal(browser.font_face_set_add$bang(fonts, face), fonts);
+      a.equal(browser.font_face_set_has_$q_(fonts, face), true);
+      a.equal(browser.font_face_set_check_$q_(fonts, fontSpec, some('中')), true);
+      const afterReAdd = measureAndPaint();
+      a.equal(afterReAdd.width > 90 && afterReAdd.width < 102, true);
+
+      // Deterministic failure: corrupt TTF bytes must reject into Result :err JsError and mark status :error.
+      const broken = browser.font_face_create('JsFfiBrokenCJK', 'url(data:font/ttf;base64,AAAA)', none);
+      const brokenRes = await browser.font_face_load$bang(broken);
+      a.equal(isOk(brokenRes), false);
+      a.equal(brokenRes.tag, 'err');
+      a.equal(brokenRes.fields[0].message.length > 0, true);
+      a.equal(browser.font_face_status(broken).tag, 'error');
+    } finally {
+      browser.font_face_set_delete$bang(fonts, face);
+    }
+  }
   return { passed: true, assertions: a.count, runtime: navigator.userAgent, webgpu };
 }

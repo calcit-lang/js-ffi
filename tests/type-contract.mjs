@@ -57,6 +57,21 @@ const cases = [
   ['browser', 'calcit.js/js-set (browser/file-host (raise |file)) :name |mutated', /FIELD_READONLY|read-only|not writable/, undefined, true],
   ['browser', 'browser/add-event-listener-with-options! |wheel (fn (e) &unit) 42', /E_FN_ARG_TYPE_MISMATCH/],
   ['browser', 'browser/element-add-event-listener-with-options! (browser/create-element |div) |wheel (fn (e) &unit) |not-options', /E_FN_ARG_TYPE_MISMATCH/],
+  ['browser', 'browser/font-face-create 42 "|url(a.ttf)" None', /E_FN_ARG_TYPE_MISMATCH/],
+  ['browser', 'browser/font-face-create |TestCJK 42 None', /E_FN_ARG_TYPE_MISMATCH/],
+  ['browser', 'browser/font-face-create |TestCJK "|url(a.ttf)" (Some 42)', /E_FN_ARG_TYPE_MISMATCH/],
+  ['browser', 'browser/font-face-status 42', /E_FN_ARG_TYPE_MISMATCH/],
+  ['browser', 'browser/font-face-set-add! (browser/document-fonts) 42', /E_FN_ARG_TYPE_MISMATCH/],
+  ['browser', 'browser/font-face-set-delete! 42 (browser/font-face-create |TestCJK "|url(a.ttf)" None)', /E_FN_ARG_TYPE_MISMATCH/],
+  ['browser', 'browser/font-face-set-check? (browser/document-fonts) 42 None', /E_FN_ARG_TYPE_MISMATCH/],
+  ['browser', 'browser/font-face-set-check? (browser/document-fonts) |16px (Some 42)', /E_FN_ARG_TYPE_MISMATCH/],
+  ['browser', 'calcit.js/js-set (browser/font-face-create |TestCJK "|url(a.ttf)" None) :status |loaded', /FIELD_READONLY|read-only|not writable/, undefined, true],
+  ['browser', 'calcit.js/js-set (browser/document-fonts) :size 0', /FIELD_READONLY|read-only|not writable/, undefined, true],
+  ['browser', 'browser/font-face-host (browser/font-face-load! (browser/font-face-create |TestCJK "|url(a.ttf)" None))', /E_ASYNC_INVOCATION_REQUIRES_AWAIT/],
+  ['browser', 'shared/normalize-error (browser/font-face-set-load! (browser/document-fonts) |16px None)', /E_ASYNC_INVOCATION_REQUIRES_AWAIT/],
+  ['browser', 'browser/font-face-set-host (browser/font-face-set-ready! (browser/document-fonts))', /E_ASYNC_INVOCATION_REQUIRES_AWAIT/],
+  ['node', 'browser/document-fonts', /E_TARGET_MISMATCH/, 'js-ffi.browser :as browser'],
+  ['node', 'browser/font-face-create |TestCJK "|url(a.ttf)" None', /E_TARGET_MISMATCH/, 'js-ffi.browser :as browser'],
   ['browser', 'browser/request-animation-frame! 42', /E_FN_ARG_TYPE_MISMATCH/],
   ['browser', 'browser/keyboard-event-key (browser/event-host (raise |event))', /E_FN_ARG_TYPE_MISMATCH/],
   ['browser', 'webgpu/destroy-device! 42', /E_FN_ARG_TYPE_MISMATCH/],
@@ -117,6 +132,41 @@ for (const [runtime, expression, diagnostic, extraImport, hostFeature] of cases)
     mutate(['edit', 'def', target, '--code', 'quote $ defn generic-promise-calls? ()\n  and\n    not $ shared/promise? 42\n    not $ shared/promise? |text\n    not $ shared/promise? $ {} (:x 1)']);
     mutate(['edit', 'schema', target, '--code', "quote $ Fn (-> Bool)"]);
     const result = spawnSync(calcitBin, [snapshot, '--entry', 'node', '--init-fn', target, '--check-only'], { cwd: dir, encoding: 'utf8' });
+    assert.ifError(result.error);
+    assert.equal(result.status, 0, result.stdout + result.stderr);
+  } finally { rmSync(dir, { recursive: true, force: true }); }
+}
+
+// Positive type contracts for browser FontFace / FontFaceSet sync and async APIs.
+{
+  const dir = mkdtempSync(join(tmpdir(), 'js-ffi-font-face-contract-'));
+  try {
+    const snapshot = join(dir, 'calcit.cirru');
+    copyFileSync(new URL('../calcit.cirru', import.meta.url), snapshot);
+    copyFileSync(new URL('../deps.cirru', import.meta.url), join(dir, 'deps.cirru'));
+    cpSync(fileURLToPath(new URL('../js-ffi-assets', import.meta.url)), join(dir, 'js-ffi-assets'), { recursive: true });
+    const target = 'js-ffi.browser-test/font-face-contract!';
+    const mutate = args => execFileSync(calcitBin, [snapshot, ...args], { cwd: dir, stdio: 'pipe' });
+    const body = `quote $ defn font-face-contract! ()
+  fn-type $ Fn (-> Bool) (:features :js-ffi) (:async)
+  let
+      desc $ browser/FontFaceDescriptors :style (Some |normal) :weight (Some |400) :stretch None :unicode-range (Some |U+4E2D) :feature-settings None :display (Some |swap)
+      f1 $ browser/font-face-create |TestCJK "|url(data:font/ttf;base64,AA==)"
+      f2 $ browser/font-face-create |TestCJK "|url(data:font/ttf;base64,AA==)" (Some desc)
+      fonts $ browser/document-fonts
+      _added $ browser/font-face-set-add! fonts f2
+      _loaded $ calcit.js/js-await $ browser/font-face-load! f1
+      _set-loaded $ calcit.js/js-await $ browser/font-face-set-load! fonts |16px (Some |中)
+      _ready $ calcit.js/js-await $ browser/font-face-set-ready! fonts
+      _status $ browser/font-face-status f2
+    and
+      browser/font-face-set-has? fonts f2
+      browser/font-face-set-check? fonts |16px
+      browser/font-face-set-check? fonts |16px (Some |中)
+      browser/font-face-set-delete! fonts f2`;
+    mutate(['edit', 'def', target, '--code', body]);
+    mutate(['edit', 'schema', target, '--code', 'quote $ Fn (-> Bool) (:features :js-ffi)']);
+    const result = spawnSync(calcitBin, [snapshot, '--entry', 'browser', '--init-fn', target, '--check-only'], { cwd: dir, encoding: 'utf8' });
     assert.ifError(result.error);
     assert.equal(result.status, 0, result.stdout + result.stderr);
   } finally { rmSync(dir, { recursive: true, force: true }); }
@@ -392,6 +442,41 @@ for (const [entry, calls] of [
     mutate(['edit', 'def', target, '--code', body]);
     mutate(['edit', 'schema', target, '--code', 'quote $ Fn (-> Bool) (:features :js-ffi)']);
     const result = spawnSync(calcitBin, [snapshot, '--entry', 'node', '--init-fn', target, '--check-only'], { cwd: dir, encoding: 'utf8' });
+    assert.ifError(result.error);
+    assert.equal(result.status, 0, result.stdout + result.stderr);
+  } finally { rmSync(dir, { recursive: true, force: true }); }
+}
+
+// Positive type contracts for browser FontFace / FontFaceSet sync and async APIs.
+{
+  const dir = mkdtempSync(join(tmpdir(), 'js-ffi-font-face-contract-'));
+  try {
+    const snapshot = join(dir, 'calcit.cirru');
+    copyFileSync(new URL('../calcit.cirru', import.meta.url), snapshot);
+    copyFileSync(new URL('../deps.cirru', import.meta.url), join(dir, 'deps.cirru'));
+    cpSync(fileURLToPath(new URL('../js-ffi-assets', import.meta.url)), join(dir, 'js-ffi-assets'), { recursive: true });
+    const target = 'js-ffi.browser-test/font-face-contract!';
+    const mutate = args => execFileSync(calcitBin, [snapshot, ...args], { cwd: dir, stdio: 'pipe' });
+    const body = `quote $ defn font-face-contract! ()
+  fn-type $ Fn (-> Bool) (:features :js-ffi) (:async)
+  let
+      desc $ browser/FontFaceDescriptors :style (Some |normal) :weight (Some |400) :stretch None :unicode-range (Some |U+4E2D) :feature-settings None :display (Some |swap)
+      f1 $ browser/font-face-create |TestCJK "|url(data:font/ttf;base64,AA==)"
+      f2 $ browser/font-face-create |TestCJK "|url(data:font/ttf;base64,AA==)" (Some desc)
+      fonts $ browser/document-fonts
+      _added $ browser/font-face-set-add! fonts f2
+      _loaded $ calcit.js/js-await $ browser/font-face-load! f1
+      _set-loaded $ calcit.js/js-await $ browser/font-face-set-load! fonts |16px (Some |中)
+      _ready $ calcit.js/js-await $ browser/font-face-set-ready! fonts
+      _status $ browser/font-face-status f2
+    and
+      browser/font-face-set-has? fonts f2
+      browser/font-face-set-check? fonts |16px
+      browser/font-face-set-check? fonts |16px (Some |中)
+      browser/font-face-set-delete! fonts f2`;
+    mutate(['edit', 'def', target, '--code', body]);
+    mutate(['edit', 'schema', target, '--code', 'quote $ Fn (-> Bool) (:features :js-ffi)']);
+    const result = spawnSync(calcitBin, [snapshot, '--entry', 'browser', '--init-fn', target, '--check-only'], { cwd: dir, encoding: 'utf8' });
     assert.ifError(result.error);
     assert.equal(result.status, 0, result.stdout + result.stderr);
   } finally { rmSync(dir, { recursive: true, force: true }); }

@@ -90,6 +90,22 @@ Do not translate a host nullish value into Calcit `nil`, and do not let opaque
 仅将 `Some` 字段写入传给宿主的 options 对象，保留 `{passive: false}` 等真实输入合同，
 同时保持既有无选项监听入口完全兼容。
 
+浏览器字体加载通过 `FontFaceHost`、`FontFaceSetHost`、`FontFaceStatus` 与 `FontFaceDescriptors`
+暴露受检边界，不引入排版框架或上层资源调度：
+- `font-face-create` 接受家族名 `String`、CSS 源字符串（如 `url(...)` / `local(...)`）与可选
+  `Option FontFaceDescriptors`（仅将 `Some` 字段映射为原生 `style`/`weight`/`stretch`/`unicodeRange`/`featureSettings`/`display`），
+  构造原生 `FontFace` 并保留原生构造异常；`document-fonts` 经 `js-cast` 返回共享的 `document.fonts`
+  实例身份，不复制模块状态。
+- `font-face-status` 将 `FontFace.status` 解码为 `FontFaceStatus`（`:unloaded`、`:loading`、`:loaded`、`:error`、`:unknown String`）；
+  `FontFaceHost` 与 `FontFaceSetHost` 的字段均保持只读。
+- 异步入口 `font-face-load!`、`font-face-set-load!` 与 `font-face-set-ready!` 沿用 `ImageHost.decode` / `image-decode!`
+  的 `:async` + `Result<T, JsError>` 合同：成功时保留宿主对象身份并逐项校验返回列表，失败时将拒绝的
+  Promise 归一化为 `Result :err JsError`，不吞掉错误也不假装 ready。
+- `font-face-set-add!`、`font-face-set-delete!`、`font-face-set-has?` 与 `font-face-set-check?`（支持可选样例文本 `Option String`）
+  直接转发原生 `FontFaceSet` 语义：首次删除已加入的 `FontFace` 返回 `true`，重复删除返回 `false`，已加载的实例可再次 `add!` 复用。
+- 在 `node` 目标下引用这些 `:target :browser` 入口会被静态拒绝（`E_TARGET_MISMATCH`）；若在无 `document` / `FontFace`
+  的宿主环境直接执行，会立即抛出原生 `TypeError` 或边界契约错误，不提供伪造的成功回退。
+
 `shared/url-parse` 接受 `String` 与可选 `Option String` 基址（利用 Calcit 尾部 `Option`
 省略语法可直接单参调用 `(shared/url-parse |https://example.com)`）：当基址省略或为 `None`
 时直接调用原生一参 `new URL(input)`（保留 `http:example.com` → `http://example.com/` 等
