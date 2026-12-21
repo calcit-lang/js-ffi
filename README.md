@@ -5,6 +5,25 @@ JavaScript explicit, checkable, and reusable across Calcit projects.
 
 `js-ffi.shared/regex-match-first` returns `Option String` for the first result of native `String.match`. No match returns `None`; an empty match returns `Some |`. RegExp flags and `lastIndex` follow native JavaScript behavior. It is available from Git tag 0.2.32. Use 0.2.33 or newer for matching module provenance metadata.
 
+## 0.2.55：配对 Calcit 0.74.3、零拷贝 TypedArray / BufferSource 与生态边界
+
+`0.2.55` 配对正式 Calcit CLI 与 `@calcit/procs` `0.74.3`（需 `Calcit 0.74.3+`），汇总自 `0.2.54` 以来落地的类型化 JS FFI 能力：
+
+- **零拷贝二进制缓冲与 `BufferSource`（`js-ffi.typed-arrays`）**：在既有不可变快照 `Float32SnapshotHost` 之外，新增同 realm 零拷贝宿主能力 trait `ArrayBufferHost`、TypedArray 宿主 trait（`Float32ArrayHost`、`Uint32ArrayHost`、`Uint16ArrayHost`、`Uint8ArrayHost`、`Int32ArrayHost`）、`DataViewHost`，以及外部联合类型 `BufferSource`（`:ffi {:backend :js, :kind :external-union}` 的 `defunion`），配套提供分配（`alloc-array-buffer`、`alloc-float32`、`alloc-uint32`、`alloc-uint16`、`alloc-uint8`、`alloc-int32`）、共享底层缓冲视图（`float32-view`、`uint32-view`、`uint16-view`、`uint8-view`、`int32-view`、`data-view`）、按索引读写与零拷贝 `subarray` 辅助函数。
+- **名义字典序列化与参数化 `JsPromise<T>`**：名义位掩码类型（`BufferUsage`、`TextureUsage`、`ShaderStage`）实现 `BitFlags` 与内置 `JsDictScalar`（投影为 `JsDictScalarValue`）；结构化配置项（`EventListenerOptions`、`FontFaceDescriptors`、内部纹理描述符载荷）直接通过 `to-js-dict` 序列化为宿主普通对象；异步宿主 trait（`BlobHost`、`FontFaceHost`、`FontFaceSetHost`、`ImageHost`、`GpuHost`、`AdapterHost`、`DeviceHost` 等）的方法与属性统一使用参数化 `JsPromise<T>` 声明载荷类型。
+- **生态模块职责边界**：`calcit-lang/js-ffi` 负责通用浏览器与 Node 宿主绑定、受检边界契约（`js-ffi.contract`）、Canvas2D 原生绘制与批次（`js-ffi.canvas-batches`）以及跨运行时复用的 `js-ffi.typed-arrays`（含 `BufferSource`）；完整的 WebGPU 管线能力与类型化描述符在 [`WebGPU-Art/webgpu-ffi.calcit`](https://github.com/WebGPU-Art/webgpu-ffi.calcit) 维护，本仓库内的 `js-ffi.webgpu` 与 `js-ffi.webgpu-capabilities` 作为向后兼容基础层保留。
+
+```cirru
+let
+    buf $ typed-arrays/alloc-array-buffer 16
+    f32 $ typed-arrays/float32-view buf 0 4
+    view $ typed-arrays/data-view buf 0 16
+  typed-arrays/float32-array-set-at! f32 0 1.5
+  .set-uint32! view 4 42 true
+```
+
+升级时将 `deps.cirru` 的 `:calcit-version` 与 npm `@calcit/procs` 同步至 `0.74.3`，固定 `calcit-lang/js-ffi@0.2.55` 后运行 `caps --strict` 并重新编译生成 JS。
+
 ## 0.2.43：Promise 观察回调效果
 
 使用者继续配对 Calcit 和 `@calcit/procs` 0.62.0-alpha.3；调用 `promise-observe!` 或 `PromiseHost` 的观察操作时，调用方须声明 `:io`、`:state` 能力，即使传入的回调是纯函数也一样；纯回调仍可使用。Promise 值和错误处理逻辑不变。待 0.2.43 Git tag 发布后再更新依赖；alpha.4 迁移仍由 [#249](https://github.com/calcit-lang/js-ffi/issues/249) 跟踪。
@@ -251,14 +270,13 @@ The public API is split by runtime:
 - `js-ffi.browser` contains DOM, URL, storage, viewport, console, timer, and
   browser-global helpers.
 - `js-ffi.node` contains `process`, filesystem, and path helpers.
-- `js-ffi.webgpu` contains browser-only adapter/device requests, device loss,
-  validation scopes, and buffer lifecycle APIs. See [WebGPU foundation](docs/webgpu.md).
+- `js-ffi.webgpu` 保留浏览器端基础 adapter/device 请求、设备丢失监听、校验作用域、基础缓冲/纹理生命周期与名义位掩码（`BufferUsage`、`TextureUsage`、`ShaderStage`），供已有消费者向后兼容；完整 WebGPU 渲染管线与类型化描述符由 [`WebGPU-Art/webgpu-ffi.calcit`](https://github.com/WebGPU-Art/webgpu-ffi.calcit) 维护。See [WebGPU foundation](docs/webgpu.md).
 - `js-ffi.contract` contains runtime-independent checks and boundary decoders
   shared by smoke tests and host adapters.
-- `js-ffi.typed-arrays` 是跨 Node/浏览器的 Calcit Float32 快照 API：登记时复制、校验有限数值、只读索引和按范围再复制；`typed-arrays.mjs` 只做内部宿主实现。See [Float32 snapshots](docs/typed-arrays.md).
+- `js-ffi.typed-arrays` 是跨 Node/浏览器共享的二进制缓冲与快照模块：同时提供同 realm 零拷贝宿主句柄（`ArrayBufferHost`、`Float32ArrayHost`、`Uint32ArrayHost`、`Uint16ArrayHost`、`Uint8ArrayHost`、`Int32ArrayHost`、`DataViewHost`）与外部联合类型 `BufferSource`，以及冻结复制的 `Float32SnapshotHost` 快照 API；`typed-arrays.mjs` 为包内宿主边界实现。See [TypedArrays & BufferSource](docs/typed-arrays.md).
 - `js-ffi.canvas-batches` 保留 Calcit 类型化 Canvas2D 原生宿主方法、文字绘制/测量和单矩形变换/裁剪组合；Quamolit 的 Float32 批量绘制已迁出。见 [Canvas2D 接口与迁移](docs/canvas-rect-batches.md)。未发布的能力请以对应 PR/版本为准，不要从本地 main 推断已发布 tag。
 - 0.2.0-alpha.1 移除了实验性 `js-ffi.canvas-scene` 整场景命令解释器；已发布的 0.1.x tag 不改写。See [Canvas scene migration](docs/canvas-scene-commands.md).
-- `js-ffi.webgpu-capabilities` 公开带封闭结果分支和显式设备所有权的 Calcit WebGPU 探测；`webgpu-capabilities.mjs` 仅为内部宿主实现。See [WebGPU capability probe](docs/webgpu-capabilities.md).
+- `js-ffi.webgpu-capabilities` 保留带封闭结果分支和显式设备所有权的 Calcit WebGPU 探测（向后兼容）；完整 WebGPU 能力绑定见 [`WebGPU-Art/webgpu-ffi.calcit`](https://github.com/WebGPU-Art/webgpu-ffi.calcit)。See [WebGPU capability probe](docs/webgpu-capabilities.md).
 - 0.2.0-alpha.2 移除了 Quamolit 专属的矩形批次 Calcit 类型与封送辅助；新项目使用 `js-ffi.webgpu` 的原生能力，Quamolit 使用自有类型。See [WebGPU migration](docs/webgpu-rect-batches.md).
 - [平台 API 归属清单](docs/platform-api-inventory.md) 列出每个 JS 实现为何仍保留、Calcit 公共入口、失败/释放语义及下一步迁移边界。
 
