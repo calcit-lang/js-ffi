@@ -67,6 +67,14 @@ Do not translate a host nullish value into Calcit `nil`, and do not let opaque
 不读取 getter，不会为了通过转换给普通元素新增字段。这个修复已随维护分支正式
 `0.2.6` 发布，main 的同步仍须按后续正式 tag 安装，不用分支/hash 代替发布配对。
 
+渲染文本 `innerText` 与原始文本 `textContent` 语义不同：`textContent` 属于所有
+`DomElementHost`，直接读写原始 DOM 文本节点；`innerText` 仅属于 HTML 渲染元素，
+会受 CSS 可见性（如 `display: none`）与换行布局影响。因此 `DomElementHost` 同样
+不直接声明 `:inner-text`，而是提供 `element-inner-text` / `element-set-inner-text!`
+与最小可写能力 `DomInnerTextHost`：读取时通过 `contract/expect-string` 校验返回值，
+写入前先用 `js-cast` 检查 `innerText` 成员存在，在 SVG 等非 HTML 元素上于写入前失败，
+不添加伪造属性。
+
 Any function containing a host operation or `unsafe-coerce` must declare
 `:features $ #{} :js-ffi`. The quality baseline records every reviewed
 assertion per definition, while runtime contract tests cover both accepted and
