@@ -84,6 +84,25 @@ export async function testShared(a) {
   const url = shared.url_create('../路径?q=a%20b#part', 'https://example.com/base/index');
   a.equal(url.href, 'https://example.com/%E8%B7%AF%E5%BE%84?q=a%20b#part');
   a.throws(() => shared.url_create('/', 'invalid base'), /TypeError/);
+  // Optional-base url-parse preserves native 1-arg new URL(input) semantics without fake bases.
+  const noneBase = nilToOption(null);
+  const singleUrl = shared.url_parse('https://news.ycombinator.com/item?id=42#top', noneBase);
+  a.equal(singleUrl.host, 'news.ycombinator.com');
+  a.equal(singleUrl.href, 'https://news.ycombinator.com/item?id=42#top');
+  const singleSnap = shared.url_snapshot(singleUrl);
+  a.equal(singleSnap.host, 'news.ycombinator.com');
+  a.equal(singleSnap.pathname, '/item');
+  const schemelessSlash = shared.url_parse('http:example.com', noneBase);
+  a.equal(schemelessSlash.href, 'http://example.com/');
+  a.equal(schemelessSlash.host, 'example.com');
+  // Contrast with explicit 2-arg call using the same string as base.
+  const twoArgSameBase = shared.url_parse('http:example.com', nilToOption('http:example.com'));
+  a.equal(twoArgSameBase.href, 'http://example.com/example.com');
+  const twoArgRelative = shared.url_parse('../路径?q=a%20b#part', nilToOption('https://example.com/base/index'));
+  a.equal(twoArgRelative.href, 'https://example.com/%E8%B7%AF%E5%BE%84?q=a%20b#part');
+  a.throws(() => shared.url_parse('/relative-only', noneBase), /TypeError/);
+  a.throws(() => shared.url_parse('https://example.com', nilToOption('')), /TypeError/);
+  a.throws(() => shared.url_parse('/', nilToOption('invalid base')), /TypeError/);
   const params = shared.search_params_create('?a=1&a=2&empty=');
   a.equal(shared.search_params_size(params), 3);
   a.equal(unwrap(shared.search_params_get(params, 'a')), '1');

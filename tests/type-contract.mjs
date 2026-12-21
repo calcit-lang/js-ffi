@@ -28,6 +28,16 @@ const cases = [
   ['browser', 'let ((params (shared/search-params-create |page=1))) (params .set! |q 42)', /Method `\.set!` arg 3 expects type `:string`, but got `:number`/, undefined, true],
   ['browser', 'node/path-join |src |index.js', /E_TARGET_MISMATCH/, 'js-ffi.node :as node'],
   ['node', 'shared/headers-get (shared/url-create |\/ |https:\/\/example.com) |x', /E_FN_ARG_TYPE_MISMATCH/],
+  ['node', 'shared/url-parse 42', /E_FN_ARG_TYPE_MISMATCH/],
+  ['node', 'shared/url-parse |https:\/\/example.com (Some 42)', /E_FN_ARG_TYPE_MISMATCH/],
+  ['node', 'shared/url-parse |https:\/\/example.com |raw-string-not-option', /E_FN_ARG_TYPE_MISMATCH/],
+  ['node', 'node/buffer-from-encoding 42 (node/BufferEncoding :base64)', /E_FN_ARG_TYPE_MISMATCH/],
+  ['node', 'node/buffer-from-encoding |aGVsbG8= |base64', /E_FN_ARG_TYPE_MISMATCH/],
+  ['node', 'node/buffer->string |not-a-buffer', /E_FN_ARG_TYPE_MISMATCH/],
+  ['node', 'node/buffer->string-with-encoding (node/buffer-from-string |hi) |hex', /E_FN_ARG_TYPE_MISMATCH/],
+  ['browser', 'node/node-buffer? |x', /E_TARGET_MISMATCH/, 'js-ffi.node :as node'],
+  ['browser', 'node/buffer-host |x', /E_TARGET_MISMATCH/, 'js-ffi.node :as node'],
+  ['browser', 'node/buffer-from-encoding |aGVsbG8= (node/BufferEncoding :base64)', /E_TARGET_MISMATCH/, 'js-ffi.node :as node'],
   ['browser', 'browser/clear-timeout! |not-a-handle', /E_FN_ARG_TYPE_MISMATCH/],
   ['browser', 'browser/storage-get 42', /E_FN_ARG_TYPE_MISMATCH/],
   ['browser', 'browser/decode-document-ready-state 42', /E_FN_ARG_TYPE_MISMATCH/],
@@ -351,6 +361,37 @@ for (const [entry, calls] of [
     mutate(['edit', 'def', target, '--code', body]);
     mutate(['edit', 'schema', target, '--code', 'quote $ Fn (-> Unit) (:features :io :state :js-ffi)']);
     const result = spawnSync(calcitBin, [snapshot, '--entry', entry, '--init-fn', target, '--check-only'], { cwd: dir, encoding: 'utf8' });
+    assert.ifError(result.error);
+    assert.equal(result.status, 0, result.stdout + result.stderr);
+  } finally { rmSync(dir, { recursive: true, force: true }); }
+}
+
+// Positive type contracts for 1-arg/2-arg url-create and checked Node Buffer helpers.
+{
+  const dir = mkdtempSync(join(tmpdir(), 'js-ffi-url-buffer-contract-'));
+  try {
+    const snapshot = join(dir, 'calcit.cirru');
+    copyFileSync(new URL('../calcit.cirru', import.meta.url), snapshot);
+    copyFileSync(new URL('../deps.cirru', import.meta.url), join(dir, 'deps.cirru'));
+    cpSync(fileURLToPath(new URL('../js-ffi-assets', import.meta.url)), join(dir, 'js-ffi-assets'), { recursive: true });
+    const target = 'js-ffi.node-test/url-and-buffer-contract';
+    const mutate = args => execFileSync(calcitBin, [snapshot, ...args], { cwd: dir, stdio: 'pipe' });
+    const body = `quote $ defn url-and-buffer-contract ()
+  let
+      u1 $ shared/url-parse |https://news.ycombinator.com/item?id=1
+      u2 $ shared/url-parse |/item (Some |https://news.ycombinator.com)
+      u3 $ shared/url-create |/item |https://news.ycombinator.com
+      b1 $ node/buffer-from-encoding |aGVsbG8= (node/BufferEncoding :base64)
+      b2 $ node/buffer-host b1
+    and
+      node/node-buffer? b2
+      not $ node/node-buffer? |text
+      = (u1 :host) (u2 :host)
+      = (u2 :host) (u3 :host)
+      = (node/buffer->string b2) (node/buffer->string-with-encoding b1 (node/BufferEncoding :utf8))`;
+    mutate(['edit', 'def', target, '--code', body]);
+    mutate(['edit', 'schema', target, '--code', 'quote $ Fn (-> Bool) (:features :js-ffi)']);
+    const result = spawnSync(calcitBin, [snapshot, '--entry', 'node', '--init-fn', target, '--check-only'], { cwd: dir, encoding: 'utf8' });
     assert.ifError(result.error);
     assert.equal(result.status, 0, result.stdout + result.stderr);
   } finally { rmSync(dir, { recursive: true, force: true }); }
