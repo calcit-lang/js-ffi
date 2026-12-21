@@ -2115,6 +2115,11 @@
           :require $ js-ffi.shared :as shared
     'js-ffi.node $ %{} 'FileEntry
       :defs $ {}
+        'BufferEncoding $ %{} 'CodeEntry
+          :doc "|Closed set of Node Buffer text encodings supported by buffer-from-encoding and buffer->string-with-encoding."
+          :code $ quote $ defenum BufferEncoding (:utf8) (:base64) (:base64url) (:hex) (:latin1) (:ascii) (:utf16le)
+          :examples $ []
+          :schema $ quote EnumDef
         'BufferHost $ %{} 'CodeEntry
           :doc "|External Node Buffer capability exposing UTF-8 decoding and byte length."
           :code $ quote $ deftrait BufferHost
@@ -2245,15 +2250,54 @@
           :ffi $ {} (:backend :js) (:target :node)
           :schema $ quote $ Fn (-> Number) (:features :js-ffi)
         'buffer->string $ %{} 'CodeEntry (:doc "|Decode a typed BufferHost as a UTF-8 String.")
-          :code $ quote $ defn buffer->string (value) (value .to-string |utf8)
+          :code $ quote $ defn buffer->string (value)
+            contract/expect-string |Buffer.toString $ value .to-string |utf8
           :examples $ []
+          :ffi $ {} (:backend :js) (:target :node)
           :schema $ quote $ Fn BufferHost (-> String) (:features :js-ffi)
+        'buffer->string-with-encoding $ %{} 'CodeEntry
+          :doc "|Decode a complete BufferHost with a typed BufferEncoding using native Buffer.prototype.toString semantics. Do not use per-chunk on raw binary streams; use setEncoding on Node Readable streams instead."
+          :code $ quote $ defn buffer->string-with-encoding (value encoding)
+            contract/expect-string |Buffer.toString $ value .to-string $ match encoding
+              (:utf8) |utf8
+              (:base64) |base64
+              (:base64url) |base64url
+              (:hex) |hex
+              (:latin1) |latin1
+              (:ascii) |ascii
+              (:utf16le) |utf16le
+          :examples $ []
+          :ffi $ {} (:backend :js) (:target :node)
+          :schema $ quote $ Fn BufferHost BufferEncoding (-> String) (:features :js-ffi)
+        'buffer-from-encoding $ %{} 'CodeEntry
+          :doc "|Create a Node Buffer from text using a typed BufferEncoding (preserving native Buffer.from semantics) and return a checked BufferHost."
+          :code $ quote $ defn buffer-from-encoding (text encoding)
+            buffer-host $ js/Buffer.from text $ match encoding
+              (:utf8) |utf8
+              (:base64) |base64
+              (:base64url) |base64url
+              (:hex) |hex
+              (:latin1) |latin1
+              (:ascii) |ascii
+              (:utf16le) |utf16le
+          :examples $ []
+          :ffi $ {} (:backend :js) (:target :node)
+          :schema $ quote $ Fn String BufferEncoding (-> BufferHost) (:features :js-ffi)
         'buffer-from-string $ %{} 'CodeEntry
           :doc "|Create a Node Buffer from a UTF-8 String and return a typed BufferHost."
           :code $ quote $ defn buffer-from-string (text)
-            unsafe-coerce (js/Buffer.from text |utf8) BufferHost
+            buffer-host $ js/Buffer.from text |utf8
           :examples $ []
+          :ffi $ {} (:backend :js) (:target :node)
           :schema $ quote $ Fn String (-> BufferHost) (:features :js-ffi)
+        'buffer-host $ %{} 'CodeEntry
+          :doc "|Validate an external Node Buffer with Buffer.isBuffer and expose its typed BufferHost capability. Rejects plain Uint8Array, plain objects, primitives, and nullish values."
+          :code $ quote $ defn buffer-host (value)
+            if (node-buffer? value) (unsafe-coerce value BufferHost)
+              raise $ str "|JS FFI contract violation: Node.Buffer expected Buffer, got " $ if (js-nullish? value) |nullish (js/typeof value)
+          :examples $ []
+          :ffi $ {} (:backend :js) (:target :node)
+          :schema $ quote $ Fn T (-> BufferHost) (:generics T) (:features :js-ffi)
         'clear-interval! $ %{} 'CodeEntry (:doc "|取消 set-interval! 返回的 Node 定时器句柄，返回 Unit。")
           :code $ quote $ defn clear-interval! (handle) (js/clearInterval handle) &unit
           :examples $ []
@@ -2381,6 +2425,13 @@
           :examples $ []
           :ffi $ {} (:backend :js) (:target :node)
           :schema $ quote $ Fn String (-> Unit) (:features :js-ffi)
+        'node-buffer? $ %{} 'CodeEntry
+          :doc "|Check whether a JavaScript value is a Node Buffer via Buffer.isBuffer without using js-cast."
+          :code $ quote $ defn node-buffer? (value)
+            contract/expect-bool |Buffer.isBuffer $ js/Buffer.isBuffer value
+          :examples $ []
+          :ffi $ {} (:backend :js) (:target :node)
+          :schema $ quote $ Fn T (-> Bool) (:generics T) (:features :js-ffi)
         'node-version $ %{} 'CodeEntry (:doc "|Read and validate Node process metadata.")
           :code $ quote $ defn node-version () (contract/expect-string |process.version js/process.version)
           :examples $ []
@@ -3549,12 +3600,23 @@
           :ffi $ {} $ :backend :js
           :schema $ quote $ Fn UrlSearchParamsHost (-> String) (:features :js-ffi)
         'url-create $ %{} 'CodeEntry
-          :doc "|Construct a native URL and retain its typed host identity. Invalid constructor inputs raise host exceptions."
+          :doc "|Construct a native URL with an explicit base and retain its typed host identity. For 1-argument or optional-base URL construction, use url-parse."
           :code $ quote $ defn url-create (input base)
             js-cast (calcit.js/new js/URL input base) UrlHost
           :examples $ []
           :ffi $ {} $ :backend :js
           :schema $ quote $ Fn String String (-> UrlHost) (:features :js-ffi)
+        'url-parse $ %{} 'CodeEntry
+          :doc "|Construct a native URL with an optional base (Option String). When base is None or omitted, calls native 1-argument new URL(input); when base is Some, calls native 2-argument new URL(input, base). Preserves native host identity and TypeError exceptions."
+          :code $ quote $ defn url-parse (input base)
+            match base
+              (:some base-url)
+                js-cast (calcit.js/new js/URL input base-url) UrlHost
+              (:none)
+                js-cast (calcit.js/new js/URL input) UrlHost
+          :examples $ []
+          :ffi $ {} $ :backend :js
+          :schema $ quote $ Fn String (Option String) (-> UrlHost) (:features :js-ffi)
         'url-snapshot $ %{} 'CodeEntry
           :doc "|Copy a URL-like host object into immutable UrlSnapshot data without retaining host identity."
           :code $ quote $ defn url-snapshot (url)

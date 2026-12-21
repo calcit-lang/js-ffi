@@ -26,6 +26,7 @@ URLSearchParams.size, Headers, AbortController, performance and requestAnimation
 | Function | Parameters → result | Behavior |
 | --- | --- | --- |
 | `url-create` | String input, String base → UrlHost | Resolve absolute or relative URLs against an explicit base. |
+| `url-parse` | String input, Option<String> base → UrlHost | Construct a native `URL` with optional base (`None`/omitted calls 1-arg `new URL(input)`, `Some` calls 2-arg `new URL(input, base)`). |
 | `search-params-create` | String query → UrlSearchParamsHost | Parse an optional leading `?`; preserve duplicate keys. |
 | `search-params-get` | UrlSearchParamsHost, String key → Option<String> | First value; an empty string remains some. |
 | `search-params-has?` | UrlSearchParamsHost, String key → Bool | Check key existence. |

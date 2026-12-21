@@ -10,7 +10,7 @@ def limits: {
   "js-ffi.browser/selectable-element-host": 1,
   "js-ffi.contract/expect-function": 1,
   "js-ffi.contract/expect-object": 1,
-  "js-ffi.node/buffer-from-string": 1,
+  "js-ffi.node/buffer-host": 1,
   "js-ffi.webgpu-internal/buffer-host": 1
 };
 

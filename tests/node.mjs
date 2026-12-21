@@ -440,5 +440,53 @@ test('Node import.meta and Buffer adapters', () => {
   a.equal(node.import_meta_url().includes('js-ffi.node.mjs'), true);
   const buffer = node.buffer_from_string('你好');
   a.equal(node.buffer__GT_string(buffer), '你好');
+
+  // Checked predicate and external Node Buffer adaptation without js-cast.
+  const external = Buffer.from('hello 🌍', 'utf8');
+  const empty = Buffer.alloc(0);
+  a.equal(node.node_buffer_$q_(external), true);
+  a.equal(node.node_buffer_$q_(empty), true);
+  a.equal(node.node_buffer_$q_(new Uint8Array([1, 2, 3])), false);
+  a.equal(node.node_buffer_$q_({ toString() { return 'fake'; }, length: 4 }), false);
+  a.equal(node.node_buffer_$q_('hello'), false);
+  a.equal(node.node_buffer_$q_(42), false);
+  a.equal(node.node_buffer_$q_(null), false);
+  a.equal(node.node_buffer_$q_(undefined), false);
+
+  const hosted = node.buffer_host(external);
+  a.equal(hosted, external, 'buffer-host preserves Buffer identity');
+  a.equal(node.buffer__GT_string(hosted), 'hello 🌍');
+  a.equal(node.buffer__GT_string(node.buffer_host(empty)), '');
+
+  // Preserve native Buffer.toString('utf8') semantics for BOM and malformed bytes (not TextDecoder).
+  const withBom = Buffer.from([0xef, 0xbb, 0xbf, 0x61]);
+  a.equal(node.buffer__GT_string(node.buffer_host(withBom)), withBom.toString('utf8'));
+  a.equal(node.buffer__GT_string(node.buffer_host(withBom)), '\ufeffa');
+  const malformed = Buffer.from([0xff, 0xfe]);
+  a.equal(node.buffer__GT_string(node.buffer_host(malformed)), malformed.toString('utf8'));
+  a.equal(node.buffer__GT_string(node.buffer_host(malformed)), '\ufffd\ufffd');
+
+  // Reject non-Buffer inputs cleanly at the boundary.
+  a.throws(() => node.buffer_host(new Uint8Array([1, 2, 3])), /JS FFI contract violation: Node\.Buffer expected Buffer, got object/);
+  a.throws(() => node.buffer_host({ toString() { return 'fake'; }, length: 4 }), /JS FFI contract violation: Node\.Buffer expected Buffer, got object/);
+  a.throws(() => node.buffer_host('hello'), /JS FFI contract violation: Node\.Buffer expected Buffer, got string/);
+  a.throws(() => node.buffer_host(42), /JS FFI contract violation: Node\.Buffer expected Buffer, got number/);
+  a.throws(() => node.buffer_host(null), /JS FFI contract violation: Node\.Buffer expected Buffer, got nullish/);
+  a.throws(() => node.buffer_host(undefined), /JS FFI contract violation: Node\.Buffer expected Buffer, got nullish/);
+
+  // Typed BufferEncoding helpers preserve native Buffer.from / Buffer.toString semantics.
+  const enc = tag => Object.freeze({ __enum: 'js-ffi.node/BufferEncoding', tag, fields: [] });
+  const sampleText = '你好 🌍\nline2';
+  const base64Payload = Buffer.from(sampleText, 'utf8').toString('base64');
+  const fromBase64 = node.buffer_from_encoding(base64Payload, enc('base64'));
+  a.equal(node.node_buffer_$q_(fromBase64), true);
+  a.equal(node.buffer__GT_string(fromBase64), sampleText);
+  a.equal(node.buffer__GT_string_with_encoding(fromBase64, enc('base64')), base64Payload);
+  a.equal(node.buffer__GT_string_with_encoding(fromBase64, enc('hex')), Buffer.from(sampleText, 'utf8').toString('hex'));
+  a.equal(node.buffer__GT_string(node.buffer_from_encoding(Buffer.from(sampleText, 'utf8').toString('hex'), enc('hex'))), sampleText);
+  a.equal(node.buffer__GT_string(node.buffer_from_encoding(Buffer.from(sampleText, 'utf8').toString('base64url'), enc('base64url'))), sampleText);
+  a.equal(node.buffer__GT_string_with_encoding(node.buffer_from_encoding('abc', enc('ascii')), enc('ascii')), 'abc');
+  a.equal(node.buffer__GT_string_with_encoding(node.buffer_from_encoding('é', enc('latin1')), enc('latin1')), 'é');
+  a.equal(node.buffer__GT_string_with_encoding(node.buffer_from_encoding('你好', enc('utf16le')), enc('utf16le')), '你好');
   console.log(`Node FFI basics: ${a.count} assertions`);
 });

@@ -90,6 +90,30 @@ Do not translate a host nullish value into Calcit `nil`, and do not let opaque
 仅将 `Some` 字段写入传给宿主的 options 对象，保留 `{passive: false}` 等真实输入合同，
 同时保持既有无选项监听入口完全兼容。
 
+`shared/url-parse` 接受 `String` 与可选 `Option String` 基址（利用 Calcit 尾部 `Option`
+省略语法可直接单参调用 `(shared/url-parse |https://example.com)`）：当基址省略或为 `None`
+时直接调用原生一参 `new URL(input)`（保留 `http:example.com` → `http://example.com/` 等
+原生单参语义，拒绝相对路径输入）；传入 `Some base` 时调用原生二参 `new URL(input, base)`
+并保留原生 `TypeError`。既有二参 `shared/url-create`（`Fn String String (-> UrlHost)`）
+完全保留兼容，无需通过空字符串或伪基址绕过单参语义，也不引入 `unsafe-coerce`。
+
+Node `Buffer` 在 JS 运行时属于 `Uint8Array` / Calcit `Buffer` 数据值而非外部宿主对象，
+因此 `js-cast` 会明确拒绝 `Buffer`（这不是编译器缺陷）。在 `js-ffi.node` 中：
+- 接收外部 Node API（如 WebSocket 消息事件）传入的已有 `Buffer` 时，使用 `node/node-buffer?`
+  判断并通过 `node/buffer-host` 经 `Buffer.isBuffer` 受检适配为 `BufferHost`；纯
+  `Uint8Array`、普通对象、原始值与 `null`/`undefined` 会在边界直接报
+  `JS FFI contract violation`。
+- 按编码构造或解码完整 `Buffer` 时，使用封闭枚举 `node/BufferEncoding`（`:utf8`、`:base64`、
+  `:base64url`、`:hex`、`:latin1`、`:ascii`、`:utf16le`）配合 `node/buffer-from-encoding`
+  与 `node/buffer->string-with-encoding`（既有 `node/buffer-from-string` 与 `node/buffer->string`
+  保持 UTF-8 兼容并复用 `buffer-host` 边界），完整保留原生 `Buffer.from` 与
+  `Buffer.prototype.toString` 语义（包括保留 UTF-8 BOM 及非法字节替换为 `U+FFFD`，
+  不用 `TextDecoder` 静默替换）。
+- 一次性 `Buffer.toString` 与增量流解码语义不同：不要对未设置编码的二进制 Node `Readable`
+  流逐 chunk 调用 `buffer->string`（跨 chunk 的多字节 UTF-8 字符会被截断为替换字符）；
+  对于文本流，应先调用 `setEncoding("utf8")` 再监听 `data`（如 `request-body-text` 与
+  `response-body-text` 的做法）。
+
 Any function containing a host operation or `unsafe-coerce` must declare
 `:features $ #{} :js-ffi`. The quality baseline records every reviewed
 assertion per definition, while runtime contract tests cover both accepted and
