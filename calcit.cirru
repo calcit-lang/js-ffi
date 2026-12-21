@@ -443,10 +443,10 @@
               host-window .add-event-listener! event-name callback
           :examples $ []
             quote $ add-event-listener! |visibilitychange $ fn (event)
-              fn-type $ Fn js-ffi.browser/EventHost (-> Unit) (:features :io :js-ffi :state)
+              fn-type $ Fn EventHost (-> Unit) (:features :io :js-ffi :state)
               &unit
             quote $ add-event-listener! |beforeunload $ fn (event)
-              fn-type $ Fn js-ffi.browser/EventHost (-> Unit) (:features :io :js-ffi :state)
+              fn-type $ Fn EventHost (-> Unit) (:features :io :js-ffi :state)
               &unit
           :schema $ quote $ Fn String
             Fn EventHost (-> Unit) (:features :io :js-ffi :state)
