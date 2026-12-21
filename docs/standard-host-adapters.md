@@ -140,6 +140,15 @@ and `screen-height`. `document-body` returns `Option<DomElementHost>` because
 | `font-face-set-load!` | FontFaceSetHost, String font, Option<String> text → async Result<List<FontFaceHost>, JsError> |
 | `font-face-set-ready!` | FontFaceSetHost → async Result<FontFaceSetHost, JsError> |
 
+### WebGPU texture & queue adapters (`js-ffi.webgpu`)
+
+| Function | Parameters → result |
+| --- | --- |
+| `create-texture` | DeviceHost, TextureDescriptor → TextureHost |
+| `copy-external-image-to-texture!` | DeviceHost, browser/ImageHost, TextureHost, Number width, Number height → Unit |
+| `destroy-texture!` | TextureHost → Unit |
+| `queue-on-submitted-work-done!` | DeviceHost → async Result<Unit, JsError> |
+
 监听 `visibilitychange` 等 document 事件时使用 `document-add-event-listener!`；
 取消监听时传入相同的回调函数。不要把 `document` 强行转换成 `DomElementHost`。
 

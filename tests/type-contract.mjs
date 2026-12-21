@@ -77,6 +77,17 @@ const cases = [
   ['browser', 'webgpu/destroy-device! 42', /E_FN_ARG_TYPE_MISMATCH/],
   ['browser', 'webgpu/buffer-size (option:unwrap (webgpu/gpu))', /E_FN_ARG_TYPE_MISMATCH/],
   ['browser', 'webgpu/request-adapter! (option:unwrap (webgpu/gpu)) 42 42', /E_FN_ARG_TYPE_MISMATCH/],
+  ['browser', 'webgpu/create-texture 42 (webgpu/TextureDescriptor :width 4 :height 4 :format |rgba8unorm :usage 6 :depth-or-array-layers None :mip-level-count None :sample-count None :dimension None)', /E_FN_ARG_TYPE_MISMATCH/],
+  ['browser', 'webgpu/create-texture (raise |device) 42', /E_FN_ARG_TYPE_MISMATCH/],
+  ['browser', 'webgpu/copy-external-image-to-texture! (raise |device) 42 (raise |texture) 4 4', /E_FN_ARG_TYPE_MISMATCH/],
+  ['browser', 'webgpu/copy-external-image-to-texture! (raise |device) (browser/image-create) 42 4 4', /E_FN_ARG_TYPE_MISMATCH/],
+  ['browser', 'webgpu/copy-external-image-to-texture! (raise |device) (browser/image-create) (raise |texture) |wide 4', /E_FN_ARG_TYPE_MISMATCH/],
+  ['browser', 'webgpu/destroy-texture! 42', /E_FN_ARG_TYPE_MISMATCH/],
+  ['browser', 'webgpu/queue-on-submitted-work-done! 42', /E_FN_ARG_TYPE_MISMATCH/],
+  ['browser', 'shared/normalize-error (webgpu/queue-on-submitted-work-done! (raise |device))', /E_ASYNC_INVOCATION_REQUIRES_AWAIT/],
+  ['browser', 'calcit.js/js-set (webgpu/create-texture (raise |device) (webgpu/TextureDescriptor :width 4 :height 4 :format |rgba8unorm :usage 6 :depth-or-array-layers None :mip-level-count None :sample-count None :dimension None)) :width 8', /FIELD_READONLY|read-only|not writable/, undefined, true],
+  ['node', 'webgpu/destroy-texture! (raise |texture)', /E_TARGET_MISMATCH/, 'js-ffi.webgpu :as webgpu'],
+  ['node', 'webgpu/queue-on-submitted-work-done! (raise |device)', /E_TARGET_MISMATCH/, 'js-ffi.webgpu :as webgpu'],
   ['browser', 'canvas-batches/clear-canvas! 42 40 30', /E_FN_ARG_TYPE_MISMATCH/],
   ['browser', 'browser/text-selection 42', /E_FN_ARG_TYPE_MISMATCH/],
   ['browser', 'browser/element-set-pointer-capture! 42 1', /E_FN_ARG_TYPE_MISMATCH/],
@@ -172,6 +183,37 @@ for (const [runtime, expression, diagnostic, extraImport, hostFeature] of cases)
   } finally { rmSync(dir, { recursive: true, force: true }); }
 }
 
+// Positive type contracts for WebGPU texture creation, external image upload, queue fence, and destroy.
+{
+  const dir = mkdtempSync(join(tmpdir(), 'js-ffi-webgpu-texture-contract-'));
+  try {
+    const snapshot = join(dir, 'calcit.cirru');
+    copyFileSync(new URL('../calcit.cirru', import.meta.url), snapshot);
+    copyFileSync(new URL('../deps.cirru', import.meta.url), join(dir, 'deps.cirru'));
+    cpSync(fileURLToPath(new URL('../js-ffi-assets', import.meta.url)), join(dir, 'js-ffi-assets'), { recursive: true });
+    const target = 'js-ffi.browser-test/webgpu-texture-contract!';
+    const mutate = args => execFileSync(calcitBin, [snapshot, ...args], { cwd: dir, stdio: 'pipe' });
+    const body = `quote $ defn webgpu-texture-contract! (device)
+  fn-type $ Fn webgpu/DeviceHost (-> Number) (:features :js-ffi) (:async)
+  let
+      desc $ webgpu/TextureDescriptor :width 16 :height 8 :format |rgba8unorm :usage 6 :depth-or-array-layers None :mip-level-count (Some 1) :sample-count None :dimension (Some |2d)
+      tex $ webgpu/create-texture device desc
+      img $ browser/image-create
+      _upload $ webgpu/copy-external-image-to-texture! device img tex 16 8
+      _done $ calcit.js/js-await $ webgpu/queue-on-submitted-work-done! device
+      total $ + tex.:width tex.:height tex.:depth-or-array-layers tex.:mip-level-count tex.:sample-count tex.:usage
+    webgpu/destroy-texture! tex
+    , total`;
+    mutate(['edit', 'def', target, '--code', body]);
+    mutate(['edit', 'schema', target, '--code', 'quote $ Fn webgpu/DeviceHost (-> Number) (:features :js-ffi)']);
+    mutate(['edit', 'def', 'js-ffi.browser-test/check-webgpu-texture!', '--code', 'quote $ defn check-webgpu-texture! ()\n  do webgpu-texture-contract! &unit']);
+    mutate(['edit', 'schema', 'js-ffi.browser-test/check-webgpu-texture!', '--code', 'quote $ Fn (-> Unit)']);
+    const result = spawnSync(calcitBin, [snapshot, '--entry', 'browser', '--init-fn', 'js-ffi.browser-test/check-webgpu-texture!', '--check-only'], { cwd: dir, encoding: 'utf8' });
+    assert.ifError(result.error);
+    assert.equal(result.status, 0, result.stdout + result.stderr);
+  } finally { rmSync(dir, { recursive: true, force: true }); }
+}
+
 // Promise host handles do not prove the type of an awaited payload.
 const stringCallback = "Fn String (-> Unit)";
 const preciseExecutor = `shared/promise-create $ fn (resolve reject)\n    fn-type $ Fn (${stringCallback}) (${stringCallback}) (-> Unit)\n    resolve |ok\n    , &unit`;
@@ -228,6 +270,37 @@ for (const [body, accepted, diagnostic = /(?:TYPE_MISMATCH|ARITY_MISMATCH|CALL_A
     mutate(['edit', 'def', target, '--code', 'quote $ defn event-upcast! ()\n  do\n    browser/event-stop-propagation! $ browser/keyboard-event-host $ raise |keyboard\n    browser/event-stop-propagation! $ browser/mouse-event-host $ raise |mouse\n    , &unit']);
     mutate(['edit', 'schema', target, '--code', "quote $ Fn (-> Unit) (:features :js-ffi)"]);
     const result = spawnSync(calcitBin, [snapshot, '--entry', 'browser', '--init-fn', target, '--check-only'], { cwd: dir, encoding: 'utf8' });
+    assert.ifError(result.error);
+    assert.equal(result.status, 0, result.stdout + result.stderr);
+  } finally { rmSync(dir, { recursive: true, force: true }); }
+}
+
+// Positive type contracts for WebGPU texture creation, external image upload, queue fence, and destroy.
+{
+  const dir = mkdtempSync(join(tmpdir(), 'js-ffi-webgpu-texture-contract-'));
+  try {
+    const snapshot = join(dir, 'calcit.cirru');
+    copyFileSync(new URL('../calcit.cirru', import.meta.url), snapshot);
+    copyFileSync(new URL('../deps.cirru', import.meta.url), join(dir, 'deps.cirru'));
+    cpSync(fileURLToPath(new URL('../js-ffi-assets', import.meta.url)), join(dir, 'js-ffi-assets'), { recursive: true });
+    const target = 'js-ffi.browser-test/webgpu-texture-contract!';
+    const mutate = args => execFileSync(calcitBin, [snapshot, ...args], { cwd: dir, stdio: 'pipe' });
+    const body = `quote $ defn webgpu-texture-contract! (device)
+  fn-type $ Fn webgpu/DeviceHost (-> Number) (:features :js-ffi) (:async)
+  let
+      desc $ webgpu/TextureDescriptor :width 16 :height 8 :format |rgba8unorm :usage 6 :depth-or-array-layers None :mip-level-count (Some 1) :sample-count None :dimension (Some |2d)
+      tex $ webgpu/create-texture device desc
+      img $ browser/image-create
+      _upload $ webgpu/copy-external-image-to-texture! device img tex 16 8
+      _done $ calcit.js/js-await $ webgpu/queue-on-submitted-work-done! device
+      total $ + tex.:width tex.:height tex.:depth-or-array-layers tex.:mip-level-count tex.:sample-count tex.:usage
+    webgpu/destroy-texture! tex
+    , total`;
+    mutate(['edit', 'def', target, '--code', body]);
+    mutate(['edit', 'schema', target, '--code', 'quote $ Fn webgpu/DeviceHost (-> Number) (:features :js-ffi)']);
+    mutate(['edit', 'def', 'js-ffi.browser-test/check-webgpu-texture!', '--code', 'quote $ defn check-webgpu-texture! ()\n  do webgpu-texture-contract! &unit']);
+    mutate(['edit', 'schema', 'js-ffi.browser-test/check-webgpu-texture!', '--code', 'quote $ Fn (-> Unit)']);
+    const result = spawnSync(calcitBin, [snapshot, '--entry', 'browser', '--init-fn', 'js-ffi.browser-test/check-webgpu-texture!', '--check-only'], { cwd: dir, encoding: 'utf8' });
     assert.ifError(result.error);
     assert.equal(result.status, 0, result.stdout + result.stderr);
   } finally { rmSync(dir, { recursive: true, force: true }); }
@@ -376,6 +449,37 @@ console.log(`Type contracts: ${cases.length + invalidCanvas.length + 2 + promise
   } finally { rmSync(dir, { recursive: true, force: true }); }
 }
 
+// Positive type contracts for WebGPU texture creation, external image upload, queue fence, and destroy.
+{
+  const dir = mkdtempSync(join(tmpdir(), 'js-ffi-webgpu-texture-contract-'));
+  try {
+    const snapshot = join(dir, 'calcit.cirru');
+    copyFileSync(new URL('../calcit.cirru', import.meta.url), snapshot);
+    copyFileSync(new URL('../deps.cirru', import.meta.url), join(dir, 'deps.cirru'));
+    cpSync(fileURLToPath(new URL('../js-ffi-assets', import.meta.url)), join(dir, 'js-ffi-assets'), { recursive: true });
+    const target = 'js-ffi.browser-test/webgpu-texture-contract!';
+    const mutate = args => execFileSync(calcitBin, [snapshot, ...args], { cwd: dir, stdio: 'pipe' });
+    const body = `quote $ defn webgpu-texture-contract! (device)
+  fn-type $ Fn webgpu/DeviceHost (-> Number) (:features :js-ffi) (:async)
+  let
+      desc $ webgpu/TextureDescriptor :width 16 :height 8 :format |rgba8unorm :usage 6 :depth-or-array-layers None :mip-level-count (Some 1) :sample-count None :dimension (Some |2d)
+      tex $ webgpu/create-texture device desc
+      img $ browser/image-create
+      _upload $ webgpu/copy-external-image-to-texture! device img tex 16 8
+      _done $ calcit.js/js-await $ webgpu/queue-on-submitted-work-done! device
+      total $ + tex.:width tex.:height tex.:depth-or-array-layers tex.:mip-level-count tex.:sample-count tex.:usage
+    webgpu/destroy-texture! tex
+    , total`;
+    mutate(['edit', 'def', target, '--code', body]);
+    mutate(['edit', 'schema', target, '--code', 'quote $ Fn webgpu/DeviceHost (-> Number) (:features :js-ffi)']);
+    mutate(['edit', 'def', 'js-ffi.browser-test/check-webgpu-texture!', '--code', 'quote $ defn check-webgpu-texture! ()\n  do webgpu-texture-contract! &unit']);
+    mutate(['edit', 'schema', 'js-ffi.browser-test/check-webgpu-texture!', '--code', 'quote $ Fn (-> Unit)']);
+    const result = spawnSync(calcitBin, [snapshot, '--entry', 'browser', '--init-fn', 'js-ffi.browser-test/check-webgpu-texture!', '--check-only'], { cwd: dir, encoding: 'utf8' });
+    assert.ifError(result.error);
+    assert.equal(result.status, 0, result.stdout + result.stderr);
+  } finally { rmSync(dir, { recursive: true, force: true }); }
+}
+
 // Scheduled callbacks can mutate state and perform IO while preserving the
 // browser numeric handles and the separate Node timer handle contract.
 for (const [entry, calls] of [
@@ -477,6 +581,37 @@ for (const [entry, calls] of [
     mutate(['edit', 'def', target, '--code', body]);
     mutate(['edit', 'schema', target, '--code', 'quote $ Fn (-> Bool) (:features :js-ffi)']);
     const result = spawnSync(calcitBin, [snapshot, '--entry', 'browser', '--init-fn', target, '--check-only'], { cwd: dir, encoding: 'utf8' });
+    assert.ifError(result.error);
+    assert.equal(result.status, 0, result.stdout + result.stderr);
+  } finally { rmSync(dir, { recursive: true, force: true }); }
+}
+
+// Positive type contracts for WebGPU texture creation, external image upload, queue fence, and destroy.
+{
+  const dir = mkdtempSync(join(tmpdir(), 'js-ffi-webgpu-texture-contract-'));
+  try {
+    const snapshot = join(dir, 'calcit.cirru');
+    copyFileSync(new URL('../calcit.cirru', import.meta.url), snapshot);
+    copyFileSync(new URL('../deps.cirru', import.meta.url), join(dir, 'deps.cirru'));
+    cpSync(fileURLToPath(new URL('../js-ffi-assets', import.meta.url)), join(dir, 'js-ffi-assets'), { recursive: true });
+    const target = 'js-ffi.browser-test/webgpu-texture-contract!';
+    const mutate = args => execFileSync(calcitBin, [snapshot, ...args], { cwd: dir, stdio: 'pipe' });
+    const body = `quote $ defn webgpu-texture-contract! (device)
+  fn-type $ Fn webgpu/DeviceHost (-> Number) (:features :js-ffi) (:async)
+  let
+      desc $ webgpu/TextureDescriptor :width 16 :height 8 :format |rgba8unorm :usage 6 :depth-or-array-layers None :mip-level-count (Some 1) :sample-count None :dimension (Some |2d)
+      tex $ webgpu/create-texture device desc
+      img $ browser/image-create
+      _upload $ webgpu/copy-external-image-to-texture! device img tex 16 8
+      _done $ calcit.js/js-await $ webgpu/queue-on-submitted-work-done! device
+      total $ + tex.:width tex.:height tex.:depth-or-array-layers tex.:mip-level-count tex.:sample-count tex.:usage
+    webgpu/destroy-texture! tex
+    , total`;
+    mutate(['edit', 'def', target, '--code', body]);
+    mutate(['edit', 'schema', target, '--code', 'quote $ Fn webgpu/DeviceHost (-> Number) (:features :js-ffi)']);
+    mutate(['edit', 'def', 'js-ffi.browser-test/check-webgpu-texture!', '--code', 'quote $ defn check-webgpu-texture! ()\n  do webgpu-texture-contract! &unit']);
+    mutate(['edit', 'schema', 'js-ffi.browser-test/check-webgpu-texture!', '--code', 'quote $ Fn (-> Unit)']);
+    const result = spawnSync(calcitBin, [snapshot, '--entry', 'browser', '--init-fn', 'js-ffi.browser-test/check-webgpu-texture!', '--check-only'], { cwd: dir, encoding: 'utf8' });
     assert.ifError(result.error);
     assert.equal(result.status, 0, result.stdout + result.stderr);
   } finally { rmSync(dir, { recursive: true, force: true }); }

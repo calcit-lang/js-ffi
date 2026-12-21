@@ -621,4 +621,123 @@ assert.throws(() => pointerApi.pointer_input_event_host({}), TypeError);
   assert.equal(pointerApi.font_face_set_delete$bang(fakeFontSet, faceDouble), false);
   assert.equal(pointerApi.font_face_set_has_$q_(fakeFontSet, faceDouble), false);
 }
+
+// WebGPU texture creation, external image upload, queue work-done fence, and idempotent destroy on Node host doubles.
+{
+  const webgpu = await import("./js-out/js-ffi.webgpu.mjs");
+  const webgpuInternal = await import("./js-out/js-ffi.webgpu-internal.mjs");
+  const some = value => ({ tag: "some", fields: [value] });
+  const none = { tag: "none", fields: [] };
+  const isOk = value => value?.tag === "ok";
+  const isErr = value => value?.tag === "err";
+
+  let destroyedCount = 0;
+  let lastCreateDesc = null;
+  let lastCopyArgs = null;
+  const mockTexture = {
+    width: 8,
+    height: 4,
+    depthOrArrayLayers: 1,
+    mipLevelCount: 1,
+    sampleCount: 1,
+    dimension: "2d",
+    format: "rgba8unorm",
+    usage: 6,
+    destroy() {
+      assert.equal(this, mockTexture);
+      destroyedCount += 1;
+    },
+  };
+  const mockQueue = {
+    copyExternalImageToTexture(src, dst, size) {
+      assert.equal(this, mockQueue);
+      lastCopyArgs = { src, dst, size };
+    },
+    onSubmittedWorkDone() {
+      assert.equal(this, mockQueue);
+      return Promise.resolve();
+    },
+  };
+  const mockDevice = {
+    lost: Promise.resolve({ reason: "destroyed", message: "cleanup" }),
+    queue: mockQueue,
+    destroy() {},
+    createBuffer() { return { size: 0, usage: 1, destroy() {}, unmap() {} }; },
+    createTexture(desc) {
+      assert.equal(this, mockDevice);
+      lastCreateDesc = desc;
+      return mockTexture;
+    },
+    pushErrorScope() {},
+    popErrorScope() { return Promise.resolve(null); },
+  };
+
+  assert.equal(webgpuInternal.device_host(mockDevice), mockDevice);
+  assert.equal(webgpuInternal.queue_host(mockQueue), mockQueue);
+  assert.equal(webgpuInternal.texture_host(mockTexture), mockTexture);
+  assert.throws(() => webgpuInternal.texture_host({ ...mockTexture, width: "8" }), /WebGPU\.texture-host\.width/);
+  assert.throws(() => webgpuInternal.texture_host({ ...mockTexture, destroy: null }), /WebGPU\.texture-host\.destroy/);
+  assert.throws(() => webgpuInternal.queue_host({ copyExternalImageToTexture() {} }), /WebGPU\.queue-host\.onSubmittedWorkDone/);
+
+  const desc = {
+    width: 8,
+    height: 4,
+    format: "rgba8unorm",
+    usage: 6,
+    "depth-or-array-layers": none,
+    "mip-level-count": some(2),
+    "sample-count": none,
+    dimension: some("2d"),
+  };
+  const tex = webgpu.create_texture(mockDevice, desc);
+  assert.equal(tex, mockTexture);
+  assert.deepEqual(lastCreateDesc, {
+    size: { width: 8, height: 4, depthOrArrayLayers: 1 },
+    format: "rgba8unorm",
+    usage: 6,
+    mipLevelCount: 2,
+    dimension: "2d",
+  });
+
+  // Invalid dimensions / format / usage / optional fields rejected before host call
+  assert.throws(() => webgpu.create_texture(mockDevice, { ...desc, width: 0 }), /width-must-be-a-positive-safe-integer/);
+  assert.throws(() => webgpu.create_texture(mockDevice, { ...desc, height: -4 }), /height-must-be-a-positive-safe-integer/);
+  assert.throws(() => webgpu.create_texture(mockDevice, { ...desc, format: "" }), /format-must-be-a-nonempty-string/);
+  assert.throws(() => webgpu.create_texture(mockDevice, { ...desc, usage: 0 }), /usage-must-be-a-nonzero-known-bitmask/);
+  assert.throws(() => webgpu.create_texture(mockDevice, { ...desc, "mip-level-count": some(0) }), /mip-level-count/);
+  assert.throws(() => webgpu.create_texture(mockDevice, { ...desc, dimension: some("invalid") }), /dimension-must-be-1d-2d-or-3d/);
+
+  // External image upload success, invalid copy size, and native upload failure
+  const mockImage = { naturalWidth: 8, naturalHeight: 4, src: "data:image/png;base64,AA==", decode: () => Promise.resolve() };
+  assert.equal(webgpu.copy_external_image_to_texture_$x_(mockDevice, mockImage, tex, 8, 4), undefined);
+  assert.equal(lastCopyArgs.src.source, mockImage);
+  assert.equal(lastCopyArgs.dst.texture, tex);
+  assert.deepEqual(lastCopyArgs.size, { width: 8, height: 4, depthOrArrayLayers: 1 });
+  assert.throws(() => webgpu.copy_external_image_to_texture_$x_(mockDevice, mockImage, tex, 0, 4), /copy-width/);
+  assert.throws(() => webgpu.copy_external_image_to_texture_$x_(mockDevice, mockImage, tex, 8, 1.5), /copy-height/);
+  assert.throws(
+    () => webgpu.copy_external_image_to_texture_$x_(
+      { ...mockDevice, queue: { ...mockQueue, copyExternalImageToTexture() { throw new DOMException("Invalid image state", "OperationError"); } } },
+      mockImage,
+      tex,
+      8,
+      4,
+    ),
+    /Invalid image state/,
+  );
+
+  // Queue submitted work done fence (ok + rejected + malformed promise)
+  assert.equal(isOk(await webgpu.queue_on_submitted_work_done_$x_(mockDevice)), true);
+  const rejected = await webgpu.queue_on_submitted_work_done_$x_({
+    ...mockDevice,
+    queue: { ...mockQueue, onSubmittedWorkDone: () => Promise.reject(new Error("device lost")) },
+  });
+  assert.equal(isErr(rejected), true);
+  assert.match(rejected.fields[0].message, /device lost/);
+
+  // Idempotent destroy
+  assert.equal(webgpu.destroy_texture_$x_(tex), undefined);
+  assert.equal(webgpu.destroy_texture_$x_(tex), undefined);
+  assert.equal(destroyedCount, 2);
+}
 console.log("js-ffi-browser-node-contract-passed");
