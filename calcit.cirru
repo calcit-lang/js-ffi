@@ -3949,13 +3949,15 @@
           :doc "|Small browser WebGPU host capability; use the checked public adapters to acquire it."
           :code $ quote $ deftrait DeviceHost
             :lost $ JsNullish JsObject
+            :queue $ JsNullish JsObject
             .destroy $ Fn js-ffi.webgpu/DeviceHost $ -> Unit
             .create-buffer $ Fn js-ffi.webgpu/DeviceHost JsObject $ -> (JsNullish JsObject)
+            .create-texture $ Fn js-ffi.webgpu/DeviceHost JsObject $ -> (JsNullish JsObject)
             .push-error-scope $ Fn js-ffi.webgpu/DeviceHost String $ -> Unit
             .pop-error-scope $ Fn js-ffi.webgpu/DeviceHost $ -> (JsNullish JsObject)
           :examples $ []
           :ffi $ {} (:backend :js) (:kind :external-object) (:target :browser)
-            :names $ {} (:create-buffer |createBuffer) (:pop-error-scope |popErrorScope) (:push-error-scope |pushErrorScope)
+            :names $ {} (:create-buffer |createBuffer) (:create-texture |createTexture) (:pop-error-scope |popErrorScope) (:push-error-scope |pushErrorScope)
           :schema $ quote Trait
         'DeviceLost $ %{} 'CodeEntry
           :doc "|Copied device-loss reason and message. Unknown future reason strings are preserved."
@@ -3971,12 +3973,44 @@
           :ffi $ {} (:backend :js) (:kind :external-object) (:target :browser)
             :names $ {} (:preferred-format |getPreferredCanvasFormat) (:request-adapter |requestAdapter)
           :schema $ quote Trait
+        'TextureDescriptor $ %{} 'CodeEntry
+          :doc "|Typed WebGPU texture creation descriptor. Required width, height, format, and usage are validated before calling device.createTexture; omitted optional fields use WebGPU defaults (depthOrArrayLayers defaults to 1)."
+          :code $ quote $ defstruct TextureDescriptor (:width Number) (:height Number) (:format String) (:usage Number)
+            :depth-or-array-layers $ Option Number
+            :mip-level-count $ Option Number
+            :sample-count $ Option Number
+            :dimension $ Option String
+          :examples $ []
+          :schema $ quote StructDef
+        'TextureHost $ %{} 'CodeEntry
+          :doc "|Small browser WebGPU texture host capability exposing readonly metadata and destroy(); use create-texture to acquire it."
+          :code $ quote $ deftrait TextureHost (:width 'Number) (:height 'Number) (:depth-or-array-layers 'Number) (:mip-level-count 'Number) (:sample-count 'Number) (:dimension 'String) (:format 'String) (:usage 'Number)
+            .destroy $ Fn js-ffi.webgpu/TextureHost $ -> Unit
+          :examples $ []
+          :ffi $ {} (:backend :js) (:kind :external-object) (:target :browser)
+            :names $ {} (:depth-or-array-layers |depthOrArrayLayers) (:destroy |destroy) (:dimension |dimension) (:format |format) (:height |height) (:mip-level-count |mipLevelCount) (:sample-count |sampleCount) (:usage |usage) (:width |width)
+          :schema $ quote Trait
         'buffer-size $ %{} 'CodeEntry
           :doc "|Read buffer byte size through a checked host field."
           :code $ quote $ defn buffer-size (buffer) (contract/expect-number |GPUBuffer.size buffer.:size)
           :examples $ []
           :ffi $ {} (:backend :js) (:target :browser)
           :schema $ quote $ Fn BufferHost (-> Number) (:features :js-ffi)
+        'copy-external-image-to-texture! $ %{} 'CodeEntry
+          :doc "|Upload an ImageHost into a TextureHost through device.queue.copyExternalImageToTexture. Copy width and height must be positive safe integers; WebGPU validation and upload failures propagate natively."
+          :code $ quote $ defn copy-external-image-to-texture! (device image texture width height)
+            when
+              not $ internal/positive-safe-integer? width
+              raise |WebGPU.texture.copy-width-must-be-a-positive-safe-integer
+            when
+              not $ internal/positive-safe-integer? height
+              raise |WebGPU.texture.copy-height-must-be-a-positive-safe-integer
+            let
+                queue $ internal/queue-host device.:queue
+              queue .copy-external-image-to-texture (calcit.js/&js-object :source image) (calcit.js/&js-object :texture texture) (calcit.js/&js-object :width width :height height :depthOrArrayLayers 1)
+          :examples $ []
+          :ffi $ {} (:backend :js) (:target :browser)
+          :schema $ quote $ Fn DeviceHost browser/ImageHost TextureHost Number Number (-> Unit) (:features :js-ffi)
         'create-buffer $ %{} 'CodeEntry
           :doc "|Create an unmapped buffer. size is bytes; usage is the WebGPU GPUBufferUsage bitmask. Device limits and usage combinations are validated by WebGPU; surround calls with an error scope."
           :code $ quote $ defn create-buffer (device size usage)
@@ -3995,6 +4029,70 @@
           :examples $ []
           :ffi $ {} (:backend :js) (:target :browser)
           :schema $ quote $ Fn DeviceHost Number Number (-> BufferHost) (:features :js-ffi)
+        'create-texture $ %{} 'CodeEntry
+          :doc "|Create a WebGPU texture from a validated TextureDescriptor. Device limits and format/usage combinations are validated by WebGPU; surround calls with an error scope."
+          :code $ quote $ defn create-texture (device descriptor)
+            let
+                width $ :width descriptor
+                height $ :height descriptor
+                format $ :format descriptor
+                usage $ :usage descriptor
+                depth $ match (:depth-or-array-layers descriptor)
+                  (:some d)
+                    do
+                      when
+                        not $ internal/positive-safe-integer? d
+                        raise |WebGPU.texture.depth-or-array-layers-must-be-a-positive-safe-integer
+                      , d
+                  (:none) 1
+              when
+                not $ internal/positive-safe-integer? width
+                raise |WebGPU.texture.width-must-be-a-positive-safe-integer
+              when
+                not $ internal/positive-safe-integer? height
+                raise |WebGPU.texture.height-must-be-a-positive-safe-integer
+              when
+                = (count format) 0
+                raise |WebGPU.texture.format-must-be-a-nonempty-string
+              when
+                or
+                  not $ internal/positive-safe-integer? usage
+                  > usage 63
+                raise |WebGPU.texture.usage-must-be-a-nonzero-known-bitmask
+              let
+                  size-obj $ calcit.js/&js-object :width width :height height :depthOrArrayLayers depth
+                  js-desc $ calcit.js/&js-object :size size-obj :format format :usage usage
+                match (:mip-level-count descriptor)
+                  (:some mip)
+                    do
+                      when
+                        not $ internal/positive-safe-integer? mip
+                        raise |WebGPU.texture.mip-level-count-must-be-a-positive-safe-integer
+                      js/Reflect.set js-desc |mipLevelCount mip
+                      , &unit
+                  (:none) &unit
+                match (:sample-count descriptor)
+                  (:some samples)
+                    do
+                      when
+                        not $ internal/positive-safe-integer? samples
+                        raise |WebGPU.texture.sample-count-must-be-a-positive-safe-integer
+                      js/Reflect.set js-desc |sampleCount samples
+                      , &unit
+                  (:none) &unit
+                match (:dimension descriptor)
+                  (:some dim)
+                    do
+                      when
+                        not $ or (= dim |1d) (= dim |2d) (= dim |3d)
+                        raise |WebGPU.texture.dimension-must-be-1d-2d-or-3d
+                      js/Reflect.set js-desc |dimension dim
+                      , &unit
+                  (:none) &unit
+                internal/texture-host $ device .create-texture js-desc
+          :examples $ []
+          :ffi $ {} (:backend :js) (:target :browser)
+          :schema $ quote $ Fn DeviceHost TextureDescriptor (-> TextureHost) (:features :js-ffi)
         'destroy-buffer! $ %{} 'CodeEntry
           :doc "|Release buffer resources; mapped views are detached by WebGPU."
           :code $ quote $ defn destroy-buffer! (buffer) (buffer .destroy)
@@ -4007,6 +4105,12 @@
           :examples $ []
           :ffi $ {} (:backend :js) (:target :browser)
           :schema $ quote $ Fn DeviceHost (-> Unit) (:features :js-ffi)
+        'destroy-texture! $ %{} 'CodeEntry
+          :doc "|Destroy a texture explicitly. Multiple calls are allowed by WebGPU; later GPU work using the texture is invalid."
+          :code $ quote $ defn destroy-texture! (texture) (texture .destroy)
+          :examples $ []
+          :ffi $ {} (:backend :js) (:target :browser)
+          :schema $ quote $ Fn TextureHost (-> Unit) (:features :js-ffi)
         'gpu $ %{} 'CodeEntry
           :doc "|Return Option<GpuHost>. Absence (including non-browser/insecure hosts) is none; malformed non-null capabilities raise a contract violation."
           :code $ quote $ defn gpu ()
@@ -4048,6 +4152,28 @@
           :examples $ []
           :ffi $ {} (:backend :js) (:target :browser)
           :schema $ quote $ Fn DeviceHost (-> Unit) (:features :js-ffi)
+        'queue-on-submitted-work-done! $ %{} 'CodeEntry
+          :doc "|Await device.queue.onSubmittedWorkDone once for fence-safe resource release, returning Result<Unit, JsError> and normalizing synchronous throws or rejections into JsError."
+          :code $ quote $ defn queue-on-submitted-work-done! (device)
+            fn-type $ Fn DeviceHost
+              -> $ Result Unit shared/JsError
+              :features :js-ffi
+              :async
+            match
+              try-js $ let
+                  queue $ internal/queue-host device.:queue
+                  promise $ queue .on-submitted-work-done
+                internal/promise-host promise
+                calcit.js/js-await promise
+                , &unit
+              (:ok _) (Result :ok &unit)
+              (:err message)
+                Result :err $ shared/normalize-error message
+          :examples $ []
+          :ffi $ {} (:backend :js) (:target :browser)
+          :schema $ quote $ Fn DeviceHost
+            -> $ Result Unit shared/JsError
+            :features :js-ffi
         'request-adapter! $ %{} 'CodeEntry
           :doc "|Request a default adapter. Callback receives none if unavailable. Promise rejection/decoder failure goes to failed! as String. No Promise is exposed as an adapter."
           :code $ quote $ defn request-adapter! (gpu ready! failed!)
@@ -4097,7 +4223,7 @@
             :features :js-ffi
       :ns $ %{} 'NsEntry (:doc |)
         :code $ quote $ ns js-ffi.webgpu
-          :require (js-ffi.webgpu-internal :as internal) (js-ffi.contract :as contract)
+          :require (js-ffi.webgpu-internal :as internal) (js-ffi.contract :as contract) (js-ffi.browser :as browser) (js-ffi.shared :as shared)
     'js-ffi.webgpu-capabilities $ %{} 'FileEntry
       :defs $ {}
         'DeviceProbe $ %{} 'CodeEntry (:doc "|能力探测的封闭分支；只有 ready 携带需显式释放的设备句柄。")
@@ -4164,6 +4290,14 @@
           :examples $ []
           :ffi $ {} (:backend :js) (:kind :external-object) (:target :browser)
           :schema $ quote Trait
+        'QueueHost $ %{} 'CodeEntry (:doc |)
+          :code $ quote $ deftrait QueueHost
+            .copy-external-image-to-texture $ Fn js-ffi.webgpu-internal/QueueHost JsObject JsObject JsObject $ -> Unit
+            .on-submitted-work-done $ Fn js-ffi.webgpu-internal/QueueHost $ -> (JsNullish JsObject)
+          :examples $ []
+          :ffi $ {} (:backend :js) (:kind :external-object) (:target :browser)
+            :names $ {} (:copy-external-image-to-texture |copyExternalImageToTexture) (:on-submitted-work-done |onSubmittedWorkDone)
+          :schema $ quote Trait
         'adapter-host $ %{} 'CodeEntry (:doc |)
           :code $ quote $ defn adapter-host (value)
             let
@@ -4187,6 +4321,7 @@
                 object $ contract/expect-object |WebGPU.device-host value
               contract/expect-function |WebGPU.device-host.destroy $ contract/object-field |WebGPU.device-host object |destroy
               contract/expect-function |WebGPU.device-host.createBuffer $ contract/object-field |WebGPU.device-host object |createBuffer
+              contract/expect-function |WebGPU.device-host.createTexture $ contract/object-field |WebGPU.device-host object |createTexture
               contract/expect-function |WebGPU.device-host.pushErrorScope $ contract/object-field |WebGPU.device-host object |pushErrorScope
               contract/expect-function |WebGPU.device-host.popErrorScope $ contract/object-field |WebGPU.device-host object |popErrorScope
               js-cast object 'js-ffi.webgpu/DeviceHost
@@ -4229,6 +4364,13 @@
             Fn String $ -> Unit
             -> Unit
             :features :js-ffi
+        'positive-safe-integer? $ %{} 'CodeEntry (:doc |)
+          :code $ quote $ defn positive-safe-integer? (value)
+            and
+              contract/expect-bool |Number.isSafeInteger $ js/Number.isSafeInteger value
+              >= value 1
+          :examples $ []
+          :schema $ quote $ Fn Number (-> Bool) (:features :js-ffi)
         'promise-host $ %{} 'CodeEntry (:doc |)
           :code $ quote $ defn promise-host (value)
             let
@@ -4237,6 +4379,31 @@
               js-cast object 'js-ffi.webgpu-internal/PromiseHost
           :examples $ []
           :schema $ quote $ Fn (JsNullish JsObject) (-> PromiseHost) (:features :js-ffi)
+        'queue-host $ %{} 'CodeEntry (:doc |)
+          :code $ quote $ defn queue-host (value)
+            let
+                object $ contract/expect-object |WebGPU.queue-host value
+              contract/expect-function |WebGPU.queue-host.copyExternalImageToTexture $ contract/object-field |WebGPU.queue-host object |copyExternalImageToTexture
+              contract/expect-function |WebGPU.queue-host.onSubmittedWorkDone $ contract/object-field |WebGPU.queue-host object |onSubmittedWorkDone
+              js-cast object 'js-ffi.webgpu-internal/QueueHost
+          :examples $ []
+          :schema $ quote $ Fn (JsNullish JsObject) (-> QueueHost) (:features :js-ffi)
+        'texture-host $ %{} 'CodeEntry (:doc |)
+          :code $ quote $ defn texture-host (value)
+            let
+                object $ contract/expect-object |WebGPU.texture-host value
+              contract/expect-function |WebGPU.texture-host.destroy $ contract/object-field |WebGPU.texture-host object |destroy
+              contract/expect-number |WebGPU.texture-host.width $ contract/object-field |WebGPU.texture-host object |width
+              contract/expect-number |WebGPU.texture-host.height $ contract/object-field |WebGPU.texture-host object |height
+              contract/expect-number |WebGPU.texture-host.depthOrArrayLayers $ contract/object-field |WebGPU.texture-host object |depthOrArrayLayers
+              contract/expect-number |WebGPU.texture-host.mipLevelCount $ contract/object-field |WebGPU.texture-host object |mipLevelCount
+              contract/expect-number |WebGPU.texture-host.sampleCount $ contract/object-field |WebGPU.texture-host object |sampleCount
+              contract/expect-string |WebGPU.texture-host.dimension $ contract/object-field |WebGPU.texture-host object |dimension
+              contract/expect-string |WebGPU.texture-host.format $ contract/object-field |WebGPU.texture-host object |format
+              contract/expect-number |WebGPU.texture-host.usage $ contract/object-field |WebGPU.texture-host object |usage
+              js-cast object 'js-ffi.webgpu/TextureHost
+          :examples $ []
+          :schema $ quote $ Fn (JsNullish JsObject) (-> js-ffi.webgpu/TextureHost) (:features :js-ffi)
       :ns $ %{} 'NsEntry (:doc |)
         :code $ quote $ ns js-ffi.webgpu-internal
           :require $ js-ffi.contract :as contract

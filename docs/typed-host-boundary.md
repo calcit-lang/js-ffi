@@ -106,6 +106,20 @@ Do not translate a host nullish value into Calcit `nil`, and do not let opaque
 - 在 `node` 目标下引用这些 `:target :browser` 入口会被静态拒绝（`E_TARGET_MISMATCH`）；若在无 `document` / `FontFace`
   的宿主环境直接执行，会立即抛出原生 `TypeError` 或边界契约错误，不提供伪造的成功回退。
 
+WebGPU texture 生命周期通过 `js-ffi.webgpu` 的 `TextureHost`、`TextureDescriptor` 与队列适配暴露，
+不引入上层 Scene、资源版本或缓存语义：
+- `TextureHost` 以只读字段暴露 `width`/`height`/`depth-or-array-layers`/`mip-level-count`/`sample-count`/`dimension`/`format`/`usage`
+  与 `.destroy` 方法，并在返回前经 `js-cast` 与边界解码器校验；`DeviceHost` 同步暴露 `:queue` 与 `.create-texture`。
+- `create-texture` 接受 `DeviceHost` 与 `TextureDescriptor`，先在 Calcit 侧校验正安全整数尺寸、非空 `format`、
+  合法 `GPUTextureUsage` 位掩码及可选 `depth-or-array-layers`/`mip-level-count`/`sample-count`/`dimension`（缺省
+  `depth-or-array-layers` 传 `1`，其余 `None` 不写入宿主对象），再交由原生 `device.createTexture` 与 WebGPU error scope 校验。
+- `copy-external-image-to-texture!` 校验正安全整数拷贝宽高与 `device.queue`，通过
+  `device.queue.copyExternalImageToTexture({source: image}, {texture}, {width, height, depthOrArrayLayers: 1})`
+  将 `browser/ImageHost` 上传到 `TextureHost`，原生上传异常与 WebGPU validation error 保持原样报告。
+- `destroy-texture!` 直接调用 `texture.destroy()`，保留 WebGPU 幂等销毁语义；`queue-on-submitted-work-done!`
+  作为 `:async` 入口等待 `device.queue.onSubmittedWorkDone()` 并将同步异常或 Promise rejection 归一化为
+  `Result<Unit, JsError>`，供调用方实现 fence-safe 释放。
+
 `shared/url-parse` 接受 `String` 与可选 `Option String` 基址（利用 Calcit 尾部 `Option`
 省略语法可直接单参调用 `(shared/url-parse |https://example.com)`）：当基址省略或为 `None`
 时直接调用原生一参 `new URL(input)`（保留 `http:example.com` → `http://example.com/` 等
