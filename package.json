@@ -7,7 +7,7 @@
   },
   "packageManager": "yarn@4.18.0",
   "dependencies": {
-    "@calcit/procs": "0.69.8"
+    "@calcit/procs": "0.70.0"
   },
   "devDependencies": {
     "playwright": "1.63.0",
