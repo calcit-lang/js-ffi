@@ -217,6 +217,46 @@ export async function testWebGpu(a) {
   a.equal(gpu.destroy_device_$x_(device), undefined);
   a.equal(destroyedDevice, 1);
   a.throws(() => buffer_lifecycle(device), /device is destroyed/);
+
+  // Nominal WebGPU bitflag structs and constants
+  a.equal(gpu.buffer_usage_map_read.bits, 1);
+  a.equal(gpu.buffer_usage_map_write.bits, 2);
+  a.equal(gpu.buffer_usage_copy_src.bits, 4);
+  a.equal(gpu.buffer_usage_copy_dst.bits, 8);
+  a.equal(gpu.buffer_usage_index.bits, 16);
+  a.equal(gpu.buffer_usage_vertex.bits, 32);
+  a.equal(gpu.buffer_usage_uniform.bits, 64);
+  a.equal(gpu.buffer_usage_storage.bits, 128);
+  a.equal(gpu.texture_usage_copy_src.bits, 1);
+  a.equal(gpu.texture_usage_copy_dst.bits, 2);
+  a.equal(gpu.texture_usage_texture_binding.bits, 4);
+  a.equal(gpu.texture_usage_storage_binding.bits, 8);
+  a.equal(gpu.texture_usage_render_attachment.bits, 16);
+  a.equal(gpu.shader_stage_vertex.bits, 1);
+  a.equal(gpu.shader_stage_fragment.bits, 2);
+  a.equal(gpu.shader_stage_compute.bits, 4);
+
+  const combinedBuf = gpu.BufferUsageBitFlags$impl$or(gpu.buffer_usage_vertex, gpu.buffer_usage_copy_dst);
+  a.equal(gpu.BufferUsageBitFlags$impl$bits(combinedBuf), 40);
+  a.equal(gpu.BufferUsageBitFlags$impl$has$q(combinedBuf, gpu.buffer_usage_vertex), true);
+  a.equal(gpu.BufferUsageBitFlags$impl$has$q(combinedBuf, gpu.buffer_usage_copy_dst), true);
+  a.equal(gpu.BufferUsageBitFlags$impl$has$q(combinedBuf, gpu.buffer_usage_index), false);
+  a.equal(gpu.BufferUsageBitFlags$impl$bits(gpu.BufferUsageBitFlags$impl$and(combinedBuf, gpu.buffer_usage_vertex)), 32);
+
+  const combinedTex = gpu.TextureUsageBitFlags$impl$or(
+    gpu.TextureUsageBitFlags$impl$or(gpu.texture_usage_copy_dst, gpu.texture_usage_texture_binding),
+    gpu.texture_usage_render_attachment,
+  );
+  a.equal(gpu.TextureUsageBitFlags$impl$bits(combinedTex), 22);
+  a.equal(gpu.TextureUsageBitFlags$impl$has$q(combinedTex, gpu.texture_usage_render_attachment), true);
+  a.equal(gpu.TextureUsageBitFlags$impl$has$q(combinedTex, gpu.texture_usage_storage_binding), false);
+  a.equal(gpu.TextureUsageBitFlags$impl$bits(gpu.TextureUsageBitFlags$impl$and(combinedTex, gpu.texture_usage_texture_binding)), 4);
+
+  const combinedStage = gpu.ShaderStageBitFlags$impl$or(gpu.shader_stage_vertex, gpu.shader_stage_fragment);
+  a.equal(gpu.ShaderStageBitFlags$impl$bits(combinedStage), 3);
+  a.equal(gpu.ShaderStageBitFlags$impl$has$q(combinedStage, gpu.shader_stage_vertex), true);
+  a.equal(gpu.ShaderStageBitFlags$impl$has$q(combinedStage, gpu.shader_stage_compute), false);
+  a.equal(gpu.ShaderStageBitFlags$impl$bits(gpu.ShaderStageBitFlags$impl$and(combinedStage, gpu.shader_stage_fragment)), 2);
 }
 
 export async function smokeWebGpu(a) {

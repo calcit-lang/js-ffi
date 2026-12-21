@@ -10,6 +10,34 @@ import {
   float32_byte_length as float32ByteLength,
   float32_at as float32At,
   float32_copy_range as float32CopyRange,
+  alloc_array_buffer as allocArrayBuffer,
+  array_buffer_byte_length as arrayBufferByteLength,
+  data_view as dataView,
+  alloc_float32 as allocFloat32,
+  float32_view as float32View,
+  float32_array_at as float32ArrayAt,
+  float32_array_set_at_$x_ as float32ArraySetAt,
+  float32_array_subarray as float32ArraySubarray,
+  alloc_uint8 as allocUint8,
+  uint8_view as uint8View,
+  uint8_at as uint8At,
+  uint8_set_at_$x_ as uint8SetAt,
+  uint8_subarray as uint8Subarray,
+  alloc_uint16 as allocUint16,
+  uint16_view as uint16View,
+  uint16_at as uint16At,
+  uint16_set_at_$x_ as uint16SetAt,
+  uint16_subarray as uint16Subarray,
+  alloc_uint32 as allocUint32,
+  uint32_view as uint32View,
+  uint32_at as uint32At,
+  uint32_set_at_$x_ as uint32SetAt,
+  uint32_subarray as uint32Subarray,
+  alloc_int32 as allocInt32,
+  int32_view as int32View,
+  int32_at as int32At,
+  int32_set_at_$x_ as int32SetAt,
+  int32_subarray as int32Subarray,
 } from '../js-out/js-ffi.typed-arrays.mjs';
 
 /** Create browser-compatible equality/exception assertions with a running count. */
@@ -81,6 +109,89 @@ export async function testShared(a) {
   if (typeof SharedArrayBuffer !== 'undefined') {
     a.throws(() => snapshotFloat32(new Float32Array(new SharedArrayBuffer(4))), /not a stable snapshot/);
   }
+  // Zero-copy ArrayBuffer, DataView, and TypedArray host handles
+  const buf = allocArrayBuffer(16);
+  a.equal(buf instanceof ArrayBuffer, true);
+  a.equal(arrayBufferByteLength(buf), 16);
+  a.throws(() => allocArrayBuffer(-1), /nonnegative safe integer/);
+  a.throws(() => allocArrayBuffer(1.5), /nonnegative safe integer/);
+  a.throws(() => arrayBufferByteLength({}), /ArrayBuffer required/);
+
+  const dv = dataView(buf, 0, 16);
+  a.equal(dv instanceof DataView, true);
+  dv.setFloat32(0, 3.5, true);
+  dv.setUint32(4, 0x01020304, true);
+  dv.setInt32(8, -42, true);
+  dv.setUint16(12, 65000, true);
+  dv.setUint8(14, 200);
+  a.equal(dv.getFloat32(0, true), 3.5);
+  a.equal(dv.getUint32(4, true), 0x01020304);
+  a.equal(dv.getInt32(8, true), -42);
+  a.equal(dv.getUint16(12, true), 65000);
+  a.equal(dv.getUint8(14), 200);
+  a.throws(() => dataView(buf, 12, 8), /exceeds ArrayBuffer/);
+  a.throws(() => dataView({}, 0, 4), /ArrayBuffer required/);
+
+  // Zero-copy shared backing buffer across views
+  const f32v = float32View(buf, 0, 4);
+  a.equal(float32ArrayAt(f32v, 0), 3.5);
+  float32ArraySetAt(f32v, 0, -1.25);
+  a.equal(dv.getFloat32(0, true), -1.25);
+  const f32sub = float32ArraySubarray(f32v, 0, 2);
+  a.equal(f32sub.buffer, buf);
+  a.equal(float32ArrayAt(f32sub, 0), -1.25);
+  a.throws(() => float32View(buf, 2, 1), /aligned to 4 bytes/);
+  a.throws(() => float32ArraySetAt(f32v, 0, Number.NaN), /finite/);
+  a.throws(() => float32ArrayAt(f32v, 4), /safe integer/);
+  a.throws(() => float32ArraySubarray(f32v, 3, 2), /must not exceed/);
+
+  const f32alloc = allocFloat32(3);
+  a.equal(f32alloc.length, 3);
+  a.equal(f32alloc.byteLength, 12);
+  float32ArraySetAt(f32alloc, 2, 7.5);
+  a.equal(float32ArrayAt(f32alloc, 2), 7.5);
+
+  const u8 = allocUint8(4);
+  uint8SetAt(u8, 1, 255);
+  a.equal(uint8At(u8, 1), 255);
+  const u8sub = uint8Subarray(u8, 1, 3);
+  a.equal(uint8At(u8sub, 0), 255);
+  a.equal(u8sub.buffer, u8.buffer);
+  const u8v = uint8View(buf, 4, 4);
+  a.equal(uint8At(u8v, 0), 0x04);
+  a.equal(uint8At(u8v, 3), 0x01);
+  a.throws(() => uint8SetAt(u8, 0, 256), /0\.\.255/);
+  a.throws(() => uint8SetAt(u8, 0, -1), /0\.\.255/);
+
+  const u16 = allocUint16(3);
+  uint16SetAt(u16, 0, 65535);
+  a.equal(uint16At(u16, 0), 65535);
+  const u16sub = uint16Subarray(u16, 0, 2);
+  a.equal(uint16At(u16sub, 0), 65535);
+  const u16v = uint16View(buf, 12, 2);
+  a.equal(uint16At(u16v, 0), 65000);
+  a.throws(() => uint16View(buf, 1, 1), /aligned to 2 bytes/);
+  a.throws(() => uint16SetAt(u16, 0, 65536), /0\.\.65535/);
+
+  const u32 = allocUint32(2);
+  uint32SetAt(u32, 1, 4294967295);
+  a.equal(uint32At(u32, 1), 4294967295);
+  const u32sub = uint32Subarray(u32, 1, 2);
+  a.equal(uint32At(u32sub, 0), 4294967295);
+  const u32v = uint32View(buf, 4, 1);
+  a.equal(uint32At(u32v, 0), 0x01020304);
+  a.throws(() => uint32SetAt(u32, 0, -1), /0\.\.4294967295/);
+
+  const i32 = allocInt32(2);
+  int32SetAt(i32, 0, -2147483648);
+  int32SetAt(i32, 1, 2147483647);
+  a.equal(int32At(i32, 0), -2147483648);
+  a.equal(int32At(i32, 1), 2147483647);
+  const i32sub = int32Subarray(i32, 0, 1);
+  a.equal(int32At(i32sub, 0), -2147483648);
+  const i32v = int32View(buf, 8, 1);
+  a.equal(int32At(i32v, 0), -42);
+  a.throws(() => int32SetAt(i32, 0, 2147483648), /-2147483648\.\.2147483647/);
   const url = shared.url_create('../路径?q=a%20b#part', 'https://example.com/base/index');
   a.equal(url.href, 'https://example.com/%E8%B7%AF%E5%BE%84?q=a%20b#part');
   a.throws(() => shared.url_create('/', 'invalid base'), /TypeError/);
