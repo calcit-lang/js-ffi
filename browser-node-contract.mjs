@@ -437,4 +437,188 @@ assert.throws(() => pointerApi.pointer_input_event_host({}), TypeError);
   assert.equal(listenerLog[1][2], cb);
   assert.deepEqual(listenerLog[1][3], { capture: true, passive: false });
 }
+
+// #158: FontFace / FontFaceSet descriptors, checked hosts, shared identity, and async Result contracts.
+{
+  const some = value => ({ tag: "some", fields: [value] });
+  const none = { tag: "none", fields: [] };
+  const isOk = value => value?.tag === "ok";
+  const isErr = value => value?.tag === "err";
+
+  // FontFaceStatus decoder
+  assert.equal(pointerApi.decode_font_face_status("unloaded").tag, "unloaded");
+  assert.equal(pointerApi.decode_font_face_status("loading").tag, "loading");
+  assert.equal(pointerApi.decode_font_face_status("loaded").tag, "loaded");
+  assert.equal(pointerApi.decode_font_face_status("error").tag, "error");
+  const unknownStatus = pointerApi.decode_font_face_status("custom-state");
+  assert.equal(unknownStatus.tag, "unknown");
+  assert.deepEqual(unknownStatus.fields, ["custom-state"]);
+
+  // FontFaceDescriptors -> plain JS object with only Some fields
+  const emptyDesc = pointerApi.font_face_descriptors_$gtjs({
+    style: none, weight: none, stretch: none, "unicode-range": none, "feature-settings": none, display: none,
+  });
+  assert.deepEqual(Object.keys(emptyDesc), []);
+  const partialDesc = pointerApi.font_face_descriptors_$gtjs({
+    style: some("italic"), weight: some("700"), stretch: none,
+    "unicode-range": some("U+4E00-9FFF"), "feature-settings": some('"liga" 1'), display: some("swap"),
+  });
+  assert.deepEqual(partialDesc, {
+    style: "italic", weight: "700", unicodeRange: "U+4E00-9FFF", featureSettings: '"liga" 1', display: "swap",
+  });
+  assert.equal("stretch" in partialDesc, false);
+
+  // Checked host casts & identity preservation
+  const makeFaceDouble = (family, status = "unloaded", loadImpl = null) => {
+    const face = {
+      family,
+      status,
+      style: "normal",
+      weight: "400",
+      stretch: "normal",
+      unicodeRange: "U+0-10FFFF",
+      display: "auto",
+      load() {
+        if (loadImpl) return loadImpl(face);
+        face.status = "loaded";
+        return Promise.resolve(face);
+      },
+    };
+    return face;
+  };
+  const faceDouble = makeFaceDouble("TestCJK");
+  assert.equal(pointerApi.font_face_host(faceDouble), faceDouble);
+  assert.throws(() => pointerApi.font_face_host({ family: "x" }), TypeError);
+  assert.throws(() => pointerApi.font_face_host(null), TypeError);
+  assert.equal(pointerApi.font_face_status(faceDouble).tag, "unloaded");
+  assert.throws(() => pointerApi.font_face_status({ ...faceDouble, status: 123 }), /fontFace\.status expected String, got number/);
+
+  // font-face-create forwards 2-arg vs 3-arg to globalThis.FontFace and propagates errors
+  const origFontFace = Object.getOwnPropertyDescriptor(globalThis, "FontFace");
+  try {
+    Reflect.deleteProperty(globalThis, "FontFace");
+    assert.throws(() => pointerApi.font_face_create("TestCJK", "url(a.ttf)", none), TypeError);
+    const ctorCalls = [];
+    const ctorErr = new SyntaxError("invalid source");
+    class MockFontFace {
+      constructor(...args) {
+        if (args[1] === "bad-source") throw ctorErr;
+        ctorCalls.push(args);
+        this.family = args[0];
+        this.status = "unloaded";
+        this.style = args[2]?.style ?? "normal";
+        this.weight = args[2]?.weight ?? "normal";
+        this.stretch = args[2]?.stretch ?? "normal";
+        this.unicodeRange = args[2]?.unicodeRange ?? "U+0-10FFFF";
+        this.display = args[2]?.display ?? "auto";
+      }
+      load() {
+        this.status = "loaded";
+        return Promise.resolve(this);
+      }
+    }
+    Object.defineProperty(globalThis, "FontFace", { configurable: true, writable: true, value: MockFontFace });
+    const f1 = pointerApi.font_face_create("TestCJK", "url(test.ttf)", none);
+    assert.equal(f1 instanceof MockFontFace, true);
+    assert.equal(ctorCalls[0].length, 2);
+    const f2 = pointerApi.font_face_create("TestCJK", "url(test.ttf)", some({
+      style: some("normal"), weight: some("600"), stretch: none,
+      "unicode-range": some("U+4E2D"), "feature-settings": none, display: some("swap"),
+    }));
+    assert.equal(ctorCalls[1].length, 3);
+    assert.deepEqual(ctorCalls[1][2], { style: "normal", weight: "600", unicodeRange: "U+4E2D", display: "swap" });
+    assert.equal(f2.unicodeRange, "U+4E2D");
+    assert.throws(() => pointerApi.font_face_create("TestCJK", "bad-source", none), err => err === ctorErr);
+  } finally {
+    if (origFontFace) Object.defineProperty(globalThis, "FontFace", origFontFace);
+    else Reflect.deleteProperty(globalThis, "FontFace");
+  }
+
+  // document-fonts preserves exact shared document.fonts identity and rejects missing host
+  const origDocument = Object.getOwnPropertyDescriptor(globalThis, "document");
+  const checkCalls = [];
+  const loadCalls = [];
+  const backingFaces = new Set();
+  let readyPromise = null;
+  const fakeFontSet = {
+    status: "loaded",
+    get size() { return backingFaces.size; },
+    get ready() { return readyPromise; },
+    add(face) { backingFaces.add(face); return fakeFontSet; },
+    delete(face) { return backingFaces.delete(face); },
+    has(face) { return backingFaces.has(face); },
+    check(...args) { checkCalls.push(args); return backingFaces.size > 0; },
+    load(...args) { loadCalls.push(args); return Promise.resolve([...backingFaces]); },
+  };
+  readyPromise = Promise.resolve(fakeFontSet);
+  try {
+    Reflect.deleteProperty(globalThis, "document");
+    assert.throws(() => pointerApi.document_fonts(), TypeError);
+    Object.defineProperty(globalThis, "document", { configurable: true, value: {} });
+    assert.throws(() => pointerApi.document_fonts(), TypeError);
+    Object.defineProperty(globalThis, "document", { configurable: true, value: { fonts: fakeFontSet } });
+    assert.equal(pointerApi.document_fonts(), fakeFontSet);
+    assert.equal(pointerApi.font_face_set_host(fakeFontSet), fakeFontSet);
+    assert.throws(() => pointerApi.font_face_set_host({ status: "loaded" }), TypeError);
+  } finally {
+    if (origDocument) Object.defineProperty(globalThis, "document", origDocument);
+    else Reflect.deleteProperty(globalThis, "document");
+  }
+
+  // FontFace.load! success, rejection, and invalid resolved host
+  const loadOk = await pointerApi.font_face_load$bang(faceDouble);
+  assert.equal(isOk(loadOk), true);
+  assert.equal(loadOk.fields[0], faceDouble);
+  assert.equal(pointerApi.font_face_status(faceDouble).tag, "loaded");
+
+  const failingFace = makeFaceDouble("Broken", "unloaded", f => {
+    f.status = "error";
+    return Promise.reject(new DOMException("NetworkError: failed to decode font", "NetworkError"));
+  });
+  const loadErr = await pointerApi.font_face_load$bang(failingFace);
+  assert.equal(isErr(loadErr), true);
+  assert.match(loadErr.fields[0].message, /failed to decode font/);
+  assert.equal(pointerApi.font_face_status(failingFace).tag, "error");
+
+  const badResolveFace = makeFaceDouble("BadResolve", "unloaded", () => Promise.resolve({ notAFontFace: true }));
+  const badResolveErr = await pointerApi.font_face_load$bang(badResolveFace);
+  assert.equal(isErr(badResolveErr), true);
+
+  // FontFaceSet add/has/check/load/ready/delete
+  assert.equal(pointerApi.font_face_set_has_$q_(fakeFontSet, faceDouble), false);
+  assert.equal(pointerApi.font_face_set_add$bang(fakeFontSet, faceDouble), fakeFontSet);
+  assert.equal(pointerApi.font_face_set_has_$q_(fakeFontSet, faceDouble), true);
+  assert.equal(pointerApi.font_face_set_check_$q_(fakeFontSet, '16px "TestCJK"', none), true);
+  assert.equal(pointerApi.font_face_set_check_$q_(fakeFontSet, '16px "TestCJK"', some("中")), true);
+  assert.deepEqual(checkCalls, [['16px "TestCJK"'], ['16px "TestCJK"', "中"]]);
+
+  const setLoad1 = await pointerApi.font_face_set_load$bang(fakeFontSet, '16px "TestCJK"', none);
+  assert.equal(isOk(setLoad1), true);
+  assert.equal(setLoad1.fields[0].length, 1);
+  assert.equal(setLoad1.fields[0][0], faceDouble);
+  const setLoad2 = await pointerApi.font_face_set_load$bang(fakeFontSet, '16px "TestCJK"', some("中"));
+  assert.equal(isOk(setLoad2), true);
+  assert.deepEqual(loadCalls, [['16px "TestCJK"'], ['16px "TestCJK"', "中"]]);
+
+  const badArraySet = { ...fakeFontSet, load: () => Promise.resolve({ notArray: true }) };
+  assert.equal(isErr(await pointerApi.font_face_set_load$bang(badArraySet, '16px "TestCJK"', none)), true);
+  const badItemSet = { ...fakeFontSet, load: () => Promise.resolve([{ invalid: true }]) };
+  assert.equal(isErr(await pointerApi.font_face_set_load$bang(badItemSet, '16px "TestCJK"', none)), true);
+  const rejectingSet = { ...fakeFontSet, load: () => Promise.reject(new Error("font set load failed")) };
+  const rejectSetRes = await pointerApi.font_face_set_load$bang(rejectingSet, '16px "TestCJK"', none);
+  assert.equal(isErr(rejectSetRes), true);
+  assert.match(rejectSetRes.fields[0].message, /font set load failed/);
+
+  const readyOk = await pointerApi.font_face_set_ready$bang(fakeFontSet);
+  assert.equal(isOk(readyOk), true);
+  assert.equal(readyOk.fields[0], fakeFontSet);
+  const failingReadySet = { ...fakeFontSet, ready: Promise.reject(new Error("ready rejected")) };
+  const readyErr = await pointerApi.font_face_set_ready$bang(failingReadySet);
+  assert.equal(isErr(readyErr), true);
+  assert.match(readyErr.fields[0].message, /ready rejected/);
+
+  assert.equal(pointerApi.font_face_set_delete$bang(fakeFontSet, faceDouble), true);
+  assert.equal(pointerApi.font_face_set_delete$bang(fakeFontSet, faceDouble), false);
+  assert.equal(pointerApi.font_face_set_has_$q_(fakeFontSet, faceDouble), false);
+}
 console.log("js-ffi-browser-node-contract-passed");

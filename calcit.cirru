@@ -243,6 +243,46 @@
             :names $ {}
           :schema $ quote Trait
           :tags $ #{} :ffi :js-host
+        'FontFaceDescriptors $ %{} 'CodeEntry
+          :doc "|Typed browser FontFaceDescriptors subset for font-face-create. Omitted (None) fields are not written to the host descriptors object."
+          :code $ quote $ defstruct FontFaceDescriptors
+            :style $ Option String
+            :weight $ Option String
+            :stretch $ Option String
+            :unicode-range $ Option String
+            :feature-settings $ Option String
+            :display $ Option String
+          :examples $ []
+          :schema $ quote StructDef
+        'FontFaceHost $ %{} 'CodeEntry
+          :doc "|External FontFace capability exposing read-only font metadata, status, and its raw load Promise method."
+          :code $ quote $ deftrait FontFaceHost (:family 'String) (:status 'String) (:style 'String) (:weight 'String) (:stretch 'String) (:unicode-range 'String) (:display 'String)
+            .load $ Fn js-ffi.browser/FontFaceHost $ -> JsObject
+          :examples $ []
+          :ffi $ {} (:backend :js) (:kind :external-object) (:target :browser)
+            :names $ {} (:display |display) (:family |family) (:load |load) (:status |status) (:stretch |stretch) (:style |style) (:unicode-range |unicodeRange) (:weight |weight)
+          :schema $ quote Trait
+          :tags $ #{} :ffi :js-host
+        'FontFaceSetHost $ %{} 'CodeEntry
+          :doc "|External FontFaceSet capability (such as document.fonts) exposing status, size, ready Promise, and add/delete/has/check/load methods."
+          :code $ quote $ deftrait FontFaceSetHost (:status 'String) (:size 'Number) (:ready 'JsObject)
+            .add! $ Fn js-ffi.browser/FontFaceSetHost js-ffi.browser/FontFaceHost $ -> js-ffi.browser/FontFaceSetHost
+            .delete! $ Fn js-ffi.browser/FontFaceSetHost js-ffi.browser/FontFaceHost $ -> Bool
+            .has? $ Fn js-ffi.browser/FontFaceSetHost js-ffi.browser/FontFaceHost $ -> Bool
+            .check? $ Fn js-ffi.browser/FontFaceSetHost String $ -> Bool
+            .check-text? $ Fn js-ffi.browser/FontFaceSetHost String String $ -> Bool
+            .load $ Fn js-ffi.browser/FontFaceSetHost String $ -> JsObject
+            .load-text $ Fn js-ffi.browser/FontFaceSetHost String String $ -> JsObject
+          :examples $ []
+          :ffi $ {} (:backend :js) (:kind :external-object) (:target :browser)
+            :names $ {} (:add! |add) (:check-text? |check) (:check? |check) (:delete! |delete) (:has? |has) (:load |load) (:load-text |load) (:ready |ready) (:size |size) (:status |status)
+          :schema $ quote Trait
+          :tags $ #{} :ffi :js-host
+        'FontFaceStatus $ %{} 'CodeEntry
+          :doc "|Typed FontFace.status values with an unknown String variant for forward compatibility."
+          :code $ quote $ defenum FontFaceStatus (:unloaded) (:loading) (:loaded) (:error) (:unknown String)
+          :examples $ []
+          :schema $ quote EnumDef
         'FormDataHost $ %{} 'CodeEntry
           :doc "|External FormData capability for building multipart request bodies from String, BlobHost, and FileHost fields."
           :code $ quote $ deftrait FormDataHost
@@ -595,6 +635,25 @@
               assert= (DocumentReadyState :unknown |future-state) (decode-document-ready-state |future-state)
               assert= (DocumentReadyState :unknown |) (decode-document-ready-state |)
             :tags $ #{} :state-decoder :unit
+        'decode-font-face-status $ %{} 'CodeEntry
+          :doc "|Decode FontFace.status String to FontFaceStatus while preserving unknown values."
+          :code $ quote $ defn decode-font-face-status (raw)
+            match raw
+              |unloaded $ FontFaceStatus :unloaded
+              |loading $ FontFaceStatus :loading
+              |loaded $ FontFaceStatus :loaded
+              |error $ FontFaceStatus :error
+              _ $ FontFaceStatus :unknown raw
+          :examples $ []
+          :schema $ quote $ Fn String (-> FontFaceStatus)
+          :tests $ [] $ %{} 'TestEntry (:name |decode-variants)
+            :code $ quote $ do
+              assert= (decode-font-face-status |unloaded) (FontFaceStatus :unloaded)
+              assert= (decode-font-face-status |loading) (FontFaceStatus :loading)
+              assert= (decode-font-face-status |loaded) (FontFaceStatus :loaded)
+              assert= (decode-font-face-status |error) (FontFaceStatus :error)
+              assert= (decode-font-face-status |custom) (FontFaceStatus :unknown |custom)
+            :tags $ #{} :state-decoder
         'decode-visibility-state $ %{} 'CodeEntry
           :doc "|Decode document.visibilityState String to VisibilityState while preserving unknown values."
           :code $ quote $ defn decode-visibility-state (raw)
@@ -683,6 +742,15 @@
           :schema $ quote $ Fn
             -> $ Option DomElementHost
             :features :js-ffi
+        'document-fonts $ %{} 'CodeEntry
+          :doc "|Return document.fonts as the typed FontFaceSetHost capability while preserving the shared host FontFaceSet identity."
+          :code $ quote $ defn document-fonts ()
+            js-cast
+              js/Reflect.get (document-host) |fonts
+              , FontFaceSetHost
+          :examples $ []
+          :ffi $ {} (:backend :js) (:target :browser)
+          :schema $ quote $ Fn (-> FontFaceSetHost) (:features :js-ffi)
         'document-host $ %{} 'CodeEntry
           :doc "|Return the typed DocumentHost capability for the current browser document."
           :code $ quote $ defn document-host () (unsafe-coerce js/document DocumentHost)
@@ -1238,6 +1306,172 @@
           :examples $ []
           :ffi $ {} (:backend :js) (:target :browser)
           :schema $ quote $ Fn T (-> FileListHost) (:generics T) (:features :js-ffi)
+        'font-face-create $ %{} 'CodeEntry
+          :doc "|Construct a native browser FontFace from family, CSS source string (such as url(...) or local(...)), and optional FontFaceDescriptors. Preserves native constructor errors."
+          :code $ quote $ defn font-face-create (family source descriptors)
+            match descriptors
+              (:some desc)
+                js-cast
+                  calcit.js/new js/FontFace family source $ font-face-descriptors->js desc
+                  , FontFaceHost
+              (:none)
+                js-cast (calcit.js/new js/FontFace family source) FontFaceHost
+          :examples $ []
+          :ffi $ {} (:backend :js) (:target :browser)
+          :schema $ quote $ Fn String String (Option FontFaceDescriptors) (-> FontFaceHost) (:features :js-ffi)
+        'font-face-descriptors->js $ %{} 'CodeEntry
+          :doc "|Convert FontFaceDescriptors into a plain JavaScript descriptors object containing only fields explicitly set to Some."
+          :code $ quote $ defn font-face-descriptors->js (descriptors)
+            let
+                obj $ calcit.js/new js/Object
+              match (:style descriptors)
+                (:some v)
+                  do (js/Reflect.set obj |style v) &unit
+                (:none) &unit
+              match (:weight descriptors)
+                (:some v)
+                  do (js/Reflect.set obj |weight v) &unit
+                (:none) &unit
+              match (:stretch descriptors)
+                (:some v)
+                  do (js/Reflect.set obj |stretch v) &unit
+                (:none) &unit
+              match (:unicode-range descriptors)
+                (:some v)
+                  do (js/Reflect.set obj |unicodeRange v) &unit
+                (:none) &unit
+              match (:feature-settings descriptors)
+                (:some v)
+                  do (js/Reflect.set obj |featureSettings v) &unit
+                (:none) &unit
+              match (:display descriptors)
+                (:some v)
+                  do (js/Reflect.set obj |display v) &unit
+                (:none) &unit
+              , obj
+          :examples $ []
+          :ffi $ {} (:backend :js) (:target :browser)
+          :schema $ quote $ Fn FontFaceDescriptors (-> JsObject) (:features :js-ffi)
+        'font-face-host $ %{} 'CodeEntry
+          :doc "|Validate an opaque host value against FontFaceHost and preserve its host object identity."
+          :code $ quote $ defn font-face-host (value) (js-cast value FontFaceHost)
+          :examples $ []
+          :ffi $ {} (:backend :js) (:target :browser)
+          :schema $ quote $ Fn T (-> FontFaceHost) (:generics T) (:features :js-ffi)
+        'font-face-load! $ %{} 'CodeEntry
+          :doc "|Await FontFace.load once and return Result<FontFaceHost, JsError>, preserving the loaded FontFace identity on success and normalizing rejection into JsError without swallowing failures."
+          :code $ quote $ defn font-face-load! (face)
+            fn-type $ Fn FontFaceHost
+              -> $ Result FontFaceHost shared/JsError
+              :features :js-ffi
+              :async
+            match
+              try-js $ js-cast
+                calcit.js/js-await $ face .load
+                , FontFaceHost
+              (:ok loaded) (Result :ok loaded)
+              (:err message)
+                Result :err $ shared/normalize-error message
+          :examples $ []
+          :ffi $ {} (:backend :js) (:target :browser)
+          :schema $ quote $ Fn FontFaceHost
+            -> $ Result FontFaceHost shared/JsError
+            :features :js-ffi
+        'font-face-set-add! $ %{} 'CodeEntry
+          :doc "|Add a FontFaceHost to a FontFaceSetHost and return the same FontFaceSetHost."
+          :code $ quote $ defn font-face-set-add! (font-set face)
+            js-cast (font-set .add! face) FontFaceSetHost
+          :examples $ []
+          :ffi $ {} (:backend :js) (:target :browser)
+          :schema $ quote $ Fn FontFaceSetHost FontFaceHost (-> FontFaceSetHost) (:features :js-ffi)
+        'font-face-set-check? $ %{} 'CodeEntry
+          :doc "|Check whether all fonts matching the CSS font shorthand (and optional sample text) are loaded in the FontFaceSetHost."
+          :code $ quote $ defn font-face-set-check? (font-set font text)
+            contract/expect-bool |fontFaceSet.check $ match text
+              (:some sample) (font-set .check-text? font sample)
+              (:none) (font-set .check? font)
+          :examples $ []
+          :ffi $ {} (:backend :js) (:target :browser)
+          :schema $ quote $ Fn FontFaceSetHost String (Option String) (-> Bool) (:features :js-ffi)
+        'font-face-set-delete! $ %{} 'CodeEntry
+          :doc "|Remove a FontFaceHost from a FontFaceSetHost and return true if it was present and removed."
+          :code $ quote $ defn font-face-set-delete! (font-set face)
+            contract/expect-bool |fontFaceSet.delete $ font-set .delete! face
+          :examples $ []
+          :ffi $ {} (:backend :js) (:target :browser)
+          :schema $ quote $ Fn FontFaceSetHost FontFaceHost (-> Bool) (:features :js-ffi)
+        'font-face-set-has? $ %{} 'CodeEntry
+          :doc "|Return whether a FontFaceSetHost currently contains the given FontFaceHost."
+          :code $ quote $ defn font-face-set-has? (font-set face)
+            contract/expect-bool |fontFaceSet.has $ font-set .has? face
+          :examples $ []
+          :ffi $ {} (:backend :js) (:target :browser)
+          :schema $ quote $ Fn FontFaceSetHost FontFaceHost (-> Bool) (:features :js-ffi)
+        'font-face-set-host $ %{} 'CodeEntry
+          :doc "|Validate an opaque host value against FontFaceSetHost and preserve its host object identity."
+          :code $ quote $ defn font-face-set-host (value) (js-cast value FontFaceSetHost)
+          :examples $ []
+          :ffi $ {} (:backend :js) (:target :browser)
+          :schema $ quote $ Fn T (-> FontFaceSetHost) (:generics T) (:features :js-ffi)
+        'font-face-set-load! $ %{} 'CodeEntry
+          :doc "|Await FontFaceSet.load(font, text?) and return Result<List<FontFaceHost>, JsError>, validating the returned Array and each FontFaceHost element."
+          :code $ quote $ defn font-face-set-load! (font-set font text)
+            fn-type $ Fn FontFaceSetHost String (Option String)
+              -> $ Result (List FontFaceHost) shared/JsError
+              :features :js-ffi
+              :async
+            match
+              try-js $ let
+                  raw-promise $ match text
+                    (:some sample) (font-set .load-text font sample)
+                    (:none) (font-set .load font)
+                  loaded $ contract/expect-object |fontFaceSet.load $ calcit.js/js-await raw-promise
+                if
+                  contract/expect-bool |Array.isArray $ js/Array.isArray loaded
+                  let
+                      total $ contract/expect-number |fontFaceSet.load.length $ js/Reflect.get loaded |length
+                    if
+                      or (< total 0)
+                        not= total $ floor total
+                      raise $ str "|JS FFI contract violation: fontFaceSet.load.length expected a non-negative integer, got " total
+                      map (range total)
+                        fn (idx)
+                          js-cast (js/Reflect.get loaded idx) FontFaceHost
+                  raise "|JS FFI contract violation: fontFaceSet.load expected Array, got another value"
+              (:ok faces) (Result :ok faces)
+              (:err message)
+                Result :err $ shared/normalize-error message
+          :examples $ []
+          :ffi $ {} (:backend :js) (:target :browser)
+          :schema $ quote $ Fn FontFaceSetHost String (Option String)
+            -> $ Result (List FontFaceHost) shared/JsError
+            :features :js-ffi
+        'font-face-set-ready! $ %{} 'CodeEntry
+          :doc "|Await FontFaceSet.ready once and return Result<FontFaceSetHost, JsError>, preserving the FontFaceSet identity on resolution."
+          :code $ quote $ defn font-face-set-ready! (font-set)
+            fn-type $ Fn FontFaceSetHost
+              -> $ Result FontFaceSetHost shared/JsError
+              :features :js-ffi
+              :async
+            match
+              try-js $ js-cast
+                calcit.js/js-await $ font-set :ready
+                , FontFaceSetHost
+              (:ok ready-set) (Result :ok ready-set)
+              (:err message)
+                Result :err $ shared/normalize-error message
+          :examples $ []
+          :ffi $ {} (:backend :js) (:target :browser)
+          :schema $ quote $ Fn FontFaceSetHost
+            -> $ Result FontFaceSetHost shared/JsError
+            :features :js-ffi
+        'font-face-status $ %{} 'CodeEntry
+          :doc "|Read and decode FontFace.status into FontFaceStatus."
+          :code $ quote $ defn font-face-status (face)
+            decode-font-face-status $ contract/expect-string |fontFace.status $ face :status
+          :examples $ []
+          :ffi $ {} (:backend :js) (:target :browser)
+          :schema $ quote $ Fn FontFaceHost (-> FontFaceStatus) (:features :js-ffi)
         'form-data-append! $ %{} 'CodeEntry
           :doc "|Append one String field to a FormData capability."
           :code $ quote $ defn form-data-append! (form name value) (form .append! name value) &unit
