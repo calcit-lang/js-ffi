@@ -192,6 +192,7 @@ test('catalog builds on first search, refreshes stale data, and preserves host m
   assert.equal(element.schemaData, 'Trait');
   const nominalMarkers = new Map([
     ['defstruct', 'StructDef'], ['defenum', 'EnumDef'],
+    ['defunion', 'UnionDef'],
     ['deftrait', 'Trait'], ['defimpl', 'Impl'],
   ]);
   for (const entry of catalog.definitions.filter(def => def.declaration)) {

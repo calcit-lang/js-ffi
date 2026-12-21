@@ -7,14 +7,14 @@
   },
   "packageManager": "yarn@4.18.0",
   "dependencies": {
-    "@calcit/procs": "0.73.1"
+    "@calcit/procs": "0.74.1"
   },
   "devDependencies": {
     "playwright": "1.63.0",
     "vite": "^8.2.2"
   },
   "scripts": {
-    "check": "calcit calcit.cirru --check-only",
+    "check": "calcit calcit.cirru --check-only --all-defs --include-tests",
     "check:quality": "calcit analyze weak-types --format json | jq -es -f config/calcit-quality.jq && calcit analyze weak-types --only coverage --summary-only --format json | jq -es 'length == 1 and .[0].data.summary.levels == {full: .[0].data.summary.definitions, none: 0, partial: 0}' && calcit analyze weak-types --only deprecated-call --summary-only --format json | jq -es 'length == 1 and .[0].data.summary.calls == 0'",
     "audit:unsafe": "calcit calcit.cirru analyze weak-types --only unsafe-coerce --intent explicit-unsafe --format json",
     "check:node": "calcit --entry node calcit.cirru --check-only",

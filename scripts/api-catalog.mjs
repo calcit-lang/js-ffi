@@ -56,8 +56,8 @@ if (command === 'search') {
       schema: metadata.schema, doc: metadata.doc, tags: [...metadata.tags].sort(),
       ffi: metadata.ffi ? decodeEdnJson(metadata.ffi) : null,
       schemaData,
-      // Nominal declarations retain all field and method schemas, including external traits.
-      declaration: def.kind === 'data' && Array.isArray(metadata.code) && ['defstruct', 'defenum', 'deftrait', 'defimpl'].includes(metadata.code[0]) ? metadata.code : null,
+      // Nominal declarations retain all field and method schemas, including external traits and unions.
+      declaration: def.kind === 'data' && Array.isArray(metadata.code) && ['defstruct', 'defenum', 'defunion', 'deftrait', 'defimpl'].includes(metadata.code[0]) ? metadata.code : null,
       examples: metadata.examples,
       recipes: recipes.filter(recipe => recipe.apis.includes(def.id)).map(recipe => ({ source: recipe.source, validation: recipe.validation })),
       inspect: `calcit query def ${def.id} --format json`,
