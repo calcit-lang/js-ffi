@@ -347,4 +347,94 @@ const pointerDouble = Object.freeze({
 assert.equal(pointerApi.pointer_input_event_host(pointerDouble), pointerDouble);
 assert.equal(coordinateReads, 0);
 assert.throws(() => pointerApi.pointer_input_event_host({}), TypeError);
+
+// #180: FileHost, FileListHost, element-files, file-list-at, file-list->list, and FormData binary append.
+{
+  const some = value => ({ tag: "some", fields: [value] });
+  const none = { tag: "none", fields: [] };
+  const fakeFile = Object.freeze({
+    name: "notes-中文.txt",
+    size: 12,
+    type: "text/plain",
+    lastModified: 1700000000000,
+    text: async () => "hello 中文",
+  });
+  const fakeFileList = Object.freeze({
+    length: 1,
+    item(index) { return index === 0 ? fakeFile : null; },
+  });
+  assert.equal(pointerApi.file_host(fakeFile), fakeFile);
+  assert.equal(pointerApi.file_list_host(fakeFileList), fakeFileList);
+  assert.throws(() => pointerApi.file_host({ name: "x" }), TypeError);
+  assert.throws(() => pointerApi.file_list_host({ length: 0 }), TypeError);
+
+  assert.equal(option_$o_none_$q_(pointerApi.element_files({})), true);
+  assert.equal(option_$o_none_$q_(pointerApi.element_files({ files: null })), true);
+  const emptyList = Object.freeze({ length: 0, item() { return null; } });
+  const emptyResult = pointerApi.element_files({ files: emptyList });
+  assert.equal(option_$o_some_$q_(emptyResult), true);
+  assert.equal(option_$o_unwrap(emptyResult), emptyList);
+  assert.deepEqual(pointerApi.file_list_$gtlist(emptyList), []);
+  assert.throws(() => pointerApi.element_files({ files: 42 }), TypeError);
+
+  const someFiles = pointerApi.element_files({ files: fakeFileList });
+  assert.equal(option_$o_unwrap(someFiles), fakeFileList);
+  assert.equal(option_$o_unwrap(pointerApi.file_list_at(fakeFileList, 0)), fakeFile);
+  assert.equal(option_$o_none_$q_(pointerApi.file_list_at(fakeFileList, 1)), true);
+  assert.deepEqual(pointerApi.file_list_$gtlist(fakeFileList), [fakeFile]);
+  assert.throws(() => pointerApi.file_list_at({ length: 1, item: () => ({ name: "bad" }) }, 0), TypeError);
+  assert.throws(() => pointerApi.file_list_$gtlist({ length: -1, item: () => null }), /non-negative integer/);
+  assert.throws(() => pointerApi.file_list_$gtlist({ length: 1.5, item: () => null }), /non-negative integer/);
+  assert.throws(() => pointerApi.file_list_$gtlist({ length: 1, item: () => null }), /returned nullish within length 1/);
+
+  const appendCalls = [];
+  const fakeFormData = {
+    append(...args) { appendCalls.push(args); },
+    delete() {},
+    has() { return true; },
+  };
+  const fakeBlob = Object.freeze({ size: 3, type: "application/octet-stream", text: async () => "abc" });
+  assert.equal(pointerApi.form_data_append_blob$bang(fakeFormData, "raw", fakeBlob, none), undefined);
+  assert.equal(pointerApi.form_data_append_blob$bang(fakeFormData, "named", fakeBlob, some("payload.bin")), undefined);
+  assert.equal(pointerApi.form_data_append_file$bang(fakeFormData, "upload", fakeFile, none), undefined);
+  assert.equal(pointerApi.form_data_append_file$bang(fakeFormData, "renamed", fakeFile, some("override.txt")), undefined);
+  assert.deepEqual(appendCalls, [
+    ["raw", fakeBlob],
+    ["named", fakeBlob, "payload.bin"],
+    ["upload", fakeFile],
+    ["renamed", fakeFile, "override.txt"],
+  ]);
+}
+
+// #181: EventListenerOptions -> plain JS options object and forwarding to add/removeEventListener.
+{
+  const some = value => ({ tag: "some", fields: [value] });
+  const none = { tag: "none", fields: [] };
+  const passiveFalse = pointerApi.event_listener_options_$gtjs({ capture: none, once: none, passive: some(false) });
+  assert.deepEqual(Object.keys(passiveFalse), ["passive"]);
+  assert.equal(passiveFalse.passive, false);
+  const allSet = pointerApi.event_listener_options_$gtjs({ capture: some(true), once: some(true), passive: some(false) });
+  assert.deepEqual(allSet, { capture: true, once: true, passive: false });
+  const allNone = pointerApi.event_listener_options_$gtjs({ capture: none, once: none, passive: none });
+  assert.deepEqual(Object.keys(allNone), []);
+
+  const listenerLog = [];
+  const target = {
+    addEventListener(name, cb, opts) { listenerLog.push(["add", name, cb, opts]); },
+    removeEventListener(name, cb, opts) { listenerLog.push(["remove", name, cb, opts]); },
+  };
+  const cb = () => undefined;
+  const opts = { capture: some(true), once: none, passive: some(false) };
+  assert.equal(pointerApi.element_add_event_listener_with_options$bang(target, "wheel", cb, opts), undefined);
+  assert.equal(pointerApi.element_remove_event_listener_with_options$bang(target, "wheel", cb, opts), undefined);
+  assert.equal(listenerLog.length, 2);
+  assert.equal(listenerLog[0][0], "add");
+  assert.equal(listenerLog[0][1], "wheel");
+  assert.equal(listenerLog[0][2], cb);
+  assert.deepEqual(listenerLog[0][3], { capture: true, passive: false });
+  assert.equal(listenerLog[1][0], "remove");
+  assert.equal(listenerLog[1][1], "wheel");
+  assert.equal(listenerLog[1][2], cb);
+  assert.deepEqual(listenerLog[1][3], { capture: true, passive: false });
+}
 console.log("js-ffi-browser-node-contract-passed");

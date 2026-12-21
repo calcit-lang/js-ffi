@@ -64,9 +64,15 @@
             .remove-event-listener! $ Fn js-ffi.browser/DocumentHost String
               Fn js-ffi.browser/EventHost (-> Unit) (:features :io :state :js-ffi)
               -> Unit
+            .add-event-listener-with-options! $ Fn js-ffi.browser/DocumentHost String
+              Fn js-ffi.browser/EventHost (-> Unit) (:features :io :state :js-ffi)
+              , JsObject $ -> Unit
+            .remove-event-listener-with-options! $ Fn js-ffi.browser/DocumentHost String
+              Fn js-ffi.browser/EventHost (-> Unit) (:features :io :state :js-ffi)
+              , JsObject $ -> Unit
           :examples $ [] $ quote DocumentHost
           :ffi $ {} (:backend :js) (:kind :external-object) (:target :browser)
-            :names $ {} (:active-element |activeElement) (:add-event-listener! |addEventListener) (:body |body) (:create-element |createElement) (:create-element-ns |createElementNS) (:document-element |documentElement) (:query-selector |querySelector) (:ready-state |readyState) (:remove-event-listener! |removeEventListener) (:visibility-state |visibilityState)
+            :names $ {} (:active-element |activeElement) (:add-event-listener! |addEventListener) (:add-event-listener-with-options! |addEventListener) (:body |body) (:create-element |createElement) (:create-element-ns |createElementNS) (:document-element |documentElement) (:query-selector |querySelector) (:ready-state |readyState) (:remove-event-listener! |removeEventListener) (:remove-event-listener-with-options! |removeEventListener) (:visibility-state |visibilityState)
             :writable $ #{} :title
           :schema $ quote Trait
           :tags $ #{} :ffi :js-host
@@ -115,6 +121,12 @@
             .remove-event-listener! $ Fn js-ffi.browser/DomElementHost String
               Fn js-ffi.browser/EventHost (-> Unit) (:features :io :state :js-ffi)
               -> Unit
+            .add-event-listener-with-options! $ Fn js-ffi.browser/DomElementHost String
+              Fn js-ffi.browser/EventHost (-> Unit) (:features :io :state :js-ffi)
+              , JsObject $ -> Unit
+            .remove-event-listener-with-options! $ Fn js-ffi.browser/DomElementHost String
+              Fn js-ffi.browser/EventHost (-> Unit) (:features :io :state :js-ffi)
+              , JsObject $ -> Unit
             :children 'js-ffi.browser/DomChildrenHost
             :inner-html 'String
             :local-name 'String
@@ -122,7 +134,7 @@
             :scroll-height 'Number
           :examples $ [] $ quote DomElementHost
           :ffi $ {} (:backend :js) (:kind :external-object) (:target :browser)
-            :names $ {} (:add-event-listener! |addEventListener) (:append-child! |appendChild) (:blur! |blur) (:child-element-count |childElementCount) (:class-name |className) (:client-height |clientHeight) (:client-width |clientWidth) (:clone-node |cloneNode) (:dispatch-event! |dispatchEvent) (:first-element-child |firstElementChild) (:focus! |focus) (:get-attribute |getAttribute) (:hidden |hidden) (:inner-html |innerHTML) (:local-name |localName) (:matches? |matches) (:offset-left |offsetLeft) (:offset-top |offsetTop) (:parent-element |parentElement) (:query-selector |querySelector) (:remove! |remove) (:remove-attribute! |removeAttribute) (:remove-event-listener! |removeEventListener) (:request-fullscreen! |requestFullscreen) (:scroll-height |scrollHeight) (:scroll-top |scrollTop) (:set-attribute! |setAttribute) (:text-content |textContent)
+            :names $ {} (:add-event-listener! |addEventListener) (:add-event-listener-with-options! |addEventListener) (:append-child! |appendChild) (:blur! |blur) (:child-element-count |childElementCount) (:class-name |className) (:client-height |clientHeight) (:client-width |clientWidth) (:clone-node |cloneNode) (:dispatch-event! |dispatchEvent) (:first-element-child |firstElementChild) (:focus! |focus) (:get-attribute |getAttribute) (:hidden |hidden) (:inner-html |innerHTML) (:local-name |localName) (:matches? |matches) (:offset-left |offsetLeft) (:offset-top |offsetTop) (:parent-element |parentElement) (:query-selector |querySelector) (:remove! |remove) (:remove-attribute! |removeAttribute) (:remove-event-listener! |removeEventListener) (:remove-event-listener-with-options! |removeEventListener) (:request-fullscreen! |requestFullscreen) (:scroll-height |scrollHeight) (:scroll-top |scrollTop) (:set-attribute! |setAttribute) (:text-content |textContent)
             :writable $ #{} :class-name :hidden :inner-html :scroll-top :text-content
           :schema $ quote Trait
           :tags $ #{} :ffi :js-host
@@ -206,15 +218,44 @@
             :names $ {} (:current-target |currentTarget) (:default-prevented? |defaultPrevented) (:event-phase |eventPhase) (:event-type |type) (:prevent-default! |preventDefault) (:stop-propagation! |stopPropagation)
           :schema $ quote Trait
           :tags $ #{} :ffi :js-host
+        'EventListenerOptions $ %{} 'CodeEntry
+          :doc "|Typed browser AddEventListenerOptions subset for capture, once, and passive flags. Omitted (None) fields are not written to the host options object."
+          :code $ quote $ defstruct EventListenerOptions
+            :capture $ Option Bool
+            :once $ Option Bool
+            :passive $ Option Bool
+          :examples $ []
+          :schema $ quote StructDef
+        'FileHost $ %{} 'CodeEntry
+          :doc "|External File capability extending BlobHost with file name and lastModified timestamp."
+          :code $ quote $ deftrait FileHost ('requires BlobHost) (:name 'String) (:last-modified 'Number)
+          :examples $ []
+          :ffi $ {} (:backend :js) (:kind :external-object) (:target :browser)
+            :names $ {} (:last-modified |lastModified) (:text |text)
+          :schema $ quote Trait
+          :tags $ #{} :ffi :js-host
+        'FileListHost $ %{} 'CodeEntry
+          :doc "|External FileList capability exposing length and nullable indexed FileHost access."
+          :code $ quote $ deftrait FileListHost (:length 'Number)
+            .item $ Fn js-ffi.browser/FileListHost Number $ -> (JsNullish js-ffi.browser/FileHost)
+          :examples $ []
+          :ffi $ {} (:backend :js) (:kind :external-object) (:target :browser)
+            :names $ {}
+          :schema $ quote Trait
+          :tags $ #{} :ffi :js-host
         'FormDataHost $ %{} 'CodeEntry
-          :doc "|External FormData capability for building multipart request bodies from String fields."
+          :doc "|External FormData capability for building multipart request bodies from String, BlobHost, and FileHost fields."
           :code $ quote $ deftrait FormDataHost
             .append! $ Fn js-ffi.browser/FormDataHost String String $ -> Unit
+            .append-blob! $ Fn js-ffi.browser/FormDataHost String js-ffi.browser/BlobHost $ -> Unit
+            .append-blob-named! $ Fn js-ffi.browser/FormDataHost String js-ffi.browser/BlobHost String $ -> Unit
+            .append-file! $ Fn js-ffi.browser/FormDataHost String js-ffi.browser/FileHost $ -> Unit
+            .append-file-named! $ Fn js-ffi.browser/FormDataHost String js-ffi.browser/FileHost String $ -> Unit
             .delete! $ Fn js-ffi.browser/FormDataHost String $ -> Unit
             .has? $ Fn js-ffi.browser/FormDataHost String $ -> Bool
           :examples $ [] $ quote FormDataHost
           :ffi $ {} (:backend :js) (:kind :external-object) (:target :browser)
-            :names $ {} (:append! |append) (:delete! |delete) (:has? |has)
+            :names $ {} (:append! |append) (:append-blob! |append) (:append-blob-named! |append) (:append-file! |append) (:append-file-named! |append) (:delete! |delete) (:has? |has)
           :schema $ quote Trait
           :tags $ #{} :ffi :js-host
         'ImageHost $ %{} 'CodeEntry
@@ -380,11 +421,17 @@
             .remove-event-listener! $ Fn js-ffi.browser/WindowHost String
               Fn js-ffi.browser/EventHost (-> Unit) (:features :io :state :js-ffi)
               -> Unit
+            .add-event-listener-with-options! $ Fn js-ffi.browser/WindowHost String
+              Fn js-ffi.browser/EventHost (-> Unit) (:features :io :state :js-ffi)
+              , JsObject $ -> Unit
+            .remove-event-listener-with-options! $ Fn js-ffi.browser/WindowHost String
+              Fn js-ffi.browser/EventHost (-> Unit) (:features :io :state :js-ffi)
+              , JsObject $ -> Unit
             .post-message! $ Fn js-ffi.browser/WindowHost Dynamic String $ -> Unit
             .open $ Fn js-ffi.browser/WindowHost String $ -> (JsNullish js-ffi.browser/WindowHost)
           :examples $ [] $ quote WindowHost
           :ffi $ {} (:backend :js) (:kind :external-object) (:target :browser)
-            :names $ {} (:add-event-listener! |addEventListener) (:device-pixel-ratio |devicePixelRatio) (:document |document) (:inner-height |innerHeight) (:inner-width |innerWidth) (:match-media |matchMedia) (:on-before-unload |onbeforeunload) (:open |open) (:post-message! |postMessage) (:remove-event-listener! |removeEventListener)
+            :names $ {} (:add-event-listener! |addEventListener) (:add-event-listener-with-options! |addEventListener) (:device-pixel-ratio |devicePixelRatio) (:document |document) (:inner-height |innerHeight) (:inner-width |innerWidth) (:match-media |matchMedia) (:on-before-unload |onbeforeunload) (:open |open) (:post-message! |postMessage) (:remove-event-listener! |removeEventListener) (:remove-event-listener-with-options! |removeEventListener)
             :writable $ #{} :on-before-unload
           :schema $ quote Trait
           :tags $ #{} :ffi :js-host
@@ -395,12 +442,28 @@
                 host-window $ window-host
               host-window .add-event-listener! event-name callback
           :examples $ []
-            quote $ add-event-listener! |visibilitychange
-            quote $ add-event-listener! |beforeunload $ fn (event) nil
+            quote $ add-event-listener! |visibilitychange $ fn (event)
+              fn-type $ Fn js-ffi.browser/EventHost (-> Unit) (:features :io :js-ffi :state)
+              &unit
+            quote $ add-event-listener! |beforeunload $ fn (event)
+              fn-type $ Fn js-ffi.browser/EventHost (-> Unit) (:features :io :js-ffi :state)
+              &unit
           :schema $ quote $ Fn String
             Fn EventHost (-> Unit) (:features :io :js-ffi :state)
             -> Unit
             :features :js-ffi
+        'add-event-listener-with-options! $ %{} 'CodeEntry
+          :doc "|Register a typed browser window event listener with explicit EventListenerOptions (e.g. passive:false for cancelable wheel/touch listeners)."
+          :code $ quote $ defn add-event-listener-with-options! (event-name callback options)
+            let
+                host-window $ window-host
+              host-window .add-event-listener-with-options! event-name callback $ event-listener-options->js options
+              , &unit
+          :examples $ []
+          :ffi $ {} (:backend :js) (:target :browser)
+          :schema $ quote $ Fn String
+            Fn EventHost (-> Unit) (:features :io :js-ffi :state)
+            , EventListenerOptions (-> Unit) (:features :js-ffi)
         'alert! $ %{} 'CodeEntry
           :doc "|Show one blocking browser alert String and return Unit."
           :code $ quote $ defn alert! (message) (js/alert message) &unit
@@ -571,6 +634,18 @@
             Fn EventHost (-> Unit) (:features :io :js-ffi :state)
             -> Unit
             :features :js-ffi
+        'document-add-event-listener-with-options! $ %{} 'CodeEntry
+          :doc "|Register a typed document event listener with explicit EventListenerOptions (capture, once, passive)."
+          :code $ quote $ defn document-add-event-listener-with-options! (event-name callback options)
+            let
+                document $ document-host
+              document .add-event-listener-with-options! event-name callback $ event-listener-options->js options
+              , &unit
+          :examples $ []
+          :ffi $ {} (:backend :js) (:target :browser)
+          :schema $ quote $ Fn String
+            Fn EventHost (-> Unit) (:features :io :js-ffi :state)
+            , EventListenerOptions (-> Unit) (:features :js-ffi)
         'document-append-body! $ %{} 'CodeEntry
           :doc "|将元素附加到 document.body，返回 Unit；若 body 尚不存在，则明确报告 JS FFI 契约错误。"
           :code $ quote $ defn document-append-body! (element)
@@ -632,6 +707,18 @@
             Fn EventHost (-> Unit) (:features :io :js-ffi :state)
             -> Unit
             :features :js-ffi
+        'document-remove-event-listener-with-options! $ %{} 'CodeEntry
+          :doc "|Remove a previously registered document event listener with matching EventListenerOptions (capture flag)."
+          :code $ quote $ defn document-remove-event-listener-with-options! (event-name callback options)
+            let
+                document $ document-host
+              document .remove-event-listener-with-options! event-name callback $ event-listener-options->js options
+              , &unit
+          :examples $ []
+          :ffi $ {} (:backend :js) (:target :browser)
+          :schema $ quote $ Fn String
+            Fn EventHost (-> Unit) (:features :io :js-ffi :state)
+            , EventListenerOptions (-> Unit) (:features :js-ffi)
         'document-title $ %{} 'CodeEntry
           :doc "|Read document.title through DocumentHost. Returns an empty String when document is unavailable."
           :code $ quote $ defn document-title () (str js/document.title)
@@ -656,6 +743,16 @@
             Fn EventHost (-> Unit) (:features :io :js-ffi :state)
             -> Unit
             :features :js-ffi
+        'element-add-event-listener-with-options! $ %{} 'CodeEntry
+          :doc "|Register a typed event listener on one element with explicit EventListenerOptions (e.g. passive:false for wheel/touch preventDefault)."
+          :code $ quote $ defn element-add-event-listener-with-options! (element event-name callback options)
+            element .add-event-listener-with-options! event-name callback $ event-listener-options->js options
+            , &unit
+          :examples $ []
+          :ffi $ {} (:backend :js) (:target :browser)
+          :schema $ quote $ Fn DomElementHost String
+            Fn EventHost (-> Unit) (:features :io :js-ffi :state)
+            , EventListenerOptions (-> Unit) (:features :js-ffi)
         'element-blur! $ %{} 'CodeEntry (:doc "|Blur an HTML element with blur capability.")
           :code $ quote $ defn element-blur! (element) (element .blur!) &unit
           :examples $ []
@@ -758,6 +855,19 @@
             contract/expect-bool |element.dispatchEvent $ element .dispatch-event! event
           :examples $ []
           :schema $ quote $ Fn DomElementHost EventHost (-> Bool) (:features :js-ffi)
+        'element-files $ %{} 'CodeEntry
+          :doc "|Read element.files as Option<FileListHost>. A file input with no selected files returns Some of an empty FileListHost; elements without files return None; non-FileList truthy values fail the checked cast."
+          :code $ quote $ defn element-files (element)
+            match
+              js-nullish->option $ js/Reflect.get element |files
+              (:some raw)
+                Some $ js-cast raw FileListHost
+              (:none) None
+          :examples $ []
+          :ffi $ {} (:backend :js) (:target :browser)
+          :schema $ quote $ Fn DomElementHost
+            -> $ Option FileListHost
+            :features :js-ffi
         'element-first-child $ %{} 'CodeEntry
           :doc "|Return the first child element as Option, normalizing a missing child."
           :code $ quote $ defn element-first-child (element)
@@ -842,6 +952,16 @@
             Fn EventHost (-> Unit) (:features :io :js-ffi :state)
             -> Unit
             :features :js-ffi
+        'element-remove-event-listener-with-options! $ %{} 'CodeEntry
+          :doc "|Remove a previously registered event listener from one element with matching EventListenerOptions (capture flag)."
+          :code $ quote $ defn element-remove-event-listener-with-options! (element event-name callback options)
+            element .remove-event-listener-with-options! event-name callback $ event-listener-options->js options
+            , &unit
+          :examples $ []
+          :ffi $ {} (:backend :js) (:target :browser)
+          :schema $ quote $ Fn DomElementHost String
+            Fn EventHost (-> Unit) (:features :io :js-ffi :state)
+            , EventListenerOptions (-> Unit) (:features :js-ffi)
         'element-request-fullscreen! $ %{} 'CodeEntry
           :doc "|Request fullscreen for a typed element. The host Promise is not awaited and the adapter returns Unit."
           :code $ quote $ defn element-request-fullscreen! (element) (element .request-fullscreen!) &unit
@@ -1006,6 +1126,27 @@
             -> $ Fn EventHost $ -> Unit
             :generics T
             :features :js-ffi
+        'event-listener-options->js $ %{} 'CodeEntry
+          :doc "|Convert EventListenerOptions into a plain JavaScript options object containing only fields explicitly set to Some."
+          :code $ quote $ defn event-listener-options->js (options)
+            let
+                obj $ calcit.js/new js/Object
+              match (:capture options)
+                (:some v)
+                  do (js/Reflect.set obj |capture v) &unit
+                (:none) &unit
+              match (:once options)
+                (:some v)
+                  do (js/Reflect.set obj |once v) &unit
+                (:none) &unit
+              match (:passive options)
+                (:some v)
+                  do (js/Reflect.set obj |passive v) &unit
+                (:none) &unit
+              , obj
+          :examples $ []
+          :ffi $ {} (:backend :js) (:target :browser)
+          :schema $ quote $ Fn EventListenerOptions (-> JsObject) (:features :js-ffi)
         'event-stop-propagation! $ %{} 'CodeEntry
           :doc "|Stop propagation of a browser Event and return Unit."
           :code $ quote $ defn event-stop-propagation! (event) (event .stop-propagation!) &unit
@@ -1048,11 +1189,80 @@
           :examples $ []
           :ffi $ {} (:backend :js) (:target :browser)
           :schema $ quote $ Fn String String T (-> JsObject) (:generics T) (:features :js-ffi)
+        'file-host $ %{} 'CodeEntry
+          :doc "|Validate an opaque host value against FileHost (BlobHost members plus name and lastModified) and retain its object identity."
+          :code $ quote $ defn file-host (value) (js-cast value FileHost)
+          :examples $ []
+          :ffi $ {} (:backend :js) (:target :browser)
+          :schema $ quote $ Fn T (-> FileHost) (:generics T) (:features :js-ffi)
+        'file-list->list $ %{} 'CodeEntry
+          :doc "|Copy a FileListHost into a checked List<FileHost> by iterating 0..length; rejects invalid lengths or missing/non-File items within length instead of faking a List on unknown host values."
+          :code $ quote $ defn file-list->list (files)
+            let
+                total $ contract/expect-number |file-list.length $ js/Reflect.get files |length
+              if
+                or (< total 0)
+                  not= total $ floor total
+                raise $ str "|file-list.length expected a non-negative integer, got " total
+                loop
+                    idx 0
+                    acc $ []
+                  if (< idx total)
+                    match (file-list-at files idx)
+                      (:some item)
+                        recur (+ idx 1) (conj acc item)
+                      (:none)
+                        raise $ str "|file-list.item(" idx "|) returned nullish within length " total
+                    , acc
+          :examples $ []
+          :ffi $ {} (:backend :js) (:target :browser)
+          :schema $ quote $ Fn FileListHost
+            -> $ List FileHost
+            :features :js-ffi
+        'file-list-at $ %{} 'CodeEntry
+          :doc "|Return the indexed FileHost from a FileListHost as Option, validating each present item against FileHost."
+          :code $ quote $ defn file-list-at (files idx)
+            match
+              js-nullish->option $ files .item idx
+              (:some raw)
+                Some $ js-cast raw FileHost
+              (:none) None
+          :examples $ []
+          :ffi $ {} (:backend :js) (:target :browser)
+          :schema $ quote $ Fn FileListHost Number
+            -> $ Option FileHost
+            :features :js-ffi
+        'file-list-host $ %{} 'CodeEntry
+          :doc "|Validate an opaque host value against FileListHost (length and item) and retain its object identity."
+          :code $ quote $ defn file-list-host (value) (js-cast value FileListHost)
+          :examples $ []
+          :ffi $ {} (:backend :js) (:target :browser)
+          :schema $ quote $ Fn T (-> FileListHost) (:generics T) (:features :js-ffi)
         'form-data-append! $ %{} 'CodeEntry
           :doc "|Append one String field to a FormData capability."
           :code $ quote $ defn form-data-append! (form name value) (form .append! name value) &unit
           :examples $ []
           :schema $ quote $ Fn FormDataHost String String (-> Unit) (:features :js-ffi)
+        'form-data-append-blob! $ %{} 'CodeEntry
+          :doc "|Append a BlobHost field to FormDataHost with an optional filename; None calls the 2-argument native append without passing undefined."
+          :code $ quote $ defn form-data-append-blob! (form name value filename)
+            match filename
+              (:some file-name) (form .append-blob-named! name value file-name)
+              (:none) (form .append-blob! name value)
+            , &unit
+          :examples $ []
+          :ffi $ {} (:backend :js) (:target :browser)
+          :schema $ quote $ Fn FormDataHost String BlobHost (Option String) (-> Unit) (:features :js-ffi)
+        'form-data-append-file! $ %{} 'CodeEntry
+          :doc "|Append a FileHost field to FormDataHost with an optional override filename; None preserves the File own name via the 2-argument native append."
+          :code $ quote $ defn form-data-append-file! (form name value filename)
+            match filename
+              (:some file-name) (form .append-file-named! name value file-name)
+              (:none) (form .append-file! name value)
+            , &unit
+          :examples $ []
+          :ffi $ {} (:backend :js) (:target :browser)
+          :schema $ quote $ Fn FormDataHost String FileHost (Option String) (-> Unit) (:features :js-ffi)
         'form-data-create $ %{} 'CodeEntry
           :doc "|Create an empty FormData capability for multipart request bodies."
           :code $ quote $ defn form-data-create ()
@@ -1297,6 +1507,18 @@
             Fn EventHost (-> Unit) (:features :io :js-ffi :state)
             -> Unit
             :features :js-ffi
+        'remove-event-listener-with-options! $ %{} 'CodeEntry
+          :doc "|Remove a previously registered browser window event listener with matching EventListenerOptions (capture flag)."
+          :code $ quote $ defn remove-event-listener-with-options! (event-name callback options)
+            let
+                host-window $ window-host
+              host-window .remove-event-listener-with-options! event-name callback $ event-listener-options->js options
+              , &unit
+          :examples $ []
+          :ffi $ {} (:backend :js) (:target :browser)
+          :schema $ quote $ Fn String
+            Fn EventHost (-> Unit) (:features :io :js-ffi :state)
+            , EventListenerOptions (-> Unit) (:features :js-ffi)
         'request-animation-frame! $ %{} 'CodeEntry
           :doc "|Schedule a frame callback receiving a timestamp; returns a cancellable numeric handle."
           :code $ quote $ defn request-animation-frame! (callback)

@@ -75,6 +75,21 @@ Do not translate a host nullish value into Calcit `nil`, and do not let opaque
 写入前先用 `js-cast` 检查 `innerText` 成员存在，在 SVG 等非 HTML 元素上于写入前失败，
 不添加伪造属性。
 
+文件输入与二进制 `FormData` 字段同样保持受检边界：`FileHost` 继承 `BlobHost` 并暴露
+只读 `:name` 与 `:last-modified`；`FileListHost` 暴露 `:length` 与可空 `.item`。
+`element-files` 返回 `Option<FileListHost>`，区分未选文件的文件输入框（`Some` 空列表）
+与不具备 `files` 的普通元素（`None`），对非 `FileList` 真值通过 `js-cast` 拒绝。
+`file-list-at` 与 `file-list->list` 逐项校验 `FileHost` 与非负整数长度，不对未知宿主
+伪造同构列表。`form-data-append-blob!` / `form-data-append-file!` 接受 `Option String`
+作为可选文件名：`None` 调用原生二参 `append`（保留 `File.name`），`Some` 调用三参重载，
+不破坏既有 `form-data-append!` 的字符串合同。
+
+浏览器事件监听选项通过具名结构体 `EventListenerOptions`（`:capture`、`:once`、`:passive`，
+均为 `Option Bool`）与 `add-event-listener-with-options!` / `document-add-event-listener-with-options!` /
+`element-add-event-listener-with-options!` 及对应的 `remove-*-with-options!` 暴露。
+仅将 `Some` 字段写入传给宿主的 options 对象，保留 `{passive: false}` 等真实输入合同，
+同时保持既有无选项监听入口完全兼容。
+
 Any function containing a host operation or `unsafe-coerce` must declare
 `:features $ #{} :js-ffi`. The quality baseline records every reviewed
 assertion per definition, while runtime contract tests cover both accepted and

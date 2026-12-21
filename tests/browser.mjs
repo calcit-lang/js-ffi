@@ -481,5 +481,134 @@ export async function run() {
   a.equal(browser.element_remove_event_listener_$x_(mutable, 'click', onMutableClick), undefined);
   mutable.click();
   a.equal(mutableClicks, 1);
+
+  // #180: Real browser File / FileList / element-files and FormData binary multipart roundtrip.
+  {
+    const some = value => ({ tag: 'some', fields: [value] });
+    const none = { tag: 'none', fields: [] };
+    const textInput = document.createElement('input');
+    textInput.type = 'text';
+    a.equal(isNone(browser.element_files(textInput)), true);
+    a.equal(isNone(browser.element_files(mutable)), true);
+
+    const fileInput = document.createElement('input');
+    fileInput.type = 'file';
+    fileInput.multiple = true;
+    const emptyFilesOpt = browser.element_files(fileInput);
+    a.equal(isNone(emptyFilesOpt), false);
+    const emptyFiles = unwrap(emptyFilesOpt);
+    a.equal(emptyFiles.length, 0);
+    a.equal(isNone(browser.file_list_at(emptyFiles, 0)), true);
+    a.equal(browser.file_list_$gtlist(emptyFiles).length, 0);
+
+    const unicodeText = '你好世界 🚀\nline 2';
+    const textFile = new File([unicodeText], '笔记-🚀.txt', { type: 'text/plain;charset=utf-8', lastModified: 1700000001234 });
+    const rawBytes = new Uint8Array([0, 1, 127, 128, 254, 255]);
+    const binFile = new File([rawBytes], 'chunk.bin', { type: 'application/octet-stream', lastModified: 1700000005678 });
+    const dt = new DataTransfer();
+    dt.items.add(textFile);
+    dt.items.add(binFile);
+    fileInput.files = dt.files;
+
+    const filesList = unwrap(browser.element_files(fileInput));
+    a.equal(filesList.length, 2);
+    const firstFile = unwrap(browser.file_list_at(filesList, 0));
+    a.equal(firstFile.name, '笔记-🚀.txt');
+    a.equal(firstFile.lastModified, 1700000001234);
+    a.equal(firstFile.size, new TextEncoder().encode(unicodeText).byteLength);
+    const firstTextResult = await browser.blob_text(firstFile);
+    a.equal(isOk(firstTextResult), true);
+    a.equal(firstTextResult.fields[0], unicodeText);
+    a.equal(isNone(browser.file_list_at(filesList, 2)), true);
+
+    const copiedFiles = browser.file_list_$gtlist(filesList);
+    a.equal(copiedFiles.length, 2);
+    a.equal(copiedFiles[0].name, '笔记-🚀.txt');
+    a.equal(copiedFiles[1].name, 'chunk.bin');
+
+    const formData = browser.form_data_create();
+    const extraBlob = browser.blob_create('blob-body');
+    a.equal(browser.form_data_append$bang(formData, 'label', 'upload-1'), undefined);
+    a.equal(browser.form_data_append_file$bang(formData, 'textFile', copiedFiles[0], none), undefined);
+    a.equal(browser.form_data_append_file$bang(formData, 'binFile', copiedFiles[1], some('renamed.bin')), undefined);
+    a.equal(browser.form_data_append_blob$bang(formData, 'rawBlob', extraBlob, some('note.txt')), undefined);
+
+    const parsedForm = await new Response(formData).formData();
+    a.equal(parsedForm.get('label'), 'upload-1');
+    const rtText = parsedForm.get('textFile');
+    a.equal(rtText instanceof File, true);
+    a.equal(rtText.name, '笔记-🚀.txt');
+    a.equal(await rtText.text(), unicodeText);
+    const rtBin = parsedForm.get('binFile');
+    a.equal(rtBin instanceof File, true);
+    a.equal(rtBin.name, 'renamed.bin');
+    a.equal(Array.from(new Uint8Array(await rtBin.arrayBuffer())).join(','), '0,1,127,128,254,255');
+    const rtBlob = parsedForm.get('rawBlob');
+    a.equal(rtBlob instanceof File, true);
+    a.equal(rtBlob.name, 'note.txt');
+    a.equal(await rtBlob.text(), 'blob-body');
+  }
+
+  // #181: Real browser EventListenerOptions (passive:false vs passive:true, once:true, capture:true + removal).
+  {
+    const some = value => ({ tag: 'some', fields: [value] });
+    const none = { tag: 'none', fields: [] };
+    const wheelTarget = document.createElement('div');
+    document.body.appendChild(wheelTarget);
+    try {
+      const nonPassiveHandler = ev => { ev.preventDefault(); };
+      const nonPassiveOpts = { capture: none, once: none, passive: some(false) };
+      a.equal(browser.element_add_event_listener_with_options$bang(wheelTarget, 'wheel', nonPassiveHandler, nonPassiveOpts), undefined);
+      const cancelableWheel = new WheelEvent('wheel', { cancelable: true, deltaY: 10 });
+      wheelTarget.dispatchEvent(cancelableWheel);
+      a.equal(cancelableWheel.defaultPrevented, true);
+      a.equal(browser.element_remove_event_listener_with_options$bang(wheelTarget, 'wheel', nonPassiveHandler, nonPassiveOpts), undefined);
+
+      // Window wheel listeners default to passive:true in Chromium; explicit passive:false restores preventDefault().
+      const windowWheelOpts = { capture: none, once: none, passive: some(false) };
+      a.equal(browser.add_event_listener_with_options$bang('wheel', nonPassiveHandler, windowWheelOpts), undefined);
+      const windowWheel = new WheelEvent('wheel', { cancelable: true, deltaY: 12 });
+      window.dispatchEvent(windowWheel);
+      a.equal(windowWheel.defaultPrevented, true);
+      a.equal(browser.remove_event_listener_with_options$bang('wheel', nonPassiveHandler, windowWheelOpts), undefined);
+      const afterRemoveWheel = new WheelEvent('wheel', { cancelable: true, deltaY: 12 });
+      window.dispatchEvent(afterRemoveWheel);
+      a.equal(afterRemoveWheel.defaultPrevented, false);
+
+      let passiveCalls = 0;
+      const passiveHandler = () => { passiveCalls++; };
+      const passiveOpts = { capture: none, once: none, passive: some(true) };
+      a.equal(browser.document_add_event_listener_with_options$bang('wheel', passiveHandler, passiveOpts), undefined);
+      const docWheel = new WheelEvent('wheel', { cancelable: true, deltaY: 8 });
+      document.dispatchEvent(docWheel);
+      a.equal(passiveCalls, 1);
+      a.equal(docWheel.defaultPrevented, false);
+      a.equal(browser.document_remove_event_listener_with_options$bang('wheel', passiveHandler, passiveOpts), undefined);
+
+      let onceCount = 0;
+      const onceHandler = () => { onceCount++; };
+      a.equal(browser.element_add_event_listener_with_options$bang(wheelTarget, 'click', onceHandler, { capture: none, once: some(true), passive: none }), undefined);
+      wheelTarget.click();
+      wheelTarget.click();
+      a.equal(onceCount, 1);
+
+      const phases = [];
+      const child = document.createElement('span');
+      wheelTarget.appendChild(child);
+      const captureHandler = () => { phases.push('capture'); };
+      const bubbleHandler = () => { phases.push('bubble'); };
+      const captureOpts = { capture: some(true), once: none, passive: none };
+      a.equal(browser.element_add_event_listener_with_options$bang(wheelTarget, 'click', captureHandler, captureOpts), undefined);
+      a.equal(browser.element_add_event_listener_$x_(child, 'click', bubbleHandler), undefined);
+      child.click();
+      a.equal(phases.join(','), 'capture,bubble');
+      a.equal(browser.element_remove_event_listener_with_options$bang(wheelTarget, 'click', captureHandler, captureOpts), undefined);
+      phases.length = 0;
+      child.click();
+      a.equal(phases.join(','), 'bubble');
+    } finally {
+      wheelTarget.remove();
+    }
+  }
   return { passed: true, assertions: a.count, runtime: navigator.userAgent, webgpu };
 }
