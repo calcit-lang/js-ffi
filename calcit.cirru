@@ -21,7 +21,7 @@
         'BlobHost $ %{} 'CodeEntry
           :doc "|External Blob capability exposing size, type, and an async UTF-8 text reader."
           :code $ quote $ deftrait BlobHost (:size 'Number) (:type 'String)
-            .text $ Fn js-ffi.browser/BlobHost $ -> JsObject
+            .text $ Fn js-ffi.browser/BlobHost $ -> (JsPromise String)
           :examples $ [] $ quote BlobHost
           :ffi $ {} (:backend :js) (:kind :external-object) (:target :browser)
             :names $ {} $ :text |text
@@ -257,7 +257,7 @@
         'FontFaceHost $ %{} 'CodeEntry
           :doc "|External FontFace capability exposing read-only font metadata, status, and its raw load Promise method."
           :code $ quote $ deftrait FontFaceHost (:family 'String) (:status 'String) (:style 'String) (:weight 'String) (:stretch 'String) (:unicode-range 'String) (:display 'String)
-            .load $ Fn js-ffi.browser/FontFaceHost $ -> JsObject
+            .load $ Fn js-ffi.browser/FontFaceHost $ -> (JsPromise js-ffi.browser/FontFaceHost)
           :examples $ []
           :ffi $ {} (:backend :js) (:kind :external-object) (:target :browser)
             :names $ {} (:display |display) (:family |family) (:load |load) (:status |status) (:stretch |stretch) (:style |style) (:unicode-range |unicodeRange) (:weight |weight)
@@ -265,14 +265,15 @@
           :tags $ #{} :ffi :js-host
         'FontFaceSetHost $ %{} 'CodeEntry
           :doc "|External FontFaceSet capability (such as document.fonts) exposing status, size, ready Promise, and add/delete/has/check/load methods."
-          :code $ quote $ deftrait FontFaceSetHost (:status 'String) (:size 'Number) (:ready 'JsObject)
+          :code $ quote $ deftrait FontFaceSetHost (:status 'String) (:size 'Number)
+            :ready $ JsPromise js-ffi.browser/FontFaceSetHost
             .add! $ Fn js-ffi.browser/FontFaceSetHost js-ffi.browser/FontFaceHost $ -> js-ffi.browser/FontFaceSetHost
             .delete! $ Fn js-ffi.browser/FontFaceSetHost js-ffi.browser/FontFaceHost $ -> Bool
             .has? $ Fn js-ffi.browser/FontFaceSetHost js-ffi.browser/FontFaceHost $ -> Bool
             .check? $ Fn js-ffi.browser/FontFaceSetHost String $ -> Bool
             .check-text? $ Fn js-ffi.browser/FontFaceSetHost String String $ -> Bool
-            .load $ Fn js-ffi.browser/FontFaceSetHost String $ -> JsObject
-            .load-text $ Fn js-ffi.browser/FontFaceSetHost String String $ -> JsObject
+            .load $ Fn js-ffi.browser/FontFaceSetHost String $ -> (JsPromise JsObject)
+            .load-text $ Fn js-ffi.browser/FontFaceSetHost String String $ -> (JsPromise JsObject)
           :examples $ []
           :ffi $ {} (:backend :js) (:kind :external-object) (:target :browser)
             :names $ {} (:add! |add) (:check-text? |check) (:check? |check) (:delete! |delete) (:has? |has) (:load |load) (:load-text |load) (:ready |ready) (:size |size) (:status |status)
@@ -302,7 +303,7 @@
           :doc "|External HTMLImageElement capability with source, natural size, and a decode promise."
           :code $ quote $ deftrait ImageHost (:natural-width 'Number) (:natural-height 'Number)
             :src $ JsNullish String
-            .decode $ Fn js-ffi.browser/ImageHost $ -> JsObject
+            .decode $ Fn js-ffi.browser/ImageHost $ -> (JsPromise Unit)
           :examples $ [] $ quote ImageHost
           :ffi $ {} (:backend :js) (:kind :external-object) (:target :browser)
             :names $ {} (:decode |decode) (:natural-height |naturalHeight) (:natural-width |naturalWidth) (:src |src)
@@ -1196,22 +1197,7 @@
             :features :js-ffi
         'event-listener-options->js $ %{} 'CodeEntry
           :doc "|Convert EventListenerOptions into a plain JavaScript options object containing only fields explicitly set to Some."
-          :code $ quote $ defn event-listener-options->js (options)
-            let
-                obj $ calcit.js/new js/Object
-              match (:capture options)
-                (:some v)
-                  do (js/Reflect.set obj |capture v) &unit
-                (:none) &unit
-              match (:once options)
-                (:some v)
-                  do (js/Reflect.set obj |once v) &unit
-                (:none) &unit
-              match (:passive options)
-                (:some v)
-                  do (js/Reflect.set obj |passive v) &unit
-                (:none) &unit
-              , obj
+          :code $ quote $ defn event-listener-options->js (options) (to-js-dict options)
           :examples $ []
           :ffi $ {} (:backend :js) (:target :browser)
           :schema $ quote $ Fn EventListenerOptions (-> JsObject) (:features :js-ffi)
@@ -1321,34 +1307,7 @@
           :schema $ quote $ Fn String String (Option FontFaceDescriptors) (-> FontFaceHost) (:features :js-ffi)
         'font-face-descriptors->js $ %{} 'CodeEntry
           :doc "|Convert FontFaceDescriptors into a plain JavaScript descriptors object containing only fields explicitly set to Some."
-          :code $ quote $ defn font-face-descriptors->js (descriptors)
-            let
-                obj $ calcit.js/new js/Object
-              match (:style descriptors)
-                (:some v)
-                  do (js/Reflect.set obj |style v) &unit
-                (:none) &unit
-              match (:weight descriptors)
-                (:some v)
-                  do (js/Reflect.set obj |weight v) &unit
-                (:none) &unit
-              match (:stretch descriptors)
-                (:some v)
-                  do (js/Reflect.set obj |stretch v) &unit
-                (:none) &unit
-              match (:unicode-range descriptors)
-                (:some v)
-                  do (js/Reflect.set obj |unicodeRange v) &unit
-                (:none) &unit
-              match (:feature-settings descriptors)
-                (:some v)
-                  do (js/Reflect.set obj |featureSettings v) &unit
-                (:none) &unit
-              match (:display descriptors)
-                (:some v)
-                  do (js/Reflect.set obj |display v) &unit
-                (:none) &unit
-              , obj
+          :code $ quote $ defn font-face-descriptors->js (descriptors) (to-js-dict descriptors)
           :examples $ []
           :ffi $ {} (:backend :js) (:target :browser)
           :schema $ quote $ Fn FontFaceDescriptors (-> JsObject) (:features :js-ffi)
@@ -3502,16 +3461,17 @@
             :generics T E
             :features :js-ffi
           :tests $ [] $ %{} 'TestEntry (:name |precise-executor-contract)
-            :code $ quote $ assert= true
-              fn? $ fn ()
-                fn-type $ Fn (-> PromiseHost) (:features :js-ffi)
-                promise-create $ fn (resolve reject)
-                  fn-type $ Fn
-                    Fn String $ -> Unit
-                    Fn String $ -> Unit
-                    -> Unit
-                  resolve |checked
-                  , &unit
+            :code $ quote $ let
+                _contract $ fn ()
+                  fn-type $ Fn (-> PromiseHost) (:features :js-ffi)
+                  promise-create $ fn (resolve reject)
+                    fn-type $ Fn
+                      Fn String $ -> Unit
+                      Fn String $ -> Unit
+                      -> Unit
+                    resolve |checked
+                    , &unit
+              assert= true true
         'promise-observe! $ %{} 'CodeEntry
           :doc "|Resolve a value through the host Promise queue. Callbacks receive opaque, potentially nullish host values; decode before concrete use. A thrown fulfillment callback is delivered to the rejection callback."
           :code $ quote $ defn promise-observe! (value ready! failed!)
@@ -3528,18 +3488,19 @@
             :generics T
             :features :io :js-ffi :state
           :tests $ [] $ %{} 'TestEntry (:name |decoded-callback-contract)
-            :code $ quote $ assert= true
-              fn? $ fn (host)
-                fn-type $ Fn PromiseHost (-> Unit) (:features :js-ffi :io :state)
-                promise-observe! host
-                  fn (raw)
-                    fn-type $ Fn (JsNullish JsObject) (-> Unit) (:features :js-ffi)
-                    assert= |checked $ contract/expect-string |Promise.payload raw
-                    , &unit
-                  fn (raw-error)
-                    fn-type $ Fn (JsNullish JsObject) (-> Unit) (:features :js-ffi)
-                    normalize-error raw-error
-                    , &unit
+            :code $ quote $ let
+                _contract $ fn (host)
+                  fn-type $ Fn PromiseHost (-> Unit) (:features :js-ffi :io :state)
+                  promise-observe! host
+                    fn (raw)
+                      fn-type $ Fn (JsNullish JsObject) (-> Unit) (:features :js-ffi)
+                      assert= |checked $ contract/expect-string |Promise.payload raw
+                      , &unit
+                    fn (raw-error)
+                      fn-type $ Fn (JsNullish JsObject) (-> Unit) (:features :js-ffi)
+                      normalize-error raw-error
+                      , &unit
+              assert= true true
         'promise? $ %{} 'CodeEntry (:doc "|检测任意类型的值是否符合 Promise 合约；泛型参数保留调用方的静态类型。")
           :code $ quote $ defn promise? (value)
             if (js-nullish? value) false $ let
@@ -3576,13 +3537,14 @@
           :ffi $ {} $ :backend :js
           :schema $ quote $ Fn String (Option String) (-> RegExpHost) (:features :js-ffi)
           :tests $ [] $ %{} 'TestEntry (:name |typed-regexp-contract)
-            :code $ quote $ assert= true
-              fn? $ fn ()
-                fn-type $ Fn (-> String) (:features :js-ffi)
-                let
-                    r1 $ regex-create |a+ None
-                    r2 $ regex-create |[a-z]+ $ Some |g
-                  if (.-global r2) (.-source r1) (.to-string r2)
+            :code $ quote $ let
+                _contract $ fn ()
+                  fn-type $ Fn (-> String) (:features :js-ffi)
+                  let
+                      r1 $ regex-create |a+ None
+                      r2 $ regex-create |[a-z]+ $ Some |g
+                    if (.-global r2) (.-source r1) (.to-string r2)
+              assert= true true
         'regex-match-first $ %{} 'CodeEntry
           :doc "|Return the first native String.match result, or None for no match. Native RegExp flags and lastIndex behavior are preserved."
           :code $ quote $ defn regex-match-first (input regex)
@@ -3662,21 +3624,22 @@
             -> String
             :features :js-ffi
           :tests $ [] $ %{} 'TestEntry (:name |typed-replace-callback-contract)
-            :code $ quote $ assert= true
-              fn? $ fn ()
-                fn-type $ Fn (-> String) (:features :js-ffi)
-                let
-                    re $ regex-create "|([aoeiuü])(ng?)?([→↗↺↘])$" $ Some |g
-                  regex-replace-with "|shang→" re $ fn (m)
-                    let
-                        gs $ :groups m
-                      match (nth gs 1)
-                        (:some opt)
-                          match opt
-                            (:some nasal)
-                              str (:text m) |: nasal
-                            (:none) (:text m)
-                        (:none) (:text m)
+            :code $ quote $ let
+                _contract $ fn ()
+                  fn-type $ Fn (-> String) (:features :js-ffi)
+                  let
+                      re $ regex-create "|([aoeiuü])(ng?)?([→↗↺↘])$" $ Some |g
+                    regex-replace-with "|shang→" re $ fn (m)
+                      let
+                          gs $ :groups m
+                        match (nth gs 1)
+                          (:some opt)
+                            match opt
+                              (:some nasal)
+                                str (:text m) |: nasal
+                              (:none) (:text m)
+                          (:none) (:text m)
+              assert= true true
         'regex-test? $ %{} 'CodeEntry
           :doc "|Test whether input matches a typed RegExpHost via RegExp.prototype.test. Stateful /g or /y flags follow JavaScript lastIndex semantics."
           :code $ quote $ defn regex-test? (regex input) (regex .test? input)
@@ -3684,10 +3647,11 @@
           :ffi $ {} $ :backend :js
           :schema $ quote $ Fn RegExpHost String (-> Bool) (:features :js-ffi)
           :tests $ [] $ %{} 'TestEntry (:name |typed-test-contract)
-            :code $ quote $ assert= true
-              fn? $ fn ()
-                fn-type $ Fn (-> Bool) (:features :js-ffi)
-                regex-test? (regex-create |^[a-z]+$ None) |hello
+            :code $ quote $ let
+                _contract $ fn ()
+                  fn-type $ Fn (-> Bool) (:features :js-ffi)
+                  regex-test? (regex-create |^[a-z]+$ None) |hello
+              assert= true true
         'response-host $ %{} 'CodeEntry
           :doc "|Validate a host Response object and expose its typed capability."
           :code $ quote $ defn response-host (value)
@@ -3788,13 +3752,14 @@
           :ffi $ {} $ :backend :js
           :schema $ quote $ Fn String (-> UrlSearchParamsHost) (:features :js-ffi)
           :tests $ [] $ %{} 'TestEntry (:name |typed-method-consumer)
-            :code $ quote $ assert= true
-              fn? $ fn ()
-                fn-type $ Fn (-> String) (:features :js-ffi)
-                let
-                    params $ search-params-create |page=1
-                  params .set! |q |checked
-                  params .to-string
+            :code $ quote $ let
+                _contract $ fn ()
+                  fn-type $ Fn (-> String) (:features :js-ffi)
+                  let
+                      params $ search-params-create |page=1
+                    params .set! |q |checked
+                    params .to-string
+              assert= true true
         'search-params-delete! $ %{} 'CodeEntry (:doc "|Remove a key and return Unit.")
           :code $ quote $ defn search-params-delete! (value key) (value .delete! key) &unit
           :examples $ []
@@ -3872,6 +3837,28 @@
             :names $ {} (:byte-length |byteLength) (:slice |slice)
           :schema $ quote Trait
           :tags $ #{} :ffi :js-host
+        'BufferSource $ %{} 'CodeEntry
+          :doc "|Zero-copy JS BufferSource input union covering ArrayBufferHost, TypedArray hosts (Float32ArrayHost, Uint8ArrayHost, Uint16ArrayHost, Uint32ArrayHost, Int32ArrayHost), and DataViewHost."
+          :code $ quote $ defunion BufferSource ArrayBufferHost Float32ArrayHost Uint8ArrayHost Uint16ArrayHost Uint32ArrayHost Int32ArrayHost DataViewHost
+          :examples $ []
+          :ffi $ {} (:backend :js) (:kind :external-union)
+          :schema $ quote UnionDef
+          :tags $ #{} :ffi :js-host
+          :tests $ [] $ %{} 'TestEntry (:name |accepts-all-buffer-source-hosts)
+            :code $ quote $ let
+                accept $ fn (src)
+                  fn-type $ Fn BufferSource (-> Unit) (:features :js-ffi)
+                  , &unit
+                _contract $ fn (ab f32 u8 u16 u32 i32 dv)
+                  fn-type $ Fn ArrayBufferHost Float32ArrayHost Uint8ArrayHost Uint16ArrayHost Uint32ArrayHost Int32ArrayHost DataViewHost (-> Unit) (:features :js-ffi)
+                  accept ab
+                  accept f32
+                  accept u8
+                  accept u16
+                  accept u32
+                  accept i32
+                  accept dv
+              assert= true true
         'DataViewHost $ %{} 'CodeEntry
           :doc "|Same-realm DataView host handle for heterogeneous little/big-endian uniform and vertex packing."
           :code $ quote $ deftrait DataViewHost (:byte-length 'Number) (:byte-offset 'Number) (:buffer 'js-ffi.typed-arrays/ArrayBufferHost)
@@ -4289,7 +4276,7 @@
         'AdapterHost $ %{} 'CodeEntry
           :doc "|Small browser WebGPU host capability; use the checked public adapters to acquire it."
           :code $ quote $ deftrait AdapterHost
-            .request-device $ Fn js-ffi.webgpu/AdapterHost JsObject $ -> (JsNullish JsObject)
+            .request-device $ Fn js-ffi.webgpu/AdapterHost JsObject $ -> (JsPromise js-ffi.webgpu/DeviceHost)
           :examples $ []
           :ffi $ {} (:backend :js) (:kind :external-object) (:target :browser)
             :names $ {} $ :request-device |requestDevice
@@ -4316,7 +4303,7 @@
           :schema $ quote Trait
         'BufferUsage $ %{} 'CodeEntry
           :doc "|Strongly-typed nominal WebGPU GPUBufferUsage bitmask. Combine constants with .or/.and/.has? and extract raw bits with .bits for create-buffer."
-          :code $ quote $ defstruct BufferUsage (:bits Number) (:impls BitFlags)
+          :code $ quote $ defstruct BufferUsage (:bits Number) (:impls BitFlags JsDictScalar)
           :examples $ []
           :schema $ quote StructDef
           :tests $ [] $ %{} 'TestEntry (:name |bitflag-operations)
@@ -4353,16 +4340,29 @@
               :bits self
           :examples $ []
           :schema $ quote Impl
+        'BufferUsageJsDictScalar $ %{} 'CodeEntry
+          :doc "|JsDictScalar trait implementation for BufferUsage, encoding its raw GPUBufferUsage bitmask into JS dictionary fields via to-js-dict."
+          :code $ quote $ defimpl BufferUsage JsDictScalar
+            .to-js-scalar $ fn (self)
+              fn-type $ Fn BufferUsage $ -> JsDictScalarValue
+              :bits self
+          :examples $ []
+          :schema $ quote Impl
+          :tests $ [] $ %{} 'TestEntry (:name |js-dict-scalar-bits)
+            :code $ quote $ let
+                combined $ .or buffer-usage-vertex buffer-usage-copy-dst
+              assert= 40 $ .to-js-scalar combined
         'DeviceHost $ %{} 'CodeEntry
           :doc "|Small browser WebGPU host capability; use the checked public adapters to acquire it."
           :code $ quote $ deftrait DeviceHost
-            :lost $ JsNullish JsObject
+            :lost $ JsPromise JsObject
             :queue $ JsNullish JsObject
             .destroy $ Fn js-ffi.webgpu/DeviceHost $ -> Unit
             .create-buffer $ Fn js-ffi.webgpu/DeviceHost JsObject $ -> (JsNullish JsObject)
             .create-texture $ Fn js-ffi.webgpu/DeviceHost JsObject $ -> (JsNullish JsObject)
             .push-error-scope $ Fn js-ffi.webgpu/DeviceHost String $ -> Unit
-            .pop-error-scope $ Fn js-ffi.webgpu/DeviceHost $ -> (JsNullish JsObject)
+            .pop-error-scope $ Fn js-ffi.webgpu/DeviceHost $ ->
+              JsPromise $ JsNullish JsObject
           :examples $ []
           :ffi $ {} (:backend :js) (:kind :external-object) (:target :browser)
             :names $ {} (:create-buffer |createBuffer) (:create-texture |createTexture) (:pop-error-scope |popErrorScope) (:push-error-scope |pushErrorScope)
@@ -4375,7 +4375,8 @@
         'GpuHost $ %{} 'CodeEntry
           :doc "|Small browser WebGPU host capability; use the checked public adapters to acquire it."
           :code $ quote $ deftrait GpuHost
-            .request-adapter $ Fn js-ffi.webgpu/GpuHost JsObject $ -> (JsNullish JsObject)
+            .request-adapter $ Fn js-ffi.webgpu/GpuHost JsObject $ ->
+              JsPromise $ JsNullish js-ffi.webgpu/AdapterHost
             .preferred-format $ Fn js-ffi.webgpu/GpuHost $ -> (JsNullish JsObject)
           :examples $ []
           :ffi $ {} (:backend :js) (:kind :external-object) (:target :browser)
@@ -4383,7 +4384,7 @@
           :schema $ quote Trait
         'ShaderStage $ %{} 'CodeEntry
           :doc "|Strongly-typed nominal WebGPU GPUShaderStage visibility bitmask. Combine constants with .or/.and/.has? and extract raw bits with .bits."
-          :code $ quote $ defstruct ShaderStage (:bits Number) (:impls BitFlags)
+          :code $ quote $ defstruct ShaderStage (:bits Number) (:impls BitFlags JsDictScalar)
           :examples $ []
           :schema $ quote StructDef
           :tests $ [] $ %{} 'TestEntry (:name |bitflag-operations)
@@ -4415,6 +4416,18 @@
               :bits self
           :examples $ []
           :schema $ quote Impl
+        'ShaderStageJsDictScalar $ %{} 'CodeEntry
+          :doc "|JsDictScalar trait implementation for ShaderStage, encoding its raw GPUShaderStage bitmask into JS dictionary fields via to-js-dict."
+          :code $ quote $ defimpl ShaderStage JsDictScalar
+            .to-js-scalar $ fn (self)
+              fn-type $ Fn ShaderStage $ -> JsDictScalarValue
+              :bits self
+          :examples $ []
+          :schema $ quote Impl
+          :tests $ [] $ %{} 'TestEntry (:name |js-dict-scalar-bits)
+            :code $ quote $ let
+                combined $ .or shader-stage-vertex shader-stage-fragment
+              assert= 3 $ .to-js-scalar combined
         'TextureDescriptor $ %{} 'CodeEntry
           :doc "|Typed WebGPU texture creation descriptor. Required width, height, format, and usage are validated before calling device.createTexture; omitted optional fields use WebGPU defaults (depthOrArrayLayers defaults to 1)."
           :code $ quote $ defstruct TextureDescriptor (:width Number) (:height Number) (:format String) (:usage Number)
@@ -4434,7 +4447,7 @@
           :schema $ quote Trait
         'TextureUsage $ %{} 'CodeEntry
           :doc "|Strongly-typed nominal WebGPU GPUTextureUsage bitmask. Combine constants with .or/.and/.has? and extract raw bits with .bits for TextureDescriptor."
-          :code $ quote $ defstruct TextureUsage (:bits Number) (:impls BitFlags)
+          :code $ quote $ defstruct TextureUsage (:bits Number) (:impls BitFlags JsDictScalar)
           :examples $ []
           :schema $ quote StructDef
           :tests $ [] $ %{} 'TestEntry (:name |bitflag-operations)
@@ -4468,6 +4481,18 @@
               :bits self
           :examples $ []
           :schema $ quote Impl
+        'TextureUsageJsDictScalar $ %{} 'CodeEntry
+          :doc "|JsDictScalar trait implementation for TextureUsage, encoding its raw GPUTextureUsage bitmask into JS dictionary fields via to-js-dict."
+          :code $ quote $ defimpl TextureUsage JsDictScalar
+            .to-js-scalar $ fn (self)
+              fn-type $ Fn TextureUsage $ -> JsDictScalarValue
+              :bits self
+          :examples $ []
+          :schema $ quote Impl
+          :tests $ [] $ %{} 'TestEntry (:name |js-dict-scalar-bits)
+            :code $ quote $ let
+                combined $ .or texture-usage-copy-dst texture-usage-texture-binding
+              assert= 6 $ .to-js-scalar combined
         'buffer-size $ %{} 'CodeEntry
           :doc "|Read buffer byte size through a checked host field."
           :code $ quote $ defn buffer-size (buffer) (contract/expect-number |GPUBuffer.size buffer.:size)
@@ -4563,6 +4588,30 @@
                         raise |WebGPU.texture.depth-or-array-layers-must-be-a-positive-safe-integer
                       , d
                   (:none) 1
+                mip-level-count $ match (:mip-level-count descriptor)
+                  (:some mip)
+                    do
+                      when
+                        not $ internal/positive-safe-integer? mip
+                        raise |WebGPU.texture.mip-level-count-must-be-a-positive-safe-integer
+                      Some mip
+                  (:none) None
+                sample-count $ match (:sample-count descriptor)
+                  (:some samples)
+                    do
+                      when
+                        not $ internal/positive-safe-integer? samples
+                        raise |WebGPU.texture.sample-count-must-be-a-positive-safe-integer
+                      Some samples
+                  (:none) None
+                dimension $ match (:dimension descriptor)
+                  (:some dim)
+                    do
+                      when
+                        not $ or (= dim |1d) (= dim |2d) (= dim |3d)
+                        raise |WebGPU.texture.dimension-must-be-1d-2d-or-3d
+                      Some dim
+                  (:none) None
               when
                 not $ internal/positive-safe-integer? width
                 raise |WebGPU.texture.width-must-be-a-positive-safe-integer
@@ -4578,35 +4627,8 @@
                   > usage 63
                 raise |WebGPU.texture.usage-must-be-a-nonzero-known-bitmask
               let
-                  size-obj $ calcit.js/&js-object :width width :height height :depthOrArrayLayers depth
-                  js-desc $ calcit.js/&js-object :size size-obj :format format :usage usage
-                match (:mip-level-count descriptor)
-                  (:some mip)
-                    do
-                      when
-                        not $ internal/positive-safe-integer? mip
-                        raise |WebGPU.texture.mip-level-count-must-be-a-positive-safe-integer
-                      js/Reflect.set js-desc |mipLevelCount mip
-                      , &unit
-                  (:none) &unit
-                match (:sample-count descriptor)
-                  (:some samples)
-                    do
-                      when
-                        not $ internal/positive-safe-integer? samples
-                        raise |WebGPU.texture.sample-count-must-be-a-positive-safe-integer
-                      js/Reflect.set js-desc |sampleCount samples
-                      , &unit
-                  (:none) &unit
-                match (:dimension descriptor)
-                  (:some dim)
-                    do
-                      when
-                        not $ or (= dim |1d) (= dim |2d) (= dim |3d)
-                        raise |WebGPU.texture.dimension-must-be-1d-2d-or-3d
-                      js/Reflect.set js-desc |dimension dim
-                      , &unit
-                  (:none) &unit
+                  size $ internal/TextureExtent3D :width width :height height :depth-or-array-layers depth
+                  js-desc $ to-js-dict $ internal/TextureDescriptorPayload :size size :format format :usage usage :mip-level-count mip-level-count :sample-count sample-count :dimension dimension
                 internal/texture-host $ device .create-texture js-desc
           :examples $ []
           :ffi $ {} (:backend :js) (:target :browser)
@@ -4851,11 +4873,22 @@
         'QueueHost $ %{} 'CodeEntry (:doc |)
           :code $ quote $ deftrait QueueHost
             .copy-external-image-to-texture $ Fn js-ffi.webgpu-internal/QueueHost JsObject JsObject JsObject $ -> Unit
-            .on-submitted-work-done $ Fn js-ffi.webgpu-internal/QueueHost $ -> (JsNullish JsObject)
+            .on-submitted-work-done $ Fn js-ffi.webgpu-internal/QueueHost $ -> (JsPromise Unit)
           :examples $ []
           :ffi $ {} (:backend :js) (:kind :external-object) (:target :browser)
             :names $ {} (:copy-external-image-to-texture |copyExternalImageToTexture) (:on-submitted-work-done |onSubmittedWorkDone)
           :schema $ quote Trait
+        'TextureDescriptorPayload $ %{} 'CodeEntry (:doc |)
+          :code $ quote $ defstruct TextureDescriptorPayload (:size TextureExtent3D) (:format String) (:usage Number)
+            :mip-level-count $ Option Number
+            :sample-count $ Option Number
+            :dimension $ Option String
+          :examples $ []
+          :schema $ quote StructDef
+        'TextureExtent3D $ %{} 'CodeEntry (:doc |)
+          :code $ quote $ defstruct TextureExtent3D (:width Number) (:height Number) (:depth-or-array-layers Number)
+          :examples $ []
+          :schema $ quote StructDef
         'adapter-host $ %{} 'CodeEntry (:doc |)
           :code $ quote $ defn adapter-host (value)
             let
@@ -4917,10 +4950,11 @@
                   failed! $ error-message error
               , &unit
           :examples $ []
-          :schema $ quote $ Fn (JsNullish JsObject)
+          :schema $ quote $ Fn T
             Fn (JsNullish JsObject) (-> Unit)
             Fn String $ -> Unit
             -> Unit
+            :generics T
             :features :js-ffi
         'positive-safe-integer? $ %{} 'CodeEntry (:doc |)
           :code $ quote $ defn positive-safe-integer? (value)
@@ -4936,7 +4970,7 @@
               contract/expect-function |WebGPU.promise-host.then $ contract/object-field |WebGPU.promise-host object |then
               js-cast object 'js-ffi.webgpu-internal/PromiseHost
           :examples $ []
-          :schema $ quote $ Fn (JsNullish JsObject) (-> PromiseHost) (:features :js-ffi)
+          :schema $ quote $ Fn T (-> PromiseHost) (:generics T) (:features :js-ffi)
         'queue-host $ %{} 'CodeEntry (:doc |)
           :code $ quote $ defn queue-host (value)
             let
