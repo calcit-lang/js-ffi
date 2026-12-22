@@ -3,18 +3,15 @@
   :about "|Machine-generated snapshot. Do not edit directly — changes will be overwritten. Use `calcit query` to inspect and `calcit edit`/`calcit tree` to modify. Run `calcit docs agents --contract` before mutations; use `--full` for first orientation or changed contract digest. Manual edits must follow format and schema conventions, then run `calcit edit format`."
   :package |js-ffi
   :entries $ {}
-    :browser $ {} (:description |) (:init-fn 'js-ffi.browser-test/main!) (:mode :js) (:reload-fn 'js-ffi.browser-test/reload!) (:target :browser)
+    :browser $ {} (:init-fn 'js-ffi.browser-test/main!) (:mode :js) (:reload-fn 'js-ffi.browser-test/reload!) (:target :browser)
       :feature-policy $ {} $ :js-ffi :error
       :modules $ []
-      :type-slots $ {}
-    :default $ {} (:description |) (:init-fn 'js-ffi.node-test/main!) (:mode :native) (:reload-fn 'js-ffi.node-test/reload!) (:target :node)
+    :default $ {} (:init-fn 'js-ffi.node-test/main!) (:mode :native) (:reload-fn 'js-ffi.node-test/reload!) (:target :node)
       :feature-policy $ {} $ :js-ffi :error
       :modules $ []
-      :type-slots $ {}
-    :node $ {} (:description |) (:init-fn 'js-ffi.node-test/main!) (:mode :native) (:reload-fn 'js-ffi.node-test/reload!) (:target :node)
+    :node $ {} (:init-fn 'js-ffi.node-test/main!) (:mode :native) (:reload-fn 'js-ffi.node-test/reload!) (:target :node)
       :feature-policy $ {} $ :js-ffi :error
       :modules $ []
-      :type-slots $ {}
   :files $ {}
     'js-ffi.browser $ %{} 'FileEntry
       :defs $ {}
@@ -36,7 +33,6 @@
         'DOMRectHost $ %{} 'CodeEntry
           :doc "|原生getBoundingClientRect结果的只读left/top/width/height能力，单位CSS px；不包含DPR缩放、逆矩阵或Scene几何。"
           :code $ quote $ deftrait DOMRectHost (:left 'Number) (:top 'Number) (:width 'Number) (:height 'Number)
-          :examples $ []
           :ffi $ {} (:backend :js) (:kind :external-object) (:target :browser)
             :names $ {} (:height |height) (:left |left) (:top |top) (:width |width)
           :schema $ quote Trait
@@ -45,7 +41,6 @@
           :code $ quote $ deftrait DataTransferHost
             .get-data $ Fn DataTransferHost String $ -> String
             .set-data! $ Fn DataTransferHost String String $ -> Unit
-          :examples $ []
           :ffi $ {} (:backend :js) (:kind :external-object) (:target :browser)
             :names $ {} (:get-data |getData) (:set-data! |setData)
           :schema $ quote Trait
@@ -85,7 +80,6 @@
           :doc "|External DOM children collection with typed length and nullable indexed element lookup."
           :code $ quote $ deftrait DomChildrenHost (:length 'Number)
             .item $ Fn js-ffi.browser/DomChildrenHost Number $ -> (JsNullish js-ffi.browser/DomElementHost)
-          :examples $ []
           :ffi $ {} (:backend :js) (:kind :external-object) (:target :browser)
             :names $ {}
           :schema $ quote Trait
@@ -141,7 +135,6 @@
         'DomInnerTextHost $ %{} 'CodeEntry
           :doc "|Minimal writable innerText capability for rendered HTML elements; not required of non-HTML elements such as SVG."
           :code $ quote $ deftrait DomInnerTextHost (:inner-text 'String)
-          :examples $ []
           :ffi $ {} (:backend :js) (:kind :external-object) (:target :browser)
             :names $ {} $ :inner-text |innerText
             :writable $ #{} :inner-text
@@ -161,7 +154,6 @@
         'DomPlaceholderHost $ %{} 'CodeEntry
           :doc "|Minimal writable placeholder capability shared by input and textarea; checked only at placeholder use."
           :code $ quote $ deftrait DomPlaceholderHost (:placeholder 'String)
-          :examples $ []
           :ffi $ {} (:backend :js) (:kind :external-object) (:target :browser)
             :writable $ #{} :placeholder
           :schema $ quote Trait
@@ -170,14 +162,12 @@
           :doc "|External selectable text-control capability shared by input and textarea elements."
           :code $ quote $ deftrait DomSelectableHost
             .select! $ Fn js-ffi.browser/DomSelectableHost $ -> Unit
-          :examples $ []
           :ffi $ {} (:backend :js) (:kind :external-object) (:target :browser)
             :names $ {} $ :select! |select
           :schema $ quote Trait
         'DomValueHost $ %{} 'CodeEntry
           :doc "|Minimal writable value capability shared by input, textarea and select elements; not required of ordinary DOM elements."
           :code $ quote $ deftrait DomValueHost (:value 'String)
-          :examples $ []
           :ffi $ {} (:backend :js) (:kind :external-object) (:target :browser)
             :writable $ #{} :value
           :schema $ quote Trait
@@ -186,7 +176,6 @@
           :doc "|浏览器拖拽事件能力；dataTransfer 可能为空，非空值通过 data-transfer-host 受检。"
           :code $ quote $ deftrait DragEventHost ('requires EventHost)
             :data-transfer $ JsNullish JsObject
-          :examples $ []
           :ffi $ {} (:backend :js) (:kind :external-object) (:target :browser)
             :names $ {} $ :data-transfer |dataTransfer
           :schema $ quote Trait
@@ -224,12 +213,10 @@
             :capture $ Option Bool
             :once $ Option Bool
             :passive $ Option Bool
-          :examples $ []
           :schema $ quote StructDef
         'FileHost $ %{} 'CodeEntry
           :doc "|External File capability extending BlobHost with file name and lastModified timestamp."
           :code $ quote $ deftrait FileHost ('requires BlobHost) (:name 'String) (:last-modified 'Number)
-          :examples $ []
           :ffi $ {} (:backend :js) (:kind :external-object) (:target :browser)
             :names $ {} (:last-modified |lastModified) (:text |text)
           :schema $ quote Trait
@@ -238,7 +225,6 @@
           :doc "|External FileList capability exposing length and nullable indexed FileHost access."
           :code $ quote $ deftrait FileListHost (:length 'Number)
             .item $ Fn js-ffi.browser/FileListHost Number $ -> (JsNullish js-ffi.browser/FileHost)
-          :examples $ []
           :ffi $ {} (:backend :js) (:kind :external-object) (:target :browser)
             :names $ {}
           :schema $ quote Trait
@@ -252,13 +238,11 @@
             :unicode-range $ Option String
             :feature-settings $ Option String
             :display $ Option String
-          :examples $ []
           :schema $ quote StructDef
         'FontFaceHost $ %{} 'CodeEntry
           :doc "|External FontFace capability exposing read-only font metadata, status, and its raw load Promise method."
           :code $ quote $ deftrait FontFaceHost (:family 'String) (:status 'String) (:style 'String) (:weight 'String) (:stretch 'String) (:unicode-range 'String) (:display 'String)
             .load $ Fn js-ffi.browser/FontFaceHost $ -> (JsPromise js-ffi.browser/FontFaceHost)
-          :examples $ []
           :ffi $ {} (:backend :js) (:kind :external-object) (:target :browser)
             :names $ {} (:display |display) (:family |family) (:load |load) (:status |status) (:stretch |stretch) (:style |style) (:unicode-range |unicodeRange) (:weight |weight)
           :schema $ quote Trait
@@ -274,7 +258,6 @@
             .check-text? $ Fn js-ffi.browser/FontFaceSetHost String String $ -> Bool
             .load $ Fn js-ffi.browser/FontFaceSetHost String $ -> (JsPromise JsObject)
             .load-text $ Fn js-ffi.browser/FontFaceSetHost String String $ -> (JsPromise JsObject)
-          :examples $ []
           :ffi $ {} (:backend :js) (:kind :external-object) (:target :browser)
             :names $ {} (:add! |add) (:check-text? |check) (:check? |check) (:delete! |delete) (:has? |has) (:load |load) (:load-text |load) (:ready |ready) (:size |size) (:status |status)
           :schema $ quote Trait
@@ -282,7 +265,6 @@
         'FontFaceStatus $ %{} 'CodeEntry
           :doc "|Typed FontFace.status values with an unknown String variant for forward compatibility."
           :code $ quote $ defenum FontFaceStatus (:unloaded) (:loading) (:loaded) (:error) (:unknown String)
-          :examples $ []
           :schema $ quote EnumDef
         'FormDataHost $ %{} 'CodeEntry
           :doc "|External FormData capability for building multipart request bodies from String, BlobHost, and FileHost fields."
@@ -338,7 +320,6 @@
         'LocationSnapshot $ %{} 'CodeEntry
           :doc "|Typed copy of the stable browser Location URL fields."
           :code $ quote $ defstruct LocationSnapshot (:href String) (:origin String) (:protocol String) (:host String) (:hostname String) (:port String) (:pathname String) (:search String) (:hash String)
-          :examples $ []
           :schema $ quote StructDef
         'MediaQueryListHost $ %{} 'CodeEntry
           :doc "|External matchMedia result with stable media and matches fields. Listener APIs remain adapter-specific."
@@ -363,7 +344,6 @@
             .set-pointer-capture! $ Fn js-ffi.browser/PointerCaptureElementHost Number $ -> Unit
             .release-pointer-capture! $ Fn js-ffi.browser/PointerCaptureElementHost Number $ -> Unit
             .has-pointer-capture? $ Fn js-ffi.browser/PointerCaptureElementHost Number $ -> Bool
-          :examples $ []
           :ffi $ {} (:backend :js) (:kind :external-object) (:target :browser)
             :names $ {} (:get-bounding-client-rect |getBoundingClientRect) (:has-pointer-capture? |hasPointerCapture) (:release-pointer-capture! |releasePointerCapture) (:set-pointer-capture! |setPointerCapture)
           :schema $ quote Trait
@@ -378,7 +358,6 @@
         'PointerInputEventHost $ %{} 'CodeEntry
           :doc "|原生PointerEvent输入能力：pointerId、client坐标、button/buttons、isPrimary与pointerType，并继承EventHost。只暴露平台数据，不进行命中、坐标逆变换或捕获策略；旧layer坐标PointerEventHost保留。"
           :code $ quote $ deftrait PointerInputEventHost ('requires EventHost) (:pointer-id 'Number) (:client-x 'Number) (:client-y 'Number) (:button 'Number) (:buttons 'Number) (:primary? 'Bool) (:pointer-type 'String)
-          :examples $ []
           :ffi $ {} (:backend :js) (:kind :external-object) (:target :browser)
             :names $ {} (:button |button) (:buttons |buttons) (:client-x |clientX) (:client-y |clientY) (:pointer-id |pointerId) (:pointer-type |pointerType) (:primary? |isPrimary)
           :schema $ quote Trait
@@ -414,14 +393,12 @@
             :start $ Option Number
             :end $ Option Number
             :text-length Number
-          :examples $ []
           :schema $ quote StructDef
         'TextSelectionHost $ %{} 'CodeEntry
           :doc "|输入控件的最小选区字段；selectionStart/End 可能为 null，读取时由 text-selection 逐项检查。"
           :code $ quote $ deftrait TextSelectionHost (:value 'String)
             :selection-start $ JsNullish Number
             :selection-end $ JsNullish Number
-          :examples $ []
           :ffi $ {} (:backend :js) (:kind :external-object) (:target :browser)
             :names $ {} (:selection-end |selectionEnd) (:selection-start |selectionStart)
           :schema $ quote Trait
@@ -500,7 +477,6 @@
                 host-window $ window-host
               host-window .add-event-listener-with-options! event-name callback $ event-listener-options->js options
               , &unit
-          :examples $ []
           :ffi $ {} (:backend :js) (:target :browser)
           :schema $ quote $ Fn String
             Fn EventHost (-> Unit) (:features :io :js-ffi :state)
@@ -508,12 +484,10 @@
         'alert! $ %{} 'CodeEntry
           :doc "|Show one blocking browser alert String and return Unit."
           :code $ quote $ defn alert! (message) (js/alert message) &unit
-          :examples $ []
           :schema $ quote $ Fn String (-> Unit) (:features :js-ffi)
         'append-child! $ %{} 'CodeEntry
           :doc "|Appends one typed DOM host element to another and returns the child. This keeps DOM insertion inside the browser FFI boundary."
           :code $ quote $ defn append-child! (parent child) (parent .append-child! child)
-          :examples $ []
           :schema $ quote $ Fn DomElementHost DomElementHost (-> DomElementHost) (:features :js-ffi)
         'blob-create $ %{} 'CodeEntry
           :doc "|Create a browser Blob containing one UTF-8 String part."
@@ -521,7 +495,6 @@
             js-cast
               calcit.js/new js/Blob $ js/Array.of text
               , BlobHost
-          :examples $ []
           :schema $ quote $ Fn String (-> BlobHost) (:features :js-ffi)
         'blob-text $ %{} 'CodeEntry
           :doc "|Await Blob.text once and decode the UTF-8 String or normalize a JsError."
@@ -535,34 +508,29 @@
               (:ok text) (Result :ok text)
               (:err message)
                 Result :err $ shared/normalize-error message
-          :examples $ []
           :schema $ quote $ Fn BlobHost
             -> $ Result String shared/JsError
             :features :js-ffi
         'cancel-animation-frame! $ %{} 'CodeEntry
           :doc "|Cancel a browser numeric handle; unknown handles are harmless."
           :code $ quote $ defn cancel-animation-frame! (handle) (js/cancelAnimationFrame handle) &unit
-          :examples $ []
           :ffi $ {} (:backend :js) (:target :browser)
           :schema $ quote $ Fn Number (-> Unit) (:features :js-ffi)
         'child-element-at $ %{} 'CodeEntry
           :doc "|Return the indexed child element as Option, normalizing the host nullish result."
           :code $ quote $ defn child-element-at (children idx)
             js-nullish->option $ children .item idx
-          :examples $ []
           :schema $ quote $ Fn DomChildrenHost Number
             -> $ Option DomElementHost
             :features :js-ffi
         'clear-interval! $ %{} 'CodeEntry
           :doc "|Cancel a browser numeric handle; unknown handles are harmless."
           :code $ quote $ defn clear-interval! (handle) (js/clearInterval handle) &unit
-          :examples $ []
           :ffi $ {} (:backend :js) (:target :browser)
           :schema $ quote $ Fn Number (-> Unit) (:features :js-ffi)
         'clear-timeout! $ %{} 'CodeEntry
           :doc "|Cancel a browser numeric handle; unknown handles are harmless."
           :code $ quote $ defn clear-timeout! (handle) (js/clearTimeout handle) &unit
-          :examples $ []
           :ffi $ {} (:backend :js) (:target :browser)
           :schema $ quote $ Fn Number (-> Unit) (:features :js-ffi)
         'clipboard-read-text! $ %{} 'CodeEntry
@@ -577,14 +545,12 @@
               (:ok text) (Result :ok text)
               (:err message)
                 Result :err $ shared/normalize-error message
-          :examples $ []
           :schema $ quote $ Fn
             -> $ Result String shared/JsError
             :features :js-ffi
         'clipboard-write-text! $ %{} 'CodeEntry
           :doc "|Write text to the browser clipboard through navigator.clipboard. The host Promise is not awaited and the adapter returns Unit."
           :code $ quote $ defn clipboard-write-text! (text) (js/navigator.clipboard.writeText text) &unit
-          :examples $ []
           :schema $ quote $ Fn String (-> Unit) (:features :js-ffi)
         'console-error! $ %{} 'CodeEntry
           :doc "|Compatibility wrapper for shared/console-error!. It accepts one String and returns Unit."
@@ -602,7 +568,6 @@
             let
                 host-document $ document-host
               host-document .create-element tag-name
-          :examples $ []
           :schema $ quote $ Fn String (-> DomElementHost) (:features :js-ffi)
         'create-element-ns $ %{} 'CodeEntry
           :doc "|Create a namespaced DOM element (for example SVG) through DocumentHost."
@@ -610,11 +575,9 @@
             let
                 host $ document-host
               host .create-element-ns namespace tag-name
-          :examples $ []
           :schema $ quote $ Fn String String (-> DomElementHost) (:features :js-ffi)
         'data-transfer-host $ %{} 'CodeEntry (:doc "|受检转换 DataTransfer 宿主能力，保持对象身份并检查方法可调用。")
           :code $ quote $ defn data-transfer-host (value) (js-cast value 'DataTransferHost)
-          :examples $ []
           :schema $ quote $ Fn T (-> DataTransferHost) (:generics T) (:features :js-ffi)
         'decode-document-ready-state $ %{} 'CodeEntry
           :doc "|Decode document.readyState String to DocumentReadyState while preserving unknown values."
@@ -645,7 +608,6 @@
               |loaded $ FontFaceStatus :loaded
               |error $ FontFaceStatus :error
               _ $ FontFaceStatus :unknown raw
-          :examples $ []
           :schema $ quote $ Fn String (-> FontFaceStatus)
           :tests $ [] $ %{} 'TestEntry (:name |decode-variants)
             :code $ quote $ do
@@ -679,7 +641,6 @@
             let
                 host $ document-host
               js-nullish->option $ host :active-element
-          :examples $ []
           :schema $ quote $ Fn
             -> $ Option DomElementHost
             :features :js-ffi
@@ -689,7 +650,6 @@
             let
                 document $ document-host
               document .add-event-listener! event-name callback
-          :examples $ []
           :schema $ quote $ Fn String
             Fn EventHost (-> Unit) (:features :io :js-ffi :state)
             -> Unit
@@ -701,7 +661,6 @@
                 document $ document-host
               document .add-event-listener-with-options! event-name callback $ event-listener-options->js options
               , &unit
-          :examples $ []
           :ffi $ {} (:backend :js) (:target :browser)
           :schema $ quote $ Fn String
             Fn EventHost (-> Unit) (:features :io :js-ffi :state)
@@ -714,7 +673,6 @@
                 do (append-child! body-element element) &unit
               (:none)
                 raise "|JS FFI contract violation: document.body expected Object, got nullish"
-          :examples $ []
           :schema $ quote $ Fn DomElementHost (-> Unit) (:features :js-ffi)
         'document-available? $ %{} 'CodeEntry
           :doc "|Return whether document is present. Use this guard before touching DOM objects so shared code can be checked in both Node.js and browsers. Example: (document-available?) => true"
@@ -729,7 +687,6 @@
             let
                 host $ document-host
               js-nullish->option $ host :body
-          :examples $ []
           :schema $ quote $ Fn
             -> $ Option DomElementHost
             :features :js-ffi
@@ -739,7 +696,6 @@
             let
                 host $ document-host
               js-nullish->option $ host :document-element
-          :examples $ []
           :schema $ quote $ Fn
             -> $ Option DomElementHost
             :features :js-ffi
@@ -749,13 +705,11 @@
             js-cast
               js/Reflect.get (document-host) |fonts
               , FontFaceSetHost
-          :examples $ []
           :ffi $ {} (:backend :js) (:target :browser)
           :schema $ quote $ Fn (-> FontFaceSetHost) (:features :js-ffi)
         'document-host $ %{} 'CodeEntry
           :doc "|Return the typed DocumentHost capability for the current browser document."
           :code $ quote $ defn document-host () (unsafe-coerce js/document DocumentHost)
-          :examples $ []
           :ffi $ {} (:backend :js) (:target :browser)
           :schema $ quote $ Fn (-> DocumentHost) (:features :js-ffi)
         'document-ready-state $ %{} 'CodeEntry
@@ -771,7 +725,6 @@
             let
                 document $ document-host
               document .remove-event-listener! event-name callback
-          :examples $ []
           :schema $ quote $ Fn String
             Fn EventHost (-> Unit) (:features :io :js-ffi :state)
             -> Unit
@@ -783,7 +736,6 @@
                 document $ document-host
               document .remove-event-listener-with-options! event-name callback $ event-listener-options->js options
               , &unit
-          :examples $ []
           :ffi $ {} (:backend :js) (:target :browser)
           :schema $ quote $ Fn String
             Fn EventHost (-> Unit) (:features :io :js-ffi :state)
@@ -799,15 +751,12 @@
                 host $ document-host
               calcit.js/js-set host :title title
               , &unit
-          :examples $ []
           :schema $ quote $ Fn String (-> Unit) (:features :js-ffi)
         'drag-event-host $ %{} 'CodeEntry (:doc "|受检转换拖拽事件宿主能力；dataTransfer 允许为空。")
           :code $ quote $ defn drag-event-host (value) (js-cast value 'DragEventHost)
-          :examples $ []
           :schema $ quote $ Fn T (-> DragEventHost) (:generics T) (:features :js-ffi)
         'element-add-event-listener! $ %{} 'CodeEntry (:doc "|Register a typed event listener on one element.")
           :code $ quote $ defn element-add-event-listener! (element event-name callback) (element .add-event-listener! event-name callback) &unit
-          :examples $ []
           :schema $ quote $ Fn DomElementHost String
             Fn EventHost (-> Unit) (:features :io :js-ffi :state)
             -> Unit
@@ -817,20 +766,17 @@
           :code $ quote $ defn element-add-event-listener-with-options! (element event-name callback options)
             element .add-event-listener-with-options! event-name callback $ event-listener-options->js options
             , &unit
-          :examples $ []
           :ffi $ {} (:backend :js) (:target :browser)
           :schema $ quote $ Fn DomElementHost String
             Fn EventHost (-> Unit) (:features :io :js-ffi :state)
             , EventListenerOptions (-> Unit) (:features :js-ffi)
         'element-blur! $ %{} 'CodeEntry (:doc "|Blur an HTML element with blur capability.")
           :code $ quote $ defn element-blur! (element) (element .blur!) &unit
-          :examples $ []
           :ffi $ {} (:backend :js) (:target :browser)
           :schema $ quote $ Fn DomElementHost (-> Unit) (:features :js-ffi)
         'element-bounding-client-rect $ %{} 'CodeEntry (:doc "|读取原生client边界并受检为只读DOMRectHost；不缓存，不乘DPR，原生异常保留。")
           :code $ quote $ defn element-bounding-client-rect (element)
             js-cast (element .get-bounding-client-rect) 'DOMRectHost
-          :examples $ []
           :schema $ quote $ Fn PointerCaptureElementHost (-> DOMRectHost) (:features :js-ffi)
         'element-bounding-rect $ %{} 'CodeEntry
           :doc "|Copy getBoundingClientRect into a normalized ElementRect; a non-object result or non-Number field raises a contract violation."
@@ -886,7 +832,6 @@
         'element-clone $ %{} 'CodeEntry
           :doc "|Clone a DOM element, optionally including its descendants."
           :code $ quote $ defn element-clone (element deep?) (.clone-node element deep?)
-          :examples $ []
           :schema $ quote $ Fn DomElementHost Bool (-> DomElementHost) (:features :js-ffi)
         'element-data-get $ %{} 'CodeEntry
           :doc "|Read one data-* attribute as Option<String> through element.dataset."
@@ -895,7 +840,6 @@
                 dataset $ contract/expect-object |element.dataset $ calcit.js/js-get element |dataset
                 value $ calcit.js/js-get dataset key
               if (js-nullish? value) None $ Some $ contract/expect-string |element.dataset value
-          :examples $ []
           :schema $ quote $ Fn DomElementHost String
             -> $ Option String
             :features :js-ffi
@@ -904,25 +848,21 @@
           :code $ quote $ defn element-data-remove! (element key)
             calcit.js/js-delete (calcit.js/js-get element |dataset) key
             , &unit
-          :examples $ []
           :schema $ quote $ Fn DomElementHost String (-> Unit) (:features :js-ffi)
         'element-data-set! $ %{} 'CodeEntry
           :doc "|Set one data-* attribute through element.dataset."
           :code $ quote $ defn element-data-set! (element key value)
             calcit.js/js-set (calcit.js/js-get element |dataset) key value
             , &unit
-          :examples $ []
           :schema $ quote $ Fn DomElementHost String String (-> Unit) (:features :js-ffi)
         'element-dataset $ %{} 'CodeEntry
           :doc "|Returns the raw DOM element dataset object. Prefer element-data-get / element-data-set! / element-data-remove! for typed access; this raw accessor is deprecated and will be removed in a future release."
           :code $ quote $ defn element-dataset (element) (element :dataset)
-          :examples $ []
           :schema $ quote $ Fn DomElementHost (-> JsObject) (:features :js-ffi)
         'element-dispatch-event! $ %{} 'CodeEntry
           :doc "|Dispatch a host Event through an element and return whether it was not canceled."
           :code $ quote $ defn element-dispatch-event! (element event)
             contract/expect-bool |element.dispatchEvent $ element .dispatch-event! event
-          :examples $ []
           :schema $ quote $ Fn DomElementHost EventHost (-> Bool) (:features :js-ffi)
         'element-files $ %{} 'CodeEntry
           :doc "|Read element.files as Option<FileListHost>. A file input with no selected files returns Some of an empty FileListHost; elements without files return None; non-FileList truthy values fail the checked cast."
@@ -932,7 +872,6 @@
               (:some raw)
                 Some $ js-cast raw FileListHost
               (:none) None
-          :examples $ []
           :ffi $ {} (:backend :js) (:target :browser)
           :schema $ quote $ Fn DomElementHost
             -> $ Option FileListHost
@@ -941,19 +880,16 @@
           :doc "|Return the first child element as Option, normalizing a missing child."
           :code $ quote $ defn element-first-child (element)
             js-nullish->option $ element :first-element-child
-          :examples $ []
           :schema $ quote $ Fn DomElementHost
             -> $ Option DomElementHost
             :features :js-ffi
         'element-focus! $ %{} 'CodeEntry (:doc "|Focus an HTML element with focus capability.")
           :code $ quote $ defn element-focus! (element) (element .focus!) &unit
-          :examples $ []
           :ffi $ {} (:backend :js) (:target :browser)
           :schema $ quote $ Fn DomElementHost (-> Unit) (:features :js-ffi)
         'element-get-attribute $ %{} 'CodeEntry (:doc "|Read a DOM attribute as Option<String>.")
           :code $ quote $ defn element-get-attribute (element key)
             js-nullish->option $ element .get-attribute key
-          :examples $ []
           :ffi $ {} (:backend :js) (:target :browser)
           :schema $ quote $ Fn DomElementHost String
             -> $ Option String
@@ -970,31 +906,26 @@
         'element-has-pointer-capture? $ %{} 'CodeEntry
           :doc "|直接调用原生Element pointer capture方法；Number不保证pointer已active，值域/异常/隐式释放遵守浏览器语义。"
           :code $ quote $ defn element-has-pointer-capture? (element pointer-id) (element .has-pointer-capture? pointer-id)
-          :examples $ []
           :schema $ quote $ Fn PointerCaptureElementHost Number (-> Bool) (:features :js-ffi)
         'element-host $ %{} 'CodeEntry
           :doc "|Validate an opaque host value as an object and expose the shared DOM element capability."
           :code $ quote $ defn element-host (value)
             unsafe-coerce (expect-host-kind |DOM.element-host |element value) 'js-ffi.browser/DomElementHost
-          :examples $ []
           :schema $ quote $ Fn T (-> DomElementHost) (:generics T) (:features :js-ffi)
         'element-inner-text $ %{} 'CodeEntry
           :doc "|Read rendered element.innerText as String; unlike textContent, innerText reflects CSS visibility and line breaks. Missing or non-String innerText (such as SVG elements) raises a contract violation."
           :code $ quote $ defn element-inner-text (element)
             contract/expect-string |element.innerText $ js/Reflect.get element |innerText
-          :examples $ []
           :ffi $ {} (:backend :js) (:target :browser)
           :schema $ quote $ Fn DomElementHost (-> String) (:features :js-ffi)
         'element-matches? $ %{} 'CodeEntry
           :doc "|Match a CSS selector; invalid selectors raise DOMException."
           :code $ quote $ defn element-matches? (element selector) (element .matches? selector)
-          :examples $ []
           :ffi $ {} (:backend :js) (:target :browser)
           :schema $ quote $ Fn DomElementHost String (-> Bool) (:features :js-ffi)
         'element-query-selector $ %{} 'CodeEntry (:doc "|Find a descendant or return Option.none.")
           :code $ quote $ defn element-query-selector (element selector)
             js-nullish->option $ element .query-selector selector
-          :examples $ []
           :ffi $ {} (:backend :js) (:target :browser)
           :schema $ quote $ Fn DomElementHost String
             -> $ Option DomElementHost
@@ -1002,21 +933,17 @@
         'element-release-pointer-capture! $ %{} 'CodeEntry
           :doc "|直接调用原生Element pointer capture方法；Number不保证pointer已active，值域/异常/隐式释放遵守浏览器语义。"
           :code $ quote $ defn element-release-pointer-capture! (element pointer-id) (element .release-pointer-capture! pointer-id)
-          :examples $ []
           :schema $ quote $ Fn PointerCaptureElementHost Number (-> Unit) (:features :js-ffi)
         'element-remove! $ %{} 'CodeEntry
           :doc "|Remove a DOM element from its current parent and return Unit."
           :code $ quote $ defn element-remove! (element) (element .remove!)
-          :examples $ []
           :schema $ quote $ Fn DomElementHost (-> Unit) (:features :js-ffi)
         'element-remove-attribute! $ %{} 'CodeEntry (:doc "|Remove a DOM attribute.")
           :code $ quote $ defn element-remove-attribute! (element key) (element .remove-attribute! key) &unit
-          :examples $ []
           :ffi $ {} (:backend :js) (:target :browser)
           :schema $ quote $ Fn DomElementHost String (-> Unit) (:features :js-ffi)
         'element-remove-event-listener! $ %{} 'CodeEntry (:doc "|Remove a typed event listener from one element.")
           :code $ quote $ defn element-remove-event-listener! (element event-name callback) (element .remove-event-listener! event-name callback) &unit
-          :examples $ []
           :schema $ quote $ Fn DomElementHost String
             Fn EventHost (-> Unit) (:features :io :js-ffi :state)
             -> Unit
@@ -1026,7 +953,6 @@
           :code $ quote $ defn element-remove-event-listener-with-options! (element event-name callback options)
             element .remove-event-listener-with-options! event-name callback $ event-listener-options->js options
             , &unit
-          :examples $ []
           :ffi $ {} (:backend :js) (:target :browser)
           :schema $ quote $ Fn DomElementHost String
             Fn EventHost (-> Unit) (:features :io :js-ffi :state)
@@ -1034,13 +960,11 @@
         'element-request-fullscreen! $ %{} 'CodeEntry
           :doc "|Request fullscreen for a typed element. The host Promise is not awaited and the adapter returns Unit."
           :code $ quote $ defn element-request-fullscreen! (element) (element .request-fullscreen!) &unit
-          :examples $ []
           :schema $ quote $ Fn DomElementHost (-> Unit) (:features :js-ffi)
         'element-scroll-height $ %{} 'CodeEntry
           :doc "|Read DOM scrollHeight after a Number check; this is content height, not clientHeight. Host getter exceptions propagate."
           :code $ quote $ defn element-scroll-height (element)
             contract/expect-number |DOM.element.scrollHeight $ element :scroll-height
-          :examples $ []
           :ffi $ {} (:backend :js) (:target :browser)
           :schema $ quote $ Fn DomElementHost (-> Number) (:features :js-ffi)
         'element-scroll-into-view! $ %{} 'CodeEntry
@@ -1056,17 +980,14 @@
           :code $ quote $ defn element-scroll-to-bottom! (element)
             calcit.js/js-set element :scroll-top $ element-scroll-height element
             , &unit
-          :examples $ []
           :ffi $ {} (:backend :js) (:target :browser)
           :schema $ quote $ Fn DomElementHost (-> Unit) (:features :js-ffi)
         'element-select! $ %{} 'CodeEntry
           :doc "|Select the editable text of an input or textarea element and return Unit."
           :code $ quote $ defn element-select! (element) (element .select!) &unit
-          :examples $ []
           :schema $ quote $ Fn DomSelectableHost (-> Unit) (:features :js-ffi)
         'element-set-attribute! $ %{} 'CodeEntry (:doc "|Set a DOM attribute.")
           :code $ quote $ defn element-set-attribute! (element key text) (element .set-attribute! key text) &unit
-          :examples $ []
           :ffi $ {} (:backend :js) (:target :browser)
           :schema $ quote $ Fn DomElementHost String String (-> Unit) (:features :js-ffi)
         'element-set-checked! $ %{} 'CodeEntry
@@ -1078,7 +999,6 @@
         'element-set-class-name! $ %{} 'CodeEntry
           :doc "|Replace one element className through DomElementHost.className."
           :code $ quote $ defn element-set-class-name! (element class-name) (calcit.js/js-set element :class-name class-name) &unit
-          :examples $ []
           :schema $ quote $ Fn DomElementHost String (-> Unit) (:features :js-ffi)
         'element-set-css-text! $ %{} 'CodeEntry
           :doc "|Replace one element full inline style text through element.style.cssText."
@@ -1087,17 +1007,14 @@
                 style $ element-style element
               calcit.js/js-set style :css-text text
               , &unit
-          :examples $ []
           :schema $ quote $ Fn DomElementHost String (-> Unit) (:features :js-ffi)
         'element-set-hidden! $ %{} 'CodeEntry
           :doc "|Toggle one element hidden flag through DomElementHost.hidden."
           :code $ quote $ defn element-set-hidden! (element hidden) (calcit.js/js-set element :hidden hidden) &unit
-          :examples $ []
           :schema $ quote $ Fn DomElementHost Bool (-> Unit) (:features :js-ffi)
         'element-set-inner-html! $ %{} 'CodeEntry
           :doc "|Replace one element HTML through DomElementHost.innerHTML."
           :code $ quote $ defn element-set-inner-html! (element html) (calcit.js/js-set element :inner-html html) &unit
-          :examples $ []
           :schema $ quote $ Fn DomElementHost String (-> Unit) (:features :js-ffi)
         'element-set-inner-text! $ %{} 'CodeEntry
           :doc "|Replace rendered element.innerText through checked DomInnerTextHost; unlike textContent, writing innerText normalizes line breaks into rendered breaks and rejects non-HTML elements before writing."
@@ -1106,7 +1023,6 @@
                 host $ js-cast element 'js-ffi.browser/DomInnerTextHost
               calcit.js/js-set host :inner-text text
               , &unit
-          :examples $ []
           :ffi $ {} (:backend :js) (:target :browser)
           :schema $ quote $ Fn DomElementHost String (-> Unit) (:features :js-ffi)
         'element-set-placeholder! $ %{} 'CodeEntry
@@ -1116,24 +1032,20 @@
                 host $ js-cast element 'js-ffi.browser/DomPlaceholderHost
               calcit.js/js-set host :placeholder text
               , &unit
-          :examples $ []
           :schema $ quote $ Fn DomElementHost String (-> Unit) (:features :js-ffi)
         'element-set-pointer-capture! $ %{} 'CodeEntry
           :doc "|直接调用原生Element pointer capture方法；Number不保证pointer已active，值域/异常/隐式释放遵守浏览器语义。"
           :code $ quote $ defn element-set-pointer-capture! (element pointer-id) (element .set-pointer-capture! pointer-id)
-          :examples $ []
           :schema $ quote $ Fn PointerCaptureElementHost Number (-> Unit) (:features :js-ffi)
         'element-set-style! $ %{} 'CodeEntry
           :doc "|Set one inline CSS property on an element and return Unit."
           :code $ quote $ defn element-set-style! (element property value)
             calcit.js/aset (element :style) property value
             , &unit
-          :examples $ []
           :schema $ quote $ Fn DomElementHost String String (-> Unit) (:features :js-ffi)
         'element-set-text-content! $ %{} 'CodeEntry
           :doc "|Replace one element text content through DomElementHost.textContent."
           :code $ quote $ defn element-set-text-content! (element text) (calcit.js/js-set element :text-content text) &unit
-          :examples $ []
           :schema $ quote $ Fn DomElementHost String (-> Unit) (:features :js-ffi)
         'element-set-value! $ %{} 'CodeEntry
           :doc "|Set an input-like element value through checked DomValueHost; unsupported elements fail before writing."
@@ -1142,7 +1054,6 @@
                 host $ js-cast element 'js-ffi.browser/DomValueHost
               calcit.js/js-set host :value value
               , &unit
-          :examples $ []
           :schema $ quote $ Fn DomElementHost String (-> Unit) (:features :js-ffi)
         'element-snapshot $ %{} 'CodeEntry
           :doc "|Copy a typed DOM element into ElementSnapshot, converting nullish textContent to Option<String>."
@@ -1155,7 +1066,6 @@
         'element-style $ %{} 'CodeEntry
           :doc "|Returns the raw DOM element style object. Prefer element-style-get / element-set-style! for typed access; this raw accessor is deprecated and will be removed in a future release."
           :code $ quote $ defn element-style (element) (element :style)
-          :examples $ []
           :schema $ quote $ Fn DomElementHost (-> StyleHost) (:features :js-ffi)
         'element-style-get $ %{} 'CodeEntry
           :doc "|Read one inline CSS property as Option<String> through element.style."
@@ -1168,7 +1078,6 @@
                     value $ calcit.js/js-get style key
                   if (js-nullish? value) None $ Some $ contract/expect-string |element.style value
                 raise $ str "|JS FFI contract violation: " |element.style "| expected Object, got " kind
-          :examples $ []
           :schema $ quote $ Fn DomElementHost String
             -> $ Option String
             :features :js-ffi
@@ -1183,14 +1092,12 @@
           :doc "|Validate an opaque host value as an object and expose the shared browser Event capability."
           :code $ quote $ defn event-host (value)
             unsafe-coerce (expect-host-kind |DOM.event-host |event value) 'js-ffi.browser/EventHost
-          :examples $ []
           :schema $ quote $ Fn T (-> EventHost) (:generics T) (:features :js-ffi)
         'event-listener-host $ %{} 'CodeEntry
           :doc "|Validate an opaque host value as a browser Event listener callback."
           :code $ quote $ defn event-listener-host (value)
             js-cast (contract/expect-function |DOM.event-listener-host value)
               Fn js-ffi.browser/EventHost $ -> Unit
-          :examples $ []
           :schema $ quote $ Fn T
             -> $ Fn EventHost $ -> Unit
             :generics T
@@ -1198,13 +1105,11 @@
         'event-listener-options->js $ %{} 'CodeEntry
           :doc "|Convert EventListenerOptions into a plain JavaScript options object containing only fields explicitly set to Some."
           :code $ quote $ defn event-listener-options->js (options) (to-js-dict options)
-          :examples $ []
           :ffi $ {} (:backend :js) (:target :browser)
           :schema $ quote $ Fn EventListenerOptions (-> JsObject) (:features :js-ffi)
         'event-stop-propagation! $ %{} 'CodeEntry
           :doc "|Stop propagation of a browser Event and return Unit."
           :code $ quote $ defn event-stop-propagation! (event) (event .stop-propagation!) &unit
-          :examples $ []
           :schema $ quote $ Fn EventHost (-> Unit) (:features :js-ffi)
         'event-target-element $ %{} 'CodeEntry
           :doc "|Decode the event target as Option<DomElementHost>; non-element or absent targets yield none."
@@ -1214,7 +1119,6 @@
               if (host-kind? |element target)
                 Some $ unsafe-coerce target 'js-ffi.browser/DomElementHost
                 , None
-          :examples $ []
           :schema $ quote $ Fn EventHost
             -> $ Option DomElementHost
             :features :js-ffi
@@ -1240,13 +1144,11 @@
             let
                 host $ contract/expect-object label value
               if (host-kind? kind host) host $ raise $ str "|JS FFI contract violation: " label "| expected " kind "| host, got another object"
-          :examples $ []
           :ffi $ {} (:backend :js) (:target :browser)
           :schema $ quote $ Fn String String T (-> JsObject) (:generics T) (:features :js-ffi)
         'file-host $ %{} 'CodeEntry
           :doc "|Validate an opaque host value against FileHost (BlobHost members plus name and lastModified) and retain its object identity."
           :code $ quote $ defn file-host (value) (js-cast value FileHost)
-          :examples $ []
           :ffi $ {} (:backend :js) (:target :browser)
           :schema $ quote $ Fn T (-> FileHost) (:generics T) (:features :js-ffi)
         'file-list->list $ %{} 'CodeEntry
@@ -1268,7 +1170,6 @@
                       (:none)
                         raise $ str "|file-list.item(" idx "|) returned nullish within length " total
                     , acc
-          :examples $ []
           :ffi $ {} (:backend :js) (:target :browser)
           :schema $ quote $ Fn FileListHost
             -> $ List FileHost
@@ -1281,7 +1182,6 @@
               (:some raw)
                 Some $ js-cast raw FileHost
               (:none) None
-          :examples $ []
           :ffi $ {} (:backend :js) (:target :browser)
           :schema $ quote $ Fn FileListHost Number
             -> $ Option FileHost
@@ -1289,7 +1189,6 @@
         'file-list-host $ %{} 'CodeEntry
           :doc "|Validate an opaque host value against FileListHost (length and item) and retain its object identity."
           :code $ quote $ defn file-list-host (value) (js-cast value FileListHost)
-          :examples $ []
           :ffi $ {} (:backend :js) (:target :browser)
           :schema $ quote $ Fn T (-> FileListHost) (:generics T) (:features :js-ffi)
         'font-face-create $ %{} 'CodeEntry
@@ -1302,19 +1201,16 @@
                   , FontFaceHost
               (:none)
                 js-cast (calcit.js/new js/FontFace family source) FontFaceHost
-          :examples $ []
           :ffi $ {} (:backend :js) (:target :browser)
           :schema $ quote $ Fn String String (Option FontFaceDescriptors) (-> FontFaceHost) (:features :js-ffi)
         'font-face-descriptors->js $ %{} 'CodeEntry
           :doc "|Convert FontFaceDescriptors into a plain JavaScript descriptors object containing only fields explicitly set to Some."
           :code $ quote $ defn font-face-descriptors->js (descriptors) (to-js-dict descriptors)
-          :examples $ []
           :ffi $ {} (:backend :js) (:target :browser)
           :schema $ quote $ Fn FontFaceDescriptors (-> JsObject) (:features :js-ffi)
         'font-face-host $ %{} 'CodeEntry
           :doc "|Validate an opaque host value against FontFaceHost and preserve its host object identity."
           :code $ quote $ defn font-face-host (value) (js-cast value FontFaceHost)
-          :examples $ []
           :ffi $ {} (:backend :js) (:target :browser)
           :schema $ quote $ Fn T (-> FontFaceHost) (:generics T) (:features :js-ffi)
         'font-face-load! $ %{} 'CodeEntry
@@ -1331,7 +1227,6 @@
               (:ok loaded) (Result :ok loaded)
               (:err message)
                 Result :err $ shared/normalize-error message
-          :examples $ []
           :ffi $ {} (:backend :js) (:target :browser)
           :schema $ quote $ Fn FontFaceHost
             -> $ Result FontFaceHost shared/JsError
@@ -1340,7 +1235,6 @@
           :doc "|Add a FontFaceHost to a FontFaceSetHost and return the same FontFaceSetHost."
           :code $ quote $ defn font-face-set-add! (font-set face)
             js-cast (font-set .add! face) FontFaceSetHost
-          :examples $ []
           :ffi $ {} (:backend :js) (:target :browser)
           :schema $ quote $ Fn FontFaceSetHost FontFaceHost (-> FontFaceSetHost) (:features :js-ffi)
         'font-face-set-check? $ %{} 'CodeEntry
@@ -1349,27 +1243,23 @@
             contract/expect-bool |fontFaceSet.check $ match text
               (:some sample) (font-set .check-text? font sample)
               (:none) (font-set .check? font)
-          :examples $ []
           :ffi $ {} (:backend :js) (:target :browser)
           :schema $ quote $ Fn FontFaceSetHost String (Option String) (-> Bool) (:features :js-ffi)
         'font-face-set-delete! $ %{} 'CodeEntry
           :doc "|Remove a FontFaceHost from a FontFaceSetHost and return true if it was present and removed."
           :code $ quote $ defn font-face-set-delete! (font-set face)
             contract/expect-bool |fontFaceSet.delete $ font-set .delete! face
-          :examples $ []
           :ffi $ {} (:backend :js) (:target :browser)
           :schema $ quote $ Fn FontFaceSetHost FontFaceHost (-> Bool) (:features :js-ffi)
         'font-face-set-has? $ %{} 'CodeEntry
           :doc "|Return whether a FontFaceSetHost currently contains the given FontFaceHost."
           :code $ quote $ defn font-face-set-has? (font-set face)
             contract/expect-bool |fontFaceSet.has $ font-set .has? face
-          :examples $ []
           :ffi $ {} (:backend :js) (:target :browser)
           :schema $ quote $ Fn FontFaceSetHost FontFaceHost (-> Bool) (:features :js-ffi)
         'font-face-set-host $ %{} 'CodeEntry
           :doc "|Validate an opaque host value against FontFaceSetHost and preserve its host object identity."
           :code $ quote $ defn font-face-set-host (value) (js-cast value FontFaceSetHost)
-          :examples $ []
           :ffi $ {} (:backend :js) (:target :browser)
           :schema $ quote $ Fn T (-> FontFaceSetHost) (:generics T) (:features :js-ffi)
         'font-face-set-load! $ %{} 'CodeEntry
@@ -1400,7 +1290,6 @@
               (:ok faces) (Result :ok faces)
               (:err message)
                 Result :err $ shared/normalize-error message
-          :examples $ []
           :ffi $ {} (:backend :js) (:target :browser)
           :schema $ quote $ Fn FontFaceSetHost String (Option String)
             -> $ Result (List FontFaceHost) shared/JsError
@@ -1419,7 +1308,6 @@
               (:ok ready-set) (Result :ok ready-set)
               (:err message)
                 Result :err $ shared/normalize-error message
-          :examples $ []
           :ffi $ {} (:backend :js) (:target :browser)
           :schema $ quote $ Fn FontFaceSetHost
             -> $ Result FontFaceSetHost shared/JsError
@@ -1428,13 +1316,11 @@
           :doc "|Read and decode FontFace.status into FontFaceStatus."
           :code $ quote $ defn font-face-status (face)
             decode-font-face-status $ contract/expect-string |fontFace.status $ face :status
-          :examples $ []
           :ffi $ {} (:backend :js) (:target :browser)
           :schema $ quote $ Fn FontFaceHost (-> FontFaceStatus) (:features :js-ffi)
         'form-data-append! $ %{} 'CodeEntry
           :doc "|Append one String field to a FormData capability."
           :code $ quote $ defn form-data-append! (form name value) (form .append! name value) &unit
-          :examples $ []
           :schema $ quote $ Fn FormDataHost String String (-> Unit) (:features :js-ffi)
         'form-data-append-blob! $ %{} 'CodeEntry
           :doc "|Append a BlobHost field to FormDataHost with an optional filename; None calls the 2-argument native append without passing undefined."
@@ -1443,7 +1329,6 @@
               (:some file-name) (form .append-blob-named! name value file-name)
               (:none) (form .append-blob! name value)
             , &unit
-          :examples $ []
           :ffi $ {} (:backend :js) (:target :browser)
           :schema $ quote $ Fn FormDataHost String BlobHost (Option String) (-> Unit) (:features :js-ffi)
         'form-data-append-file! $ %{} 'CodeEntry
@@ -1453,32 +1338,27 @@
               (:some file-name) (form .append-file-named! name value file-name)
               (:none) (form .append-file! name value)
             , &unit
-          :examples $ []
           :ffi $ {} (:backend :js) (:target :browser)
           :schema $ quote $ Fn FormDataHost String FileHost (Option String) (-> Unit) (:features :js-ffi)
         'form-data-create $ %{} 'CodeEntry
           :doc "|Create an empty FormData capability for multipart request bodies."
           :code $ quote $ defn form-data-create ()
             js-cast (calcit.js/new js/FormData) FormDataHost
-          :examples $ []
           :ffi $ {} (:backend :js) (:target :browser)
           :schema $ quote $ Fn (-> FormDataHost) (:features :js-ffi)
         'history-push-state! $ %{} 'CodeEntry
           :doc "|Push a history entry through history.pushState without reloading the document."
           :code $ quote $ defn history-push-state! (url) (js/history.pushState 0 | url) &unit
-          :examples $ []
           :schema $ quote $ Fn String (-> Unit) (:features :js-ffi)
         'history-replace-state! $ %{} 'CodeEntry
           :doc "|Replace the current history entry through history.replaceState without reloading the document."
           :code $ quote $ defn history-replace-state! (url) (js/history.replaceState 0 | url) &unit
-          :examples $ []
           :schema $ quote $ Fn String (-> Unit) (:features :js-ffi)
         'host-kind? $ %{} 'CodeEntry
           :doc "|Return whether an opaque host value has the stable shape of a DOM host kind: element, event, keyboard-event, mouse-event, pointer-event, or selectable (input or textarea). The check reads documented properties instead of instanceof, so values from other frames are recognized and plain Calcit data is rejected. Example: (host-kind? |element js/document.body) => true"
           :code $ quote $ defn host-kind? (kind value)
             and (not= kind |) (js-present? value)
               = |object $ js/typeof value
-          :examples $ []
           :ffi $ {} (:backend :js) (:target :browser)
             :js $ {} $ :file |js-ffi-assets/host-kind.js
           :schema $ quote $ Fn String (JsNullish JsObject) (-> Bool) (:features :js-ffi)
@@ -1486,7 +1366,6 @@
           :doc "|Create an empty HTMLImageElement host capability."
           :code $ quote $ defn image-create ()
             js-cast (calcit.js/new js/Image) ImageHost
-          :examples $ []
           :schema $ quote $ Fn (-> ImageHost) (:features :js-ffi)
         'image-decode! $ %{} 'CodeEntry
           :doc "|Await image.decode once so the natural size is available, or normalize a JsError."
@@ -1502,7 +1381,6 @@
               (:ok _) (Result :ok &unit)
               (:err message)
                 Result :err $ shared/normalize-error message
-          :examples $ []
           :schema $ quote $ Fn ImageHost
             -> $ Result Unit shared/JsError
             :features :js-ffi
@@ -1510,23 +1388,19 @@
           :doc "|Return image.naturalHeight after the image has decoded."
           :code $ quote $ defn image-natural-height (image)
             identity $ image :natural-height
-          :examples $ []
           :schema $ quote $ Fn ImageHost (-> Number) (:features :js-ffi)
         'image-natural-width $ %{} 'CodeEntry
           :doc "|Return image.naturalWidth after the image has decoded."
           :code $ quote $ defn image-natural-width (image)
             identity $ image :natural-width
-          :examples $ []
           :schema $ quote $ Fn ImageHost (-> Number) (:features :js-ffi)
         'image-src! $ %{} 'CodeEntry (:doc "|Set the image source URL.")
           :code $ quote $ defn image-src! (image src) (calcit.js/js-set image :src src) &unit
-          :examples $ []
           :schema $ quote $ Fn ImageHost String (-> Unit) (:features :js-ffi)
         'keyboard-event-host $ %{} 'CodeEntry
           :doc "|Validate an opaque host value as an object and expose keyboard-event fields."
           :code $ quote $ defn keyboard-event-host (value)
             unsafe-coerce (expect-host-kind |DOM.keyboard-event-host |keyboard-event value) 'js-ffi.browser/KeyboardEventHost
-          :examples $ []
           :schema $ quote $ Fn T (-> KeyboardEventHost) (:generics T) (:features :js-ffi)
         'keyboard-event-key $ %{} 'CodeEntry
           :doc "|Read KeyboardEvent.key through the typed host capability."
@@ -1534,7 +1408,6 @@
             let
                 key $ event :key
               , key
-          :examples $ []
           :schema $ quote $ Fn KeyboardEventHost (-> String) (:features :js-ffi)
         'local-storage-available? $ %{} 'CodeEntry
           :doc "|Return whether localStorage is available. Browsers may deny storage in privacy or sandboxed modes, where merely reading window.localStorage throws a SecurityError; that case returns false instead of throwing, so callers can branch on this Boolean. Example: (local-storage-available?) => true"
@@ -1549,7 +1422,6 @@
         'location-host $ %{} 'CodeEntry
           :doc "|Return the typed LocationHost capability for browser navigation fields and effects."
           :code $ quote $ defn location-host () (js-cast js/location LocationHost)
-          :examples $ []
           :ffi $ {} (:backend :js) (:target :browser)
           :schema $ quote $ Fn (-> LocationHost) (:features :js-ffi)
         'location-href $ %{} 'CodeEntry
@@ -1564,7 +1436,6 @@
                 host $ location-host
               host .replace! url
               , &unit
-          :examples $ []
           :schema $ quote $ Fn String (-> Unit) (:features :js-ffi)
         'location-snapshot $ %{} 'CodeEntry
           :doc "|Read the stable Location URL fields once and return a typed LocationSnapshot."
@@ -1572,7 +1443,6 @@
             let
                 host $ location-host
               &%{} LocationSnapshot :href (host :href) :origin (host :origin) :protocol (host :protocol) :host (host :host) :hostname (host :hostname) :port (host :port) :pathname (host :pathname) :search (host :search) :hash $ host :hash
-          :examples $ []
           :schema $ quote $ Fn (-> LocationSnapshot) (:features :js-ffi)
         'media-matches? $ %{} 'CodeEntry
           :doc "|Return window.matchMedia(query).matches as Bool; false when window or matchMedia is unavailable or yields no list, while a non-Bool matches value raises a contract violation."
@@ -1600,13 +1470,11 @@
             js-cast
               calcit.js/new js/MouseEvent (event :event-type) event
               quote js-ffi.browser/EventHost
-          :examples $ []
           :schema $ quote $ Fn EventHost (-> EventHost) (:features :js-ffi)
         'mouse-event-host $ %{} 'CodeEntry
           :doc "|Validate an opaque host value as a MouseEvent capability."
           :code $ quote $ defn mouse-event-host (value)
             unsafe-coerce (expect-host-kind |MouseEvent.host |mouse-event value) (quote js-ffi.browser/MouseEventHost)
-          :examples $ []
           :schema $ quote $ Fn T (-> MouseEventHost) (:generics T) (:features :js-ffi)
         'notification-request-permission! $ %{} 'CodeEntry
           :doc "|Await Notification.requestPermission once and normalize the String permission or JsError."
@@ -1620,7 +1488,6 @@
               (:ok permission) (Result :ok permission)
               (:err message)
                 Result :err $ shared/normalize-error message
-          :examples $ []
           :schema $ quote $ Fn
             -> $ Result String shared/JsError
             :features :js-ffi
@@ -1628,28 +1495,23 @@
           :doc "|Create an object URL for a Blob after a runtime String check."
           :code $ quote $ defn object-url-create (blob)
             contract/expect-string |URL.createObjectURL $ js/URL.createObjectURL blob
-          :examples $ []
           :schema $ quote $ Fn BlobHost (-> String) (:features :js-ffi)
         'object-url-revoke! $ %{} 'CodeEntry
           :doc "|Revoke an object URL created by object-url-create."
           :code $ quote $ defn object-url-revoke! (url) (js/URL.revokeObjectURL url) &unit
-          :examples $ []
           :schema $ quote $ Fn String (-> Unit) (:features :js-ffi)
         'pointer-capture-element-host $ %{} 'CodeEntry
           :doc "|受检转换元素capture/getBoundingClientRect能力，检查最小方法形状，不安装监听或维护路由状态。"
           :code $ quote $ defn pointer-capture-element-host (value) (js-cast value 'PointerCaptureElementHost)
-          :examples $ []
           :schema $ quote $ Fn T (-> PointerCaptureElementHost) (:generics T) (:features :js-ffi)
         'pointer-event-host $ %{} 'CodeEntry
           :doc "|Validate an opaque host value as a PointerEvent capability (layerX/layerY)."
           :code $ quote $ defn pointer-event-host (value)
             unsafe-coerce (expect-host-kind |PointerEvent.host |pointer-event value) (quote js-ffi.browser/PointerEventHost)
-          :examples $ []
           :schema $ quote $ Fn T (-> PointerEventHost) (:generics T) (:features :js-ffi)
         'pointer-input-event-host $ %{} 'CodeEntry
           :doc "|受检转换原生PointerEvent的client输入能力，检查成员存在/方法可调用并保持对象身份；不是字段值域的深层解码。"
           :code $ quote $ defn pointer-input-event-host (value) (js-cast value 'PointerInputEventHost)
-          :examples $ []
           :schema $ quote $ Fn T (-> PointerInputEventHost) (:generics T) (:features :js-ffi)
         'probe $ %{} 'CodeEntry
           :doc "|Run the browser capability smoke probe and return typed BrowserProbe data."
@@ -1663,7 +1525,6 @@
             let
                 raw $ js/prompt message
               if (js-nullish? raw) None $ Some $ contract/expect-string |prompt raw
-          :examples $ []
           :schema $ quote $ Fn String
             -> $ Option String
             :features :js-ffi
@@ -1695,7 +1556,6 @@
                 host-window $ window-host
               host-window .remove-event-listener! event-name callback
               , &unit
-          :examples $ []
           :schema $ quote $ Fn String
             Fn EventHost (-> Unit) (:features :io :js-ffi :state)
             -> Unit
@@ -1707,7 +1567,6 @@
                 host-window $ window-host
               host-window .remove-event-listener-with-options! event-name callback $ event-listener-options->js options
               , &unit
-          :examples $ []
           :ffi $ {} (:backend :js) (:target :browser)
           :schema $ quote $ Fn String
             Fn EventHost (-> Unit) (:features :io :js-ffi :state)
@@ -1716,7 +1575,6 @@
           :doc "|Schedule a frame callback receiving a timestamp; returns a cancellable numeric handle."
           :code $ quote $ defn request-animation-frame! (callback)
             contract/expect-number |requestAnimationFrame $ js/requestAnimationFrame callback
-          :examples $ []
           :ffi $ {} (:backend :js) (:target :browser)
           :schema $ quote $ Fn
             Fn Number (-> Unit) (:features :io :js-ffi :state)
@@ -1735,17 +1593,14 @@
         'screen-height $ %{} 'CodeEntry
           :doc "|Read screen.height after a runtime Number check."
           :code $ quote $ defn screen-height () (contract/expect-number |screen.height js/window.screen.height)
-          :examples $ []
           :schema $ quote $ Fn (-> Number) (:features :js-ffi)
         'screen-width $ %{} 'CodeEntry (:doc "|Read screen.width after a runtime Number check.")
           :code $ quote $ defn screen-width () (contract/expect-number |screen.width js/window.screen.width)
-          :examples $ []
           :schema $ quote $ Fn (-> Number) (:features :js-ffi)
         'selectable-element-host $ %{} 'CodeEntry
           :doc "|Validate an opaque host value as an object and expose the selectable input or textarea capability."
           :code $ quote $ defn selectable-element-host (value)
             unsafe-coerce (expect-host-kind |DOM.selectable-element-host |selectable value) 'js-ffi.browser/DomSelectableHost
-          :examples $ []
           :schema $ quote $ Fn T (-> DomSelectableHost) (:generics T) (:features :js-ffi)
         'session-storage-get $ %{} 'CodeEntry
           :doc "|Read one sessionStorage key as Option<String>. A missing key, unavailable storage and a host exception while reading all become none, while a non-String host value raises a contract violation."
@@ -1781,7 +1636,6 @@
                 host-window $ window-host
               calcit.js/js-set host-window :on-before-unload callback
               , &unit
-          :examples $ []
           :schema $ quote $ Fn
             Fn EventHost (-> Unit) (:features :io :js-ffi :state)
             -> Unit
@@ -1812,14 +1666,12 @@
         'speech-synthesis-cancel! $ %{} 'CodeEntry
           :doc "|Cancel all pending browser speech synthesis utterances."
           :code $ quote $ defn speech-synthesis-cancel! () (js/speechSynthesis.cancel) &unit
-          :examples $ []
           :schema $ quote $ Fn (-> Unit) (:features :js-ffi)
         'speech-synthesis-speak! $ %{} 'CodeEntry
           :doc "|Speak one String through the browser SpeechSynthesis API."
           :code $ quote $ defn speech-synthesis-speak! (text)
             js/speechSynthesis.speak $ calcit.js/new js/SpeechSynthesisUtterance text
             , &unit
-          :examples $ []
           :schema $ quote $ Fn String (-> Unit) (:features :js-ffi)
         'storage-get $ %{} 'CodeEntry
           :doc "|Read one localStorage key as Option<String>. A missing key, a JavaScript nullish value, unavailable storage (server-side rendering, sandboxed or privacy-restricted pages) and a host exception while reading all become none."
@@ -1886,17 +1738,14 @@
                   (:none) None
                 length $ contract/expect-number |text-selection.length $ js/Reflect.get (js/Object text) |length
               TextSelection :start start :end end :text-length length
-          :examples $ []
           :schema $ quote $ Fn TextSelectionHost (-> TextSelection) (:features :js-ffi)
         'text-selection-host $ %{} 'CodeEntry
           :doc "|受检确认文本控件包含 value 和 selectionStart/End 字段，保留宿主对象身份。"
           :code $ quote $ defn text-selection-host (value) (js-cast value 'TextSelectionHost)
-          :examples $ []
           :schema $ quote $ Fn T (-> TextSelectionHost) (:generics T) (:features :js-ffi)
         'user-agent $ %{} 'CodeEntry
           :doc "|Read navigator.userAgent after a runtime String check."
           :code $ quote $ defn user-agent () (contract/expect-string |navigator.userAgent js/window.navigator.userAgent)
-          :examples $ []
           :schema $ quote $ Fn (-> String) (:features :js-ffi)
         'viewport $ %{} 'CodeEntry
           :doc "|Read Window viewport fields once and return normalized Viewport data."
@@ -1928,24 +1777,20 @@
           :schema $ quote $ Fn (-> VisibilityState) (:features :js-ffi)
         'web-socket-close! $ %{} 'CodeEntry (:doc "|Close the socket.")
           :code $ quote $ defn web-socket-close! (socket) (socket .close!) &unit
-          :examples $ []
           :schema $ quote $ Fn WebSocketHost (-> Unit) (:features :js-ffi)
         'web-socket-create $ %{} 'CodeEntry
           :doc "|Create a WebSocket connection to the given ws:// or wss:// URL."
           :code $ quote $ defn web-socket-create (url)
             js-cast (calcit.js/new js/WebSocket url) WebSocketHost
-          :examples $ []
           :schema $ quote $ Fn String (-> WebSocketHost) (:features :js-ffi)
         'web-socket-on-close! $ %{} 'CodeEntry (:doc "|Install a typed close-event callback.")
           :code $ quote $ defn web-socket-on-close! (socket callback) (calcit.js/js-set socket :on-close callback) &unit
-          :examples $ []
           :schema $ quote $ Fn WebSocketHost
             Fn EventHost $ -> Unit
             -> Unit
             :features :js-ffi
         'web-socket-on-error! $ %{} 'CodeEntry (:doc "|Install a typed error-event callback.")
           :code $ quote $ defn web-socket-on-error! (socket callback) (calcit.js/js-set socket :on-error callback) &unit
-          :examples $ []
           :schema $ quote $ Fn WebSocketHost
             Fn EventHost $ -> Unit
             -> Unit
@@ -1957,14 +1802,12 @@
               fn-type $ Fn EventHost (-> Unit) (:features :js-ffi)
               callback $ contract/expect-string |ws.message $ contract/object-field |ws.message event |data
             , &unit
-          :examples $ []
           :schema $ quote $ Fn WebSocketHost
             Fn String $ -> Unit
             -> Unit
             :features :js-ffi
         'web-socket-on-open! $ %{} 'CodeEntry (:doc "|Install a typed open-event callback.")
           :code $ quote $ defn web-socket-on-open! (socket callback) (calcit.js/js-set socket :on-open callback) &unit
-          :examples $ []
           :schema $ quote $ Fn WebSocketHost
             Fn EventHost $ -> Unit
             -> Unit
@@ -1973,22 +1816,18 @@
           :doc "|Return the numeric readyState: 0 connecting, 1 open, 2 closing, 3 closed."
           :code $ quote $ defn web-socket-ready-state (socket)
             identity $ socket :ready-state
-          :examples $ []
           :schema $ quote $ Fn WebSocketHost (-> Number) (:features :js-ffi)
         'web-socket-send! $ %{} 'CodeEntry (:doc "|Send one String frame through the socket.")
           :code $ quote $ defn web-socket-send! (socket text) (socket .send! text) &unit
-          :examples $ []
           :schema $ quote $ Fn WebSocketHost String (-> Unit) (:features :js-ffi)
         'window-host $ %{} 'CodeEntry
           :doc "|Return the typed WindowHost capability for the current browser window."
           :code $ quote $ defn window-host () (js-cast js/window WindowHost)
-          :examples $ []
           :ffi $ {} (:backend :js) (:target :browser)
           :schema $ quote $ Fn (-> WindowHost) (:features :js-ffi)
         'window-local-storage $ %{} 'CodeEntry
           :doc "|Return window.localStorage as the typed StorageHost capability."
           :code $ quote $ defn window-local-storage () (js-cast js/window.localStorage 'js-ffi.browser/StorageHost)
-          :examples $ []
           :schema $ quote $ Fn (-> StorageHost) (:features :js-ffi)
         'window-open $ %{} 'CodeEntry
           :doc "|Open a browser window or tab through WindowHost and return the typed WindowHost as Option; popup blocking yields none."
@@ -1996,7 +1835,6 @@
             let
                 host $ window-host
               js-nullish->option $ host .open url
-          :examples $ []
           :schema $ quote $ Fn String
             -> $ Option WindowHost
             :features :js-ffi
@@ -2006,9 +1844,8 @@
           :require (js-ffi.shared :as shared) (js-ffi.contract :as contract)
     'js-ffi.browser-test $ %{} 'FileEntry
       :defs $ {}
-        'cast-element-host $ %{} 'CodeEntry (:doc |)
+        'cast-element-host $ %{} 'CodeEntry
           :code $ quote $ defn cast-element-host (value) (js-cast value 'js-ffi.browser/DomElementHost)
-          :examples $ []
           :schema $ quote $ Fn JsObject (-> browser/DomElementHost) (:features :js-ffi)
         'main! $ %{} 'CodeEntry
           :doc "|Run the typed browser smoke probe and verify its Runtime enum."
@@ -2037,14 +1874,12 @@
           :code $ quote $ defn reload! () &unit
           :examples $ [] $ quote (reload!)
           :schema $ quote $ Fn (-> Unit)
-      :ns $ %{} 'NsEntry (:doc |)
-        :code $ quote $ ns js-ffi.browser-test
-          :require (js-ffi.browser :as browser) (js-ffi.contract :as contract) (js-ffi.shared :as shared) (js-ffi.webgpu :as webgpu)
+      :ns $ %{} 'NsEntry $ :code
+        quote $ ns js-ffi.browser-test $ :require (js-ffi.browser :as browser) (js-ffi.contract :as contract) (js-ffi.shared :as shared) (js-ffi.webgpu :as webgpu)
     'js-ffi.canvas-batches $ %{} 'FileEntry
       :defs $ {}
         'CanvasAffine2D $ %{} 'CodeEntry (:doc "|Canvas2D 六系数仿射矩阵；传给原生 transform，单位和坐标系由调用方决定。")
           :code $ quote $ defstruct CanvasAffine2D (:a Number) (:b Number) (:c Number) (:d Number) (:e Number) (:f Number)
-          :examples $ []
           :schema $ quote StructDef
         'CanvasContextHost $ %{} 'CodeEntry
           :doc "|浏览器 CanvasRenderingContext2D 的类型化原生能力：矩形、路径 fill/stroke、arc/bezier 曲线、仿射变换、裁剪、文字及图像绘制。图像方法接收 js-ffi.browser/ImageHost，公开三、五、九参数 drawImage 形式。fillStyle/strokeStyle 仅覆盖纯色 String；font、textAlign、textBaseline、direction 保留原生 String 值域，非法值按浏览器规则处理。measureText 仅暴露 TextMetrics 的 width。当前 path 不随 save/restore 恢复；调用方管理路径、合法值及异常时的状态恢复，不包含 Scene 或动画逻辑。 global-alpha对应可写原生globalAlpha；三个draw-surface方法接受CanvasSurfaceHost，仅扩展canvas来源子集，不声称全部CanvasImageSource。"
@@ -2083,7 +1918,6 @@
             .draw-surface-at! $ Fn js-ffi.canvas-batches/CanvasContextHost js-ffi.canvas-batches/CanvasSurfaceHost Number Number $ -> Unit
             .draw-surface-sized! $ Fn js-ffi.canvas-batches/CanvasContextHost js-ffi.canvas-batches/CanvasSurfaceHost Number Number Number Number $ -> Unit
             .draw-surface-crop! $ Fn js-ffi.canvas-batches/CanvasContextHost js-ffi.canvas-batches/CanvasSurfaceHost Number Number Number Number Number Number Number Number $ -> Unit
-          :examples $ []
           :ffi $ {} (:backend :js) (:kind :external-object) (:target :browser)
             :names $ {} (:arc! |arc) (:begin-path! |beginPath) (:bezier-curve-to! |bezierCurveTo) (:clear-rect! |clearRect) (:clip! |clip) (:close-path! |closePath) (:direction |direction) (:draw-image-at! |drawImage) (:draw-image-sized! |drawImage) (:draw-surface-at! |drawImage) (:draw-surface-crop! |drawImage) (:draw-surface-sized! |drawImage) (:fill! |fill) (:fill-rect! |fillRect) (:fill-style |fillStyle) (:fill-text! |fillText) (:font |font) (:global-alpha |globalAlpha) (:line-cap |lineCap) (:line-join |lineJoin) (:line-to! |lineTo) (:line-width |lineWidth) (:measure-text |measureText) (:miter-limit |miterLimit) (:move-to! |moveTo) (:rect! |rect) (:restore! |restore) (:save! |save) (:set-transform! |setTransform) (:stroke! |stroke) (:stroke-style |strokeStyle) (:text-align |textAlign) (:text-baseline |textBaseline) (:transform! |transform)
             :writable $ #{} :direction :fill-style :font :global-alpha :line-cap :line-join :line-width :miter-limit :stroke-style :text-align :text-baseline
@@ -2091,13 +1925,11 @@
         'CanvasRect $ %{} 'CodeEntry
           :doc "|Canvas2D 矩形的 x/y/width/height 基础数据，不绑定任何 Scene IR。"
           :code $ quote $ defstruct CanvasRect (:x Number) (:y Number) (:width Number) (:height Number)
-          :examples $ []
           :schema $ quote StructDef
         'CanvasSurfaceHost $ %{} 'CodeEntry
           :doc "|原生 HTMLCanvasElement / OffscreenCanvas 的共同宽高与context能力；不含Scene或回退策略。get-context返回JsNullish<JsObject>，任意名称不承诺2D类型。"
           :code $ quote $ deftrait CanvasSurfaceHost (:width 'Number) (:height 'Number)
             .get-context $ Fn js-ffi.canvas-batches/CanvasSurfaceHost String $ -> (JsNullish JsObject)
-          :examples $ []
           :ffi $ {} (:backend :js) (:kind :external-object) (:target :browser)
             :names $ {} (:get-context |getContext) (:height |height) (:width |width)
             :writable $ #{} :height :width
@@ -2105,14 +1937,12 @@
         'CanvasTextInkMetricsHost $ %{} 'CodeEntry
           :doc "|原生 TextMetrics 的墨迹边界只读字段，继承旧 width 能力。距离相对调用方当前 textAlign/textBaseline，保留原生符号和 CSS px 单位；不计算 Scene 命中、不管理字体 ready、DPR 或排版缓存。旧 CanvasTextMetricsHost 仍只要求 width。"
           :code $ quote $ deftrait CanvasTextInkMetricsHost ('requires CanvasTextMetricsHost) (:actual-bounding-box-left 'Number) (:actual-bounding-box-right 'Number) (:actual-bounding-box-ascent 'Number) (:actual-bounding-box-descent 'Number)
-          :examples $ []
           :ffi $ {} (:backend :js) (:kind :external-object) (:target :browser)
             :names $ {} (:actual-bounding-box-ascent |actualBoundingBoxAscent) (:actual-bounding-box-descent |actualBoundingBoxDescent) (:actual-bounding-box-left |actualBoundingBoxLeft) (:actual-bounding-box-right |actualBoundingBoxRight)
           :schema $ quote Trait
         'CanvasTextMetricsHost $ %{} 'CodeEntry
           :doc "|浏览器原生 TextMetrics 的只读宽度投影；width 以 CSS 像素计。其余平台字段暂不纳入公共契约。"
           :code $ quote $ deftrait CanvasTextMetricsHost (:width 'Number)
-          :examples $ []
           :ffi $ {} (:backend :js) (:kind :external-object) (:target :browser)
             :names $ {} $ :width |width
           :schema $ quote Trait
@@ -2124,7 +1954,6 @@
             context .clear-rect! 0 0 pixel-width pixel-height
             context .restore!
             , &unit
-          :examples $ []
           :schema $ quote $ Fn CanvasContextHost Number Number (-> Unit) (:features :js-ffi)
         'dom-canvas-create $ %{} 'CodeEntry
           :doc "|创建未挂载的HTMLCanvasElement并设置像素宽高；复用类型化DOM入口，不包含动画或隔离策略。"
@@ -2134,41 +1963,34 @@
               calcit.js/js-set surface :width width
               calcit.js/js-set surface :height height
               , surface
-          :examples $ []
           :schema $ quote $ Fn Number Number (-> CanvasSurfaceHost) (:features :js-ffi)
         'draw-image-at! $ %{} 'CodeEntry
           :doc "|按图像固有尺寸在 Canvas2D 的 (x,y) 绘制 ImageHost；图像须由调用方管理解码与加载。"
           :code $ quote $ defn draw-image-at! (context image x y) (context .draw-image-at! image x y)
-          :examples $ []
           :schema $ quote $ Fn CanvasContextHost js-ffi.browser/ImageHost Number Number (-> Unit) (:features :js-ffi)
         'draw-image-crop! $ %{} 'CodeEntry
           :doc "|将解码后的 ImageHost 的来源矩形绘制到 CanvasContextHost 的目标矩形；宽高为 0 或图像未就绪时保留浏览器原生行为与异常。"
           :code $ quote $ defn draw-image-crop!
             context image sx sy sw sh dx dy dw dh
             context .draw-image! image sx sy sw sh dx dy dw dh
-          :examples $ []
           :schema $ quote $ Fn CanvasContextHost js-ffi.browser/ImageHost Number Number Number Number Number Number Number Number (-> Unit) (:features :js-ffi)
         'draw-image-sized! $ %{} 'CodeEntry
           :doc "|将完整 ImageHost 缩放绘制到 Canvas2D 指定矩形；尺寸值域和异常遵循浏览器原生 drawImage。"
           :code $ quote $ defn draw-image-sized! (context image x y width height) (context .draw-image-sized! image x y width height)
-          :examples $ []
           :schema $ quote $ Fn CanvasContextHost js-ffi.browser/ImageHost Number Number Number Number (-> Unit) (:features :js-ffi)
         'draw-surface-at! $ %{} 'CodeEntry
           :doc "|原生drawImage三参数形式，来源是CanvasSurfaceHost；不拓宽已有ImageHost接口，不管理状态或组透明度。"
           :code $ quote $ defn draw-surface-at! (context surface x y) (context .draw-surface-at! surface x y)
-          :examples $ []
           :schema $ quote $ Fn CanvasContextHost CanvasSurfaceHost Number Number (-> Unit) (:features :js-ffi)
         'draw-surface-crop! $ %{} 'CodeEntry
           :doc "|原生drawImage九参数形式，裁剪CanvasSurfaceHost并绘制到目标矩形；不含Scene遍历或图层政策。"
           :code $ quote $ defn draw-surface-crop!
             context surface sx sy sw sh dx dy dw dh
             context .draw-surface-crop! surface sx sy sw sh dx dy dw dh
-          :examples $ []
           :schema $ quote $ Fn CanvasContextHost CanvasSurfaceHost Number Number Number Number Number Number Number Number (-> Unit) (:features :js-ffi)
         'draw-surface-sized! $ %{} 'CodeEntry
           :doc "|原生drawImage五参数形式，缩放CanvasSurfaceHost到目标矩形；值域和异常保持浏览器语义。"
           :code $ quote $ defn draw-surface-sized! (context surface x y width height) (context .draw-surface-sized! surface x y width height)
-          :examples $ []
           :schema $ quote $ Fn CanvasContextHost CanvasSurfaceHost Number Number Number Number (-> Unit) (:features :js-ffi)
         'fill-solid-rect! $ %{} 'CodeEntry (:doc "|通过 Calcit 类型化 Canvas2D 基础方法绘制一个纯色矩形，并恢复绘制状态。")
           :code $ quote $ defn fill-solid-rect! (context x y width height fill-style)
@@ -2178,7 +2000,6 @@
             context .fill-rect! x y width height
             context .restore!
             , &unit
-          :examples $ []
           :schema $ quote $ Fn CanvasContextHost Number Number Number Number String (-> Unit) (:features :js-ffi)
         'fill-transformed-clipped-rect! $ %{} 'CodeEntry
           :doc "|通用 Calcit 组合：在 save/restore 作用域内应用变换、矩形裁剪并绘制纯色矩形；当前路径不是 Canvas 保存状态的一部分，调用后路径会变更。"
@@ -2193,19 +2014,16 @@
             context .fill-rect! (:x rect) (:y rect) (:width rect) (:height rect)
             context .restore!
             , &unit
-          :examples $ []
           :schema $ quote $ Fn CanvasContextHost CanvasAffine2D CanvasRect CanvasRect String (-> Unit) (:features :js-ffi)
         'measure-text-ink $ %{} 'CodeEntry
           :doc "|在当前原生 Canvas2D 状态下调用 measureText，并以受检 js-cast 暴露 width 与四个实际墨迹边界；不改变字体、对齐、基线、变换、当前路径或像素，保留返回对象身份和原生异常。缺少边界能力明确失败，不用近似宽度补齐。"
           :code $ quote $ defn measure-text-ink (context text)
             js-cast (context .measure-text text) CanvasTextInkMetricsHost
-          :examples $ []
           :schema $ quote $ Fn CanvasContextHost String (-> CanvasTextInkMetricsHost) (:features :js-ffi)
         'offscreen-canvas-create $ %{} 'CodeEntry
           :doc "|创建原生OffscreenCanvas；宽高转换、异常及支持边界保持平台语义，不自动回退DOM。"
           :code $ quote $ defn offscreen-canvas-create (width height)
             js-cast (calcit.js/new js/OffscreenCanvas width height) 'CanvasSurfaceHost
-          :examples $ []
           :schema $ quote $ Fn Number Number (-> CanvasSurfaceHost) (:features :js-ffi)
         'surface-2d-context $ %{} 'CodeEntry
           :doc "|固定请求getContext(\"2d\")，将null转换为Option.none；成功结果以js-cast校验原生2D成员后返回Option.some。不伪造已绑定其他context的2D能力，宿主异常原样传播。"
@@ -2215,7 +2033,6 @@
               (:some value)
                 Some $ js-cast value 'CanvasContextHost
               (:none) None
-          :examples $ []
           :schema $ quote $ Fn CanvasSurfaceHost
             -> $ Option CanvasContextHost
             :features :js-ffi
@@ -2233,7 +2050,6 @@
               (:some result) result
               (:none)
                 raise $ str "|JS FFI contract violation: " label "| expected Bool, got " $ if (js-nullish? value) |nullish (js/typeof value)
-          :examples $ []
           :schema $ quote $ Fn String T (-> Bool) (:generics T) (:features :js-ffi)
         'expect-function $ %{} 'CodeEntry
           :doc "|Validate that an opaque JavaScript value is a non-null JavaScript function and return its opaque host identity. Use a small typed adapter for its call schema and receiver contract."
@@ -2242,7 +2058,6 @@
                 kind $ if (js-nullish? value) |nullish $ js/typeof value
               if (= |function kind) (unsafe-coerce value JsObject)
                 raise $ str "|JS FFI contract violation: " label "| expected Function, got " kind
-          :examples $ []
           :schema $ quote $ Fn String T (-> JsObject) (:generics T) (:features :js-ffi)
         'expect-number $ %{} 'CodeEntry
           :doc "|Decode an opaque JavaScript value as a finite Number via js-value:as-number. Null, undefined, NaN, infinities, and non-Number values raise a stable JS FFI contract violation."
@@ -2252,7 +2067,6 @@
               (:some result) result
               (:none)
                 raise $ str "|JS FFI contract violation: " label "| expected Number, got " $ if (js-nullish? value) |nullish (js/typeof value)
-          :examples $ []
           :schema $ quote $ Fn String T (-> Number) (:generics T) (:features :js-ffi)
         'expect-object $ %{} 'CodeEntry
           :doc "|Validate that an opaque JavaScript value is a non-null host object and return it as JsObject. Calcit-owned values (lists, maps, structs, enums, refs and other runtime data) are rejected even though JavaScript reports them as objects, so a Calcit value cannot be mistaken for a host capability. This proves only the shallow host kind; decode or check members before exposing concrete data."
@@ -2275,7 +2089,6 @@
                               if (= |object kind)
                                 raise $ str "|JS FFI contract violation: " label "| expected host Object, got Calcit value"
                                 raise $ str "|JS FFI contract violation: " label "| expected Object, got " kind
-          :examples $ []
           :schema $ quote $ Fn String T (-> JsObject) (:generics T) (:features :js-ffi)
         'expect-string $ %{} 'CodeEntry
           :doc "|Decode an opaque JavaScript value as String after a runtime kind check. Null and undefined are reported as nullish; other mismatches raise a stable JS FFI contract violation."
@@ -2285,13 +2098,11 @@
               (:some result) result
               (:none)
                 raise $ str "|JS FFI contract violation: " label "| expected String, got " $ if (js-nullish? value) |nullish (js/typeof value)
-          :examples $ []
           :schema $ quote $ Fn String T (-> String) (:generics T) (:features :js-ffi)
         'object-field $ %{} 'CodeEntry
           :doc "|Read one named field from an opaque JavaScript object after checking the receiver. The result remains JsNullish<JsObject>; pass it through an expect primitive guard or explicitly normalize absence before returning concrete data."
           :code $ quote $ defn object-field (label object key)
             calcit.js/aget (expect-object label object) key
-          :examples $ []
           :schema $ quote $ Fn String T String
             -> $ JsNullish JsObject
             :generics T
@@ -2311,7 +2122,6 @@
         'BufferEncoding $ %{} 'CodeEntry
           :doc "|Closed set of Node Buffer text encodings supported by buffer-from-encoding and buffer->string-with-encoding."
           :code $ quote $ defenum BufferEncoding (:utf8) (:base64) (:base64url) (:hex) (:latin1) (:ascii) (:utf16le)
-          :examples $ []
           :schema $ quote EnumDef
         'BufferHost $ %{} 'CodeEntry
           :doc "|External Node Buffer capability exposing UTF-8 decoding and byte length."
@@ -2390,7 +2200,6 @@
             :size $ JsNullish JsObject
             :mtime-ms $ JsNullish JsObject
             .is-directory $ Fn js-ffi.node/NodeStatsHost $ -> (JsNullish JsObject)
-          :examples $ []
           :ffi $ {} (:backend :js) (:kind :external-object) (:target :node)
             :names $ {} (:is-directory |isDirectory) (:mtime-ms |mtimeMs) (:size |size)
           :schema $ quote Trait
@@ -2398,7 +2207,6 @@
         'NodeTimerHost $ %{} 'CodeEntry
           :doc "|Node 定时器返回的不透明句柄；由 clear-timeout! 或 clear-interval! 取消。"
           :code $ quote $ deftrait NodeTimerHost
-          :examples $ []
           :ffi $ {} (:backend :js) (:kind :external-object) (:target :node)
           :schema $ quote Trait
           :tags $ #{} :ffi :js-host
@@ -2414,7 +2222,6 @@
         'append-text! $ %{} 'CodeEntry
           :doc "|Synchronous node:fs.appendFileSync adapter. Text uses UTF-8; filesystem failures raise the original host exception. No recursive deletion."
           :code $ quote $ defn append-text! (file-path text) (fs/appendFileSync file-path text |utf8) &unit
-          :examples $ []
           :ffi $ {} (:backend :js) (:target :node)
           :schema $ quote $ Fn String String (-> Unit) (:features :js-ffi)
         'argv-at $ %{} 'CodeEntry (:doc "|按索引读取进程参数，缺失时返回Option.none；非字符串值会在边界报错。")
@@ -2431,7 +2238,6 @@
                   Some $ contract/expect-string |process.argv[index] value
                   , None
               , None
-          :examples $ []
           :schema $ quote $ Fn Number
             -> $ Option String
             :features :js-ffi
@@ -2445,7 +2251,6 @@
         'buffer->string $ %{} 'CodeEntry (:doc "|Decode a typed BufferHost as a UTF-8 String.")
           :code $ quote $ defn buffer->string (value)
             contract/expect-string |Buffer.toString $ value .to-string |utf8
-          :examples $ []
           :ffi $ {} (:backend :js) (:target :node)
           :schema $ quote $ Fn BufferHost (-> String) (:features :js-ffi)
         'buffer->string-with-encoding $ %{} 'CodeEntry
@@ -2459,7 +2264,6 @@
               (:latin1) |latin1
               (:ascii) |ascii
               (:utf16le) |utf16le
-          :examples $ []
           :ffi $ {} (:backend :js) (:target :node)
           :schema $ quote $ Fn BufferHost BufferEncoding (-> String) (:features :js-ffi)
         'buffer-from-encoding $ %{} 'CodeEntry
@@ -2473,14 +2277,12 @@
               (:latin1) |latin1
               (:ascii) |ascii
               (:utf16le) |utf16le
-          :examples $ []
           :ffi $ {} (:backend :js) (:target :node)
           :schema $ quote $ Fn String BufferEncoding (-> BufferHost) (:features :js-ffi)
         'buffer-from-string $ %{} 'CodeEntry
           :doc "|Create a Node Buffer from a UTF-8 String and return a typed BufferHost."
           :code $ quote $ defn buffer-from-string (text)
             buffer-host $ js/Buffer.from text |utf8
-          :examples $ []
           :ffi $ {} (:backend :js) (:target :node)
           :schema $ quote $ Fn String (-> BufferHost) (:features :js-ffi)
         'buffer-host $ %{} 'CodeEntry
@@ -2488,23 +2290,19 @@
           :code $ quote $ defn buffer-host (value)
             if (node-buffer? value) (unsafe-coerce value BufferHost)
               raise $ str "|JS FFI contract violation: Node.Buffer expected Buffer, got " $ if (js-nullish? value) |nullish (js/typeof value)
-          :examples $ []
           :ffi $ {} (:backend :js) (:target :node)
           :schema $ quote $ Fn T (-> BufferHost) (:generics T) (:features :js-ffi)
         'clear-interval! $ %{} 'CodeEntry (:doc "|取消 set-interval! 返回的 Node 定时器句柄，返回 Unit。")
           :code $ quote $ defn clear-interval! (handle) (js/clearInterval handle) &unit
-          :examples $ []
           :ffi $ {} (:backend :js) (:target :node)
           :schema $ quote $ Fn NodeTimerHost (-> Unit) (:features :js-ffi)
         'clear-timeout! $ %{} 'CodeEntry (:doc "|取消 set-timeout! 返回的 Node 定时器句柄，返回 Unit。")
           :code $ quote $ defn clear-timeout! (handle) (js/clearTimeout handle) &unit
-          :examples $ []
           :ffi $ {} (:backend :js) (:target :node)
           :schema $ quote $ Fn NodeTimerHost (-> Unit) (:features :js-ffi)
         'copy-file! $ %{} 'CodeEntry
           :doc "|Synchronous node:fs.copyFileSync adapter. Text uses UTF-8; filesystem failures raise the original host exception. No recursive deletion."
           :code $ quote $ defn copy-file! (source destination) (fs/copyFileSync source destination) &unit
-          :examples $ []
           :ffi $ {} (:backend :js) (:target :node)
           :schema $ quote $ Fn String String (-> Unit) (:features :js-ffi)
         'cwd $ %{} 'CodeEntry
@@ -2521,7 +2319,6 @@
                 env $ contract/expect-object |process.env js/process.env
                 raw $ calcit.js/js-get env key
               if (js-nullish? raw) None $ Some $ contract/expect-string (str |process.env[ key |]) raw
-          :examples $ []
           :schema $ quote $ Fn String
             -> $ Option String
             :features :js-ffi
@@ -2570,7 +2367,6 @@
                 fn-type $ Fn JsObject JsObject $ -> Unit
                 handler (js-cast raw-request NodeRequestHost) (js-cast raw-response NodeServerResponseHost)
               , NodeServerHost
-          :examples $ []
           :ffi $ {} (:backend :js) (:target :node)
           :schema $ quote $ Fn
             Fn NodeRequestHost NodeServerResponseHost $ -> Unit
@@ -2582,7 +2378,6 @@
             contract/expect-object |http.get $ http/get url $ fn (raw-response)
               fn-type $ Fn JsObject $ -> Unit
               callback $ js-cast raw-response NodeIncomingResponseHost
-          :examples $ []
           :ffi $ {} (:backend :js) (:target :node)
           :schema $ quote $ Fn String
             Fn NodeIncomingResponseHost $ -> Unit
@@ -2591,7 +2386,6 @@
         'import-meta-url $ %{} 'CodeEntry
           :doc "|Read import.meta.url after a runtime String check."
           :code $ quote $ defn import-meta-url () (contract/expect-string |import.meta.url js/import.meta.url)
-          :examples $ []
           :schema $ quote $ Fn (-> String) (:features :js-ffi)
         'is-directory? $ %{} 'CodeEntry
           :doc "|Return whether a path is a directory as Bool; a missing path returns false while other node:fs.statSync failures raise the original host exception."
@@ -2609,39 +2403,33 @@
           :doc "|Synchronous node:fs.mkdtempSync adapter. Text uses UTF-8; filesystem failures raise the original host exception. No recursive deletion."
           :code $ quote $ defn make-temp-dir! (prefix)
             contract/expect-string |fs.mkdtempSync $ fs/mkdtempSync prefix
-          :examples $ []
           :ffi $ {} (:backend :js) (:target :node)
           :schema $ quote $ Fn String (-> String) (:features :js-ffi)
         'mkdir! $ %{} 'CodeEntry
           :doc "|Synchronous node:fs.mkdirSync adapter. Text uses UTF-8; filesystem failures raise the original host exception. No recursive deletion."
           :code $ quote $ defn mkdir! (directory) (fs/mkdirSync directory) &unit
-          :examples $ []
           :ffi $ {} (:backend :js) (:target :node)
           :schema $ quote $ Fn String (-> Unit) (:features :js-ffi)
         'node-buffer? $ %{} 'CodeEntry
           :doc "|Check whether a JavaScript value is a Node Buffer via Buffer.isBuffer without using js-cast."
           :code $ quote $ defn node-buffer? (value)
             contract/expect-bool |Buffer.isBuffer $ js/Buffer.isBuffer value
-          :examples $ []
           :ffi $ {} (:backend :js) (:target :node)
           :schema $ quote $ Fn T (-> Bool) (:generics T) (:features :js-ffi)
         'node-version $ %{} 'CodeEntry (:doc "|Read and validate Node process metadata.")
           :code $ quote $ defn node-version () (contract/expect-string |process.version js/process.version)
-          :examples $ []
           :ffi $ {} (:backend :js) (:target :node)
           :schema $ quote $ Fn (-> String) (:features :js-ffi)
         'path-absolute? $ %{} 'CodeEntry
           :doc "|Call node:path.isAbsolute using native platform path rules and validate its result."
           :code $ quote $ defn path-absolute? (value)
             contract/expect-bool |path.isAbsolute $ path/isAbsolute value
-          :examples $ []
           :ffi $ {} (:backend :js) (:target :node)
           :schema $ quote $ Fn String (-> Bool) (:features :js-ffi)
         'path-basename $ %{} 'CodeEntry
           :doc "|通过模块内 inline JS 调用 node:path.basename，按当前平台路径规则返回 String；参数由 Calcit Fn schema 检查，宿主异常原样传播。"
           :code $ quote $ defn path-basename (value)
             contract/expect-string |path.basename $ path/basename value
-          :examples $ []
           :ffi $ {} (:backend :js) (:target :node)
             :js $ {} (:inline "|(value) => path.basename(value)")
               :modules $ {} $ :path |node:path
@@ -2650,14 +2438,12 @@
           :doc "|Call node:path.dirname using native platform path rules and validate its result."
           :code $ quote $ defn path-dirname (value)
             contract/expect-string |path.dirname $ path/dirname value
-          :examples $ []
           :ffi $ {} (:backend :js) (:target :node)
           :schema $ quote $ Fn String (-> String) (:features :js-ffi)
         'path-extname $ %{} 'CodeEntry
           :doc "|Call node:path.extname using native platform path rules and validate its result."
           :code $ quote $ defn path-extname (value)
             contract/expect-string |path.extname $ path/extname value
-          :examples $ []
           :ffi $ {} (:backend :js) (:target :node)
           :schema $ quote $ Fn String (-> String) (:features :js-ffi)
         'path-join $ %{} 'CodeEntry
@@ -2672,31 +2458,26 @@
           :doc "|Call node:path.normalize using native platform path rules and validate its result."
           :code $ quote $ defn path-normalize (value)
             contract/expect-string |path.normalize $ path/normalize value
-          :examples $ []
           :ffi $ {} (:backend :js) (:target :node)
           :schema $ quote $ Fn String (-> String) (:features :js-ffi)
         'path-relative $ %{} 'CodeEntry
           :doc "|Call node:path.relative using native platform path rules and validate its result."
           :code $ quote $ defn path-relative (base child)
             contract/expect-string |path.relative $ path/relative base child
-          :examples $ []
           :ffi $ {} (:backend :js) (:target :node)
           :schema $ quote $ Fn String String (-> String) (:features :js-ffi)
         'path-resolve $ %{} 'CodeEntry
           :doc "|Call node:path.resolve using native platform path rules and validate its result."
           :code $ quote $ defn path-resolve (base child)
             contract/expect-string |path.resolve $ path/resolve base child
-          :examples $ []
           :ffi $ {} (:backend :js) (:target :node)
           :schema $ quote $ Fn String String (-> String) (:features :js-ffi)
         'pid $ %{} 'CodeEntry (:doc "|Read and validate Node process metadata.")
           :code $ quote $ defn pid () (contract/expect-number |process.pid js/process.pid)
-          :examples $ []
           :ffi $ {} (:backend :js) (:target :node)
           :schema $ quote $ Fn (-> Number) (:features :js-ffi)
         'platform $ %{} 'CodeEntry (:doc "|Read and validate Node process metadata.")
           :code $ quote $ defn platform () (contract/expect-string |process.platform js/process.platform)
-          :examples $ []
           :ffi $ {} (:backend :js) (:target :node)
           :schema $ quote $ Fn (-> String) (:features :js-ffi)
         'probe $ %{} 'CodeEntry
@@ -2733,7 +2514,6 @@
           :doc "|Synchronous node:fs.readFileSync adapter. Text uses UTF-8; filesystem failures raise the original host exception. No recursive deletion."
           :code $ quote $ defn read-text! (file-path)
             contract/expect-string |fs.readFileSync $ fs/readFileSync file-path |utf8
-          :examples $ []
           :ffi $ {} (:backend :js) (:target :node)
           :schema $ quote $ Fn String (-> String) (:features :js-ffi)
         'read-text-async! $ %{} 'CodeEntry
@@ -2748,7 +2528,6 @@
               (:ok text) (Result :ok text)
               (:err message)
                 Result :err $ shared/normalize-error message
-          :examples $ []
           :ffi $ {} (:backend :js) (:target :node)
           :schema $ quote $ Fn String
             -> $ Result String shared/JsError
@@ -2757,13 +2536,11 @@
           :doc "|Synchronous node:fs.realpathSync adapter. Text uses UTF-8; filesystem failures raise the original host exception. No recursive deletion."
           :code $ quote $ defn real-path! (file-path)
             contract/expect-string |fs.realpathSync $ fs/realpathSync file-path
-          :examples $ []
           :ffi $ {} (:backend :js) (:target :node)
           :schema $ quote $ Fn String (-> String) (:features :js-ffi)
         'rename! $ %{} 'CodeEntry
           :doc "|Synchronous node:fs.renameSync adapter. Text uses UTF-8; filesystem failures raise the original host exception. No recursive deletion."
           :code $ quote $ defn rename! (source destination) (fs/renameSync source destination) &unit
-          :examples $ []
           :ffi $ {} (:backend :js) (:target :node)
           :schema $ quote $ Fn String String (-> Unit) (:features :js-ffi)
         'request-body-text $ %{} 'CodeEntry
@@ -2789,7 +2566,6 @@
                     resolve text
                   , &unit
                 , &unit
-          :examples $ []
           :ffi $ {} (:backend :js) (:target :node)
           :schema $ quote $ Fn NodeRequestHost
             Option $ Fn String $ -> Unit
@@ -2801,7 +2577,6 @@
                 headers $ request :headers
                 value $ contract/object-field |request.header headers key
               if (js-nullish? value) None $ Some $ contract/expect-string |request.header value
-          :examples $ []
           :schema $ quote $ Fn NodeRequestHost String
             -> $ Option String
             :features :js-ffi
@@ -2814,7 +2589,6 @@
               response .on! |data $ fn (chunk) (swap! body-text-ref str chunk) &unit
               response .on! |end $ fn (_end) (callback @body-text-ref) &unit
             , &unit
-          :examples $ []
           :ffi $ {} (:backend :js) (:target :node)
           :schema $ quote $ Fn NodeIncomingResponseHost
             Fn String $ -> Unit
@@ -2827,14 +2601,12 @@
                 headers $ response :headers
                 value $ contract/object-field |response.header headers key
               if (js-nullish? value) None $ Some $ contract/expect-string |response.header value
-          :examples $ []
           :schema $ quote $ Fn NodeIncomingResponseHost String
             -> $ Option String
             :features :js-ffi
         'rmdir! $ %{} 'CodeEntry
           :doc "|Synchronous node:fs.rmdirSync adapter. Text uses UTF-8; filesystem failures raise the original host exception. No recursive deletion."
           :code $ quote $ defn rmdir! (directory) (fs/rmdirSync directory) &unit
-          :examples $ []
           :ffi $ {} (:backend :js) (:target :node)
           :schema $ quote $ Fn String (-> Unit) (:features :js-ffi)
         'runtime $ %{} 'CodeEntry
@@ -2849,12 +2621,10 @@
           :schema $ quote $ Fn (-> String)
         'server-close! $ %{} 'CodeEntry (:doc "|Close a Node HTTP server.")
           :code $ quote $ defn server-close! (server) (server .close!) &unit
-          :examples $ []
           :schema $ quote $ Fn NodeServerHost (-> Unit) (:features :js-ffi)
         'server-listen! $ %{} 'CodeEntry
           :doc "|Bind a Node HTTP server to a port and host, invoking the callback after start."
           :code $ quote $ defn server-listen! (server port host callback) (server .listen! port host callback)
-          :examples $ []
           :schema $ quote $ Fn NodeServerHost Number String
             Fn $ -> Unit
             -> NodeServerHost
@@ -2877,7 +2647,6 @@
           :doc "|安排 Node 定时器并返回不透明 NodeTimerHost；与浏览器数值 timer id 不同。"
           :code $ quote $ defn set-timeout! (callback millis)
             js-cast (js/setTimeout callback millis) NodeTimerHost
-          :examples $ []
           :ffi $ {} (:backend :js) (:target :node)
           :schema $ quote $ Fn
             Fn (-> Unit) (:features :io :js-ffi :state)
@@ -2897,19 +2666,16 @@
         'unlink! $ %{} 'CodeEntry
           :doc "|Synchronous node:fs.unlinkSync adapter. Text uses UTF-8; filesystem failures raise the original host exception. No recursive deletion."
           :code $ quote $ defn unlink! (file-path) (fs/unlinkSync file-path) &unit
-          :examples $ []
           :ffi $ {} (:backend :js) (:target :node)
           :schema $ quote $ Fn String (-> Unit) (:features :js-ffi)
         'uptime $ %{} 'CodeEntry (:doc "|Read and validate Node process metadata.")
           :code $ quote $ defn uptime ()
             contract/expect-number |process.uptime $ js/process.uptime
-          :examples $ []
           :ffi $ {} (:backend :js) (:target :node)
           :schema $ quote $ Fn (-> Number) (:features :js-ffi)
         'write-text! $ %{} 'CodeEntry
           :doc "|Synchronous node:fs.writeFileSync adapter. Text uses UTF-8; filesystem failures raise the original host exception. No recursive deletion."
           :code $ quote $ defn write-text! (file-path text) (fs/writeFileSync file-path text |utf8) &unit
-          :examples $ []
           :ffi $ {} (:backend :js) (:target :node)
           :schema $ quote $ Fn String String (-> Unit) (:features :js-ffi)
         'write-text-async! $ %{} 'CodeEntry
@@ -2926,7 +2692,6 @@
               (:ok _) (Result :ok &unit)
               (:err message)
                 Result :err $ shared/normalize-error message
-          :examples $ []
           :ffi $ {} (:backend :js) (:target :node)
           :schema $ quote $ Fn String String
             -> $ Result Unit shared/JsError
@@ -2955,15 +2720,13 @@
           :doc "|测试用 Calcit 包装器：通过普通调用组合模块内 inline path-basename 与文件实现 path-join。"
           :code $ quote $ defn path-label (directory filename)
             node/path-basename $ node/path-join directory filename
-          :examples $ []
           :schema $ quote $ Fn String String (-> String)
         'reload! $ %{} 'CodeEntry (:doc "|No-op Node reload hook returning Unit.")
           :code $ quote $ defn reload! () &unit
           :examples $ [] $ quote (reload!)
           :schema $ quote $ Fn (-> Unit)
-      :ns $ %{} 'NsEntry (:doc |)
-        :code $ quote $ ns js-ffi.node-test
-          :require (js-ffi.node :as node) (js-ffi.contract :as contract) (js-ffi.shared :as shared)
+      :ns $ %{} 'NsEntry $ :code
+        quote $ ns js-ffi.node-test $ :require (js-ffi.node :as node) (js-ffi.contract :as contract) (js-ffi.shared :as shared)
     'js-ffi.shared $ %{} 'FileEntry
       :defs $ {}
         'AbortControllerHost $ %{} 'CodeEntry
@@ -3057,7 +2820,6 @@
             .catch! $ Fn js-ffi.shared/PromiseHost
               Fn (JsNullish JsObject) (-> Unit) (:features :io :state)
               -> js-ffi.shared/PromiseHost
-          :examples $ []
           :ffi $ {} (:backend :js) (:kind :external-object)
             :names $ {} (:catch! |catch) (:then! |then)
           :schema $ quote Trait
@@ -3156,14 +2918,12 @@
           :schema $ quote StructDef
         'abort! $ %{} 'CodeEntry (:doc "|Abort the controller. Repeated aborts are safe.")
           :code $ quote $ defn abort! (controller) (controller .abort!) &unit
-          :examples $ []
           :ffi $ {} $ :backend :js
           :schema $ quote $ Fn AbortControllerHost (-> Unit) (:features :js-ffi)
         'abort-controller-create $ %{} 'CodeEntry
           :doc "|Construct a native AbortController and retain its typed host identity. Invalid constructor inputs raise host exceptions."
           :code $ quote $ defn abort-controller-create ()
             js-cast (calcit.js/new js/AbortController) AbortControllerHost
-          :examples $ []
           :ffi $ {} $ :backend :js
           :schema $ quote $ Fn (-> AbortControllerHost) (:features :js-ffi)
         'abort-signal $ %{} 'CodeEntry
@@ -3172,7 +2932,6 @@
             let
                 result $ controller :signal
               , result
-          :examples $ []
           :ffi $ {} $ :backend :js
           :schema $ quote $ Fn AbortControllerHost (-> AbortSignalHost) (:features :js-ffi)
         'aborted? $ %{} 'CodeEntry (:doc "|Read whether a signal has been aborted.")
@@ -3180,7 +2939,6 @@
             let
                 result $ signal :aborted
               , result
-          :examples $ []
           :ffi $ {} $ :backend :js
           :schema $ quote $ Fn AbortSignalHost (-> Bool) (:features :js-ffi)
         'base64-decode $ %{} 'CodeEntry
@@ -3221,7 +2979,6 @@
                 host-console $ console-host
               host-console .clear!
               , &unit
-          :examples $ []
           :schema $ quote $ Fn (-> Unit) (:features :js-ffi)
         'console-error! $ %{} 'CodeEntry
           :doc "|Write one error String to the host console and return Unit in browser or Node."
@@ -3235,7 +2992,6 @@
         'console-host $ %{} 'CodeEntry
           :doc "|Return the shared ConsoleHost capability for method-style calls such as (.log! message)."
           :code $ quote $ defn console-host () (js-cast js/console ConsoleHost)
-          :examples $ []
           :schema $ quote $ Fn (-> ConsoleHost) (:features :js-ffi)
         'console-info! $ %{} 'CodeEntry
           :doc "|Write one informational String to the host console and return Unit in browser or Node."
@@ -3244,7 +3000,6 @@
                 host-console $ console-host
               host-console .info! message
             , &unit
-          :examples $ []
           :schema $ quote $ Fn String (-> Unit) (:features :js-ffi)
         'console-log! $ %{} 'CodeEntry
           :doc "|Write one String to the host console and normalize the host undefined return to Unit."
@@ -3300,14 +3055,12 @@
           :doc "|Read the native result through a checked primitive boundary. Invalid input may raise a host exception."
           :code $ quote $ defn decode-uri-component (text)
             contract/expect-string |decode-uri-component $ js/decodeURIComponent text
-          :examples $ []
           :ffi $ {} $ :backend :js
           :schema $ quote $ Fn String (-> String) (:features :js-ffi)
         'encode-uri-component $ %{} 'CodeEntry
           :doc "|Read the native result through a checked primitive boundary. Invalid input may raise a host exception."
           :code $ quote $ defn encode-uri-component (text)
             contract/expect-string |encode-uri-component $ js/encodeURIComponent text
-          :examples $ []
           :ffi $ {} $ :backend :js
           :schema $ quote $ Fn String (-> String) (:features :js-ffi)
         'fetch-request $ %{} 'CodeEntry
@@ -3329,7 +3082,6 @@
                 (:ok resp) (Result :ok resp)
                 (:err message)
                   Result :err $ normalize-error message
-          :examples $ []
           :schema $ quote $ Fn String HttpMethod HeadersHost (Option String)
             -> $ Result ResponseHost JsError
             :features :js-ffi
@@ -3346,7 +3098,6 @@
               (:ok resp) (Result :ok resp)
               (:err message)
                 Result :err $ normalize-error message
-          :examples $ []
           :ffi $ {} $ :backend :js
           :schema $ quote $ Fn String
             -> $ Result ResponseHost JsError
@@ -3354,38 +3105,32 @@
         'headers-append! $ %{} 'CodeEntry
           :doc "|Append a header value using native Headers normalization."
           :code $ quote $ defn headers-append! (value key text) (value .append! key text) &unit
-          :examples $ []
           :ffi $ {} $ :backend :js
           :schema $ quote $ Fn HeadersHost String String (-> Unit) (:features :js-ffi)
         'headers-create $ %{} 'CodeEntry
           :doc "|Construct a native Headers and retain its typed host identity. Invalid constructor inputs raise host exceptions."
           :code $ quote $ defn headers-create ()
             js-cast (calcit.js/new js/Headers) HeadersHost
-          :examples $ []
           :ffi $ {} $ :backend :js
           :schema $ quote $ Fn (-> HeadersHost) (:features :js-ffi)
         'headers-delete! $ %{} 'CodeEntry (:doc "|Remove a key and return Unit.")
           :code $ quote $ defn headers-delete! (value key) (value .delete! key) &unit
-          :examples $ []
           :ffi $ {} $ :backend :js
           :schema $ quote $ Fn HeadersHost String (-> Unit) (:features :js-ffi)
         'headers-get $ %{} 'CodeEntry
           :doc "|Lookup a key; missing values become Option.none."
           :code $ quote $ defn headers-get (value key)
             js-nullish->option $ value .get key
-          :examples $ []
           :ffi $ {} $ :backend :js
           :schema $ quote $ Fn HeadersHost String
             -> $ Option String
             :features :js-ffi
         'headers-has? $ %{} 'CodeEntry (:doc "|Check whether a key exists.")
           :code $ quote $ defn headers-has? (value key) (value .has? key)
-          :examples $ []
           :ffi $ {} $ :backend :js
           :schema $ quote $ Fn HeadersHost String (-> Bool) (:features :js-ffi)
         'headers-set! $ %{} 'CodeEntry (:doc "|Replace the values for a key.")
           :code $ quote $ defn headers-set! (value key text) (value .set! key text) &unit
-          :examples $ []
           :ffi $ {} $ :backend :js
           :schema $ quote $ Fn HeadersHost String String (-> Unit) (:features :js-ffi)
         'http-method-label $ %{} 'CodeEntry
@@ -3431,27 +3176,23 @@
                   |AbortError $ JsErrorKind :abort
                   _ $ JsErrorKind :unknown name
               JsError :kind kind :name name :message message :stack None
-          :examples $ []
           :schema $ quote $ Fn T (-> JsError) (:generics T) (:features :js-ffi)
         'now-ms $ %{} 'CodeEntry
           :doc "|Read the native result through a checked primitive boundary. Invalid input may raise a host exception."
           :code $ quote $ defn now-ms ()
             contract/expect-number |now-ms $ js/Date.now
-          :examples $ []
           :ffi $ {} $ :backend :js
           :schema $ quote $ Fn (-> Number) (:features :js-ffi)
         'performance-now $ %{} 'CodeEntry
           :doc "|Read the native result through a checked primitive boundary. Invalid input may raise a host exception."
           :code $ quote $ defn performance-now ()
             contract/expect-number |performance-now $ js/performance.now
-          :examples $ []
           :ffi $ {} $ :backend :js
           :schema $ quote $ Fn (-> Number) (:features :js-ffi)
         'promise-create $ %{} 'CodeEntry
           :doc "|Create a PromiseHost from an executor with typed resolve and reject callbacks. The host handle does not retain awaited payload evidence; decode observer inputs at the host boundary."
           :code $ quote $ defn promise-create (executor)
             js-cast (calcit.js/new js/Promise executor) PromiseHost
-          :examples $ []
           :schema $ quote $ Fn
             Fn
               Fn T $ -> Unit
@@ -3480,7 +3221,6 @@
                 handled $ host .then! ready!
               handled .catch! failed!
               , &unit
-          :examples $ []
           :schema $ quote $ Fn T
             Fn (JsNullish JsObject) (-> Unit) (:features :io :state)
             Fn (JsNullish JsObject) (-> Unit) (:features :io :state)
@@ -3508,12 +3248,10 @@
               and
                 = |function $ js/typeof $ .-then value
                 identical? value resolved
-          :examples $ []
           :schema $ quote $ Fn T (-> Bool) (:generics T) (:features :js-ffi)
         'queue-microtask! $ %{} 'CodeEntry
           :doc "|Queue a Unit callback in the JavaScript microtask queue."
           :code $ quote $ defn queue-microtask! (callback) (js/queueMicrotask callback) &unit
-          :examples $ []
           :schema $ quote $ Fn
             Fn (-> Unit) (:features :io :js-ffi :state)
             -> Unit
@@ -3533,7 +3271,6 @@
                 js-cast (calcit.js/new js/RegExp pattern f) 'RegExpHost
               (:none)
                 js-cast (calcit.js/new js/RegExp pattern) 'RegExpHost
-          :examples $ []
           :ffi $ {} $ :backend :js
           :schema $ quote $ Fn String (Option String) (-> RegExpHost) (:features :js-ffi)
           :tests $ [] $ %{} 'TestEntry (:name |typed-regexp-contract)
@@ -3553,7 +3290,6 @@
                 result $ js/Reflect.apply method input $ js/Array.of regex
               if (js-nullish? result) None $ Some $ contract/expect-string |String.prototype.match[0]
                 calcit.js/aget (contract/expect-object |String.prototype.match result) 0
-          :examples $ []
           :ffi $ {} $ :backend :js
           :schema $ quote $ Fn String RegExpHost
             -> $ Option String
@@ -3617,7 +3353,6 @@
                       suffix $ contract/expect-string |String.prototype.slice $ js/Reflect.apply slice-fn input
                         js/Array.of $ + offset text-len
                     str prefix replacement suffix
-          :examples $ []
           :ffi $ {} $ :backend :js
           :schema $ quote $ Fn String RegExpHost
             Fn RegexMatch $ -> String
@@ -3643,7 +3378,6 @@
         'regex-test? $ %{} 'CodeEntry
           :doc "|Test whether input matches a typed RegExpHost via RegExp.prototype.test. Stateful /g or /y flags follow JavaScript lastIndex semantics."
           :code $ quote $ defn regex-test? (regex input) (regex .test? input)
-          :examples $ []
           :ffi $ {} $ :backend :js
           :schema $ quote $ Fn RegExpHost String (-> Bool) (:features :js-ffi)
           :tests $ [] $ %{} 'TestEntry (:name |typed-test-contract)
@@ -3671,7 +3405,6 @@
               contract/expect-function |Response.headers.append $ contract/object-field |Response.headers headers |append
               contract/expect-function |Response.headers.delete $ contract/object-field |Response.headers headers |delete
               js-cast object ResponseHost
-          :examples $ []
           :ffi $ {} $ :backend :js
           :schema $ quote $ Fn (JsNullish JsObject) (-> ResponseHost) (:features :js-ffi)
         'response-json $ %{} 'CodeEntry
@@ -3688,7 +3421,6 @@
               (:ok value) (Result :ok value)
               (:err message)
                 Result :err $ normalize-error message
-          :examples $ []
           :schema $ quote $ Fn ResponseHost
             -> $ Result JsObject JsError
             :features :js-ffi
@@ -3704,7 +3436,6 @@
               (:ok text) (Result :ok text)
               (:err message)
                 Result :err $ normalize-error message
-          :examples $ []
           :ffi $ {} $ :backend :js
           :schema $ quote $ Fn ResponseHost
             -> $ Result String JsError
@@ -3726,7 +3457,6 @@
                 result $ ref $ assert-type ({}) (Map String String)
               value .for-each! $ fn (item key _parent) (swap! result assoc key item) &unit
               deref result
-          :examples $ []
           :schema $ quote $ Fn UrlSearchParamsHost
             -> $ Map String String
             :features :js-ffi
@@ -3740,7 +3470,6 @@
                 swap! result append $ [] key item
                 , &unit
               deref result
-          :examples $ []
           :schema $ quote $ Fn UrlSearchParamsHost
             -> $ List $ List String
             :features :js-ffi
@@ -3748,7 +3477,6 @@
           :doc "|Construct a native URLSearchParams and retain its typed host identity. Invalid constructor inputs raise host exceptions."
           :code $ quote $ defn search-params-create (query)
             js-cast (calcit.js/new js/URLSearchParams query) 'UrlSearchParamsHost
-          :examples $ []
           :ffi $ {} $ :backend :js
           :schema $ quote $ Fn String (-> UrlSearchParamsHost) (:features :js-ffi)
           :tests $ [] $ %{} 'TestEntry (:name |typed-method-consumer)
@@ -3762,26 +3490,22 @@
               assert= true true
         'search-params-delete! $ %{} 'CodeEntry (:doc "|Remove a key and return Unit.")
           :code $ quote $ defn search-params-delete! (value key) (value .delete! key) &unit
-          :examples $ []
           :ffi $ {} $ :backend :js
           :schema $ quote $ Fn UrlSearchParamsHost String (-> Unit) (:features :js-ffi)
         'search-params-get $ %{} 'CodeEntry
           :doc "|Lookup a key; missing values become Option.none."
           :code $ quote $ defn search-params-get (value key)
             js-nullish->option $ value .get key
-          :examples $ []
           :ffi $ {} $ :backend :js
           :schema $ quote $ Fn UrlSearchParamsHost String
             -> $ Option String
             :features :js-ffi
         'search-params-has? $ %{} 'CodeEntry (:doc "|Check whether a key exists.")
           :code $ quote $ defn search-params-has? (value key) (value .has? key)
-          :examples $ []
           :ffi $ {} $ :backend :js
           :schema $ quote $ Fn UrlSearchParamsHost String (-> Bool) (:features :js-ffi)
         'search-params-set! $ %{} 'CodeEntry (:doc "|Replace the values for a key.")
           :code $ quote $ defn search-params-set! (value key text) (value .set! key text) &unit
-          :examples $ []
           :ffi $ {} $ :backend :js
           :schema $ quote $ Fn UrlSearchParamsHost String String (-> Unit) (:features :js-ffi)
         'search-params-size $ %{} 'CodeEntry (:doc "|Count query entries, including duplicate keys.")
@@ -3789,20 +3513,17 @@
             let
                 result $ value :size
               , result
-          :examples $ []
           :ffi $ {} $ :backend :js
           :schema $ quote $ Fn UrlSearchParamsHost (-> Number) (:features :js-ffi)
         'search-params-string $ %{} 'CodeEntry
           :doc "|Serialize query parameters with standard percent encoding."
           :code $ quote $ defn search-params-string (value) (value .to-string)
-          :examples $ []
           :ffi $ {} $ :backend :js
           :schema $ quote $ Fn UrlSearchParamsHost (-> String) (:features :js-ffi)
         'url-create $ %{} 'CodeEntry
           :doc "|Construct a native URL with an explicit base and retain its typed host identity. For 1-argument or optional-base URL construction, use url-parse."
           :code $ quote $ defn url-create (input base)
             js-cast (calcit.js/new js/URL input base) UrlHost
-          :examples $ []
           :ffi $ {} $ :backend :js
           :schema $ quote $ Fn String String (-> UrlHost) (:features :js-ffi)
         'url-parse $ %{} 'CodeEntry
@@ -3813,7 +3534,6 @@
                 js-cast (calcit.js/new js/URL input base-url) UrlHost
               (:none)
                 js-cast (calcit.js/new js/URL input) UrlHost
-          :examples $ []
           :ffi $ {} $ :backend :js
           :schema $ quote $ Fn String (Option String) (-> UrlHost) (:features :js-ffi)
         'url-snapshot $ %{} 'CodeEntry
@@ -3832,7 +3552,6 @@
           :doc "|Same-realm ArrayBuffer host handle for zero-copy GPU and canvas byte buffers."
           :code $ quote $ deftrait ArrayBufferHost (:byte-length 'Number)
             .slice $ Fn js-ffi.typed-arrays/ArrayBufferHost Number Number $ -> js-ffi.typed-arrays/ArrayBufferHost
-          :examples $ []
           :ffi $ {} (:backend :js) (:kind :external-object)
             :names $ {} (:byte-length |byteLength) (:slice |slice)
           :schema $ quote Trait
@@ -3840,7 +3559,6 @@
         'BufferSource $ %{} 'CodeEntry
           :doc "|Zero-copy JS BufferSource input union covering ArrayBufferHost, TypedArray hosts (Float32ArrayHost, Uint8ArrayHost, Uint16ArrayHost, Uint32ArrayHost, Int32ArrayHost), and DataViewHost."
           :code $ quote $ defunion BufferSource ArrayBufferHost Float32ArrayHost Uint8ArrayHost Uint16ArrayHost Uint32ArrayHost Int32ArrayHost DataViewHost
-          :examples $ []
           :ffi $ {} (:backend :js) (:kind :external-union)
           :schema $ quote UnionDef
           :tags $ #{} :ffi :js-host
@@ -3872,7 +3590,6 @@
             .set-uint16! $ Fn js-ffi.typed-arrays/DataViewHost Number Number Bool $ -> Unit
             .get-uint8 $ Fn js-ffi.typed-arrays/DataViewHost Number $ -> Number
             .set-uint8! $ Fn js-ffi.typed-arrays/DataViewHost Number Number $ -> Unit
-          :examples $ []
           :ffi $ {} (:backend :js) (:kind :external-object)
             :names $ {} (:buffer |buffer) (:byte-length |byteLength) (:byte-offset |byteOffset) (:get-float32 |getFloat32) (:get-int32 |getInt32) (:get-uint16 |getUint16) (:get-uint32 |getUint32) (:get-uint8 |getUint8) (:set-float32! |setFloat32) (:set-int32! |setInt32) (:set-uint16! |setUint16) (:set-uint32! |setUint32) (:set-uint8! |setUint8)
           :schema $ quote Trait
@@ -3882,13 +3599,11 @@
             .subarray $ Fn js-ffi.typed-arrays/Float32ArrayHost Number Number $ -> js-ffi.typed-arrays/Float32ArrayHost
             .slice $ Fn js-ffi.typed-arrays/Float32ArrayHost Number Number $ -> js-ffi.typed-arrays/Float32ArrayHost
             .fill! $ Fn js-ffi.typed-arrays/Float32ArrayHost Number $ -> js-ffi.typed-arrays/Float32ArrayHost
-          :examples $ []
           :ffi $ {} (:backend :js) (:kind :external-object)
             :names $ {} (:buffer |buffer) (:byte-length |byteLength) (:byte-offset |byteOffset) (:fill! |fill) (:slice |slice) (:subarray |subarray)
           :schema $ quote Trait
         'Float32SnapshotHost $ %{} 'CodeEntry (:doc "|不可变不透明快照；由 snapshot-float32 构造，不能直接访问底层数组。")
           :code $ quote $ deftrait Float32SnapshotHost
-          :examples $ []
           :ffi $ {} (:backend :js) (:kind :external-object)
           :schema $ quote Trait
         'Int32ArrayHost $ %{} 'CodeEntry
@@ -3897,7 +3612,6 @@
             .subarray $ Fn js-ffi.typed-arrays/Int32ArrayHost Number Number $ -> js-ffi.typed-arrays/Int32ArrayHost
             .slice $ Fn js-ffi.typed-arrays/Int32ArrayHost Number Number $ -> js-ffi.typed-arrays/Int32ArrayHost
             .fill! $ Fn js-ffi.typed-arrays/Int32ArrayHost Number $ -> js-ffi.typed-arrays/Int32ArrayHost
-          :examples $ []
           :ffi $ {} (:backend :js) (:kind :external-object)
             :names $ {} (:buffer |buffer) (:byte-length |byteLength) (:byte-offset |byteOffset) (:fill! |fill) (:slice |slice) (:subarray |subarray)
           :schema $ quote Trait
@@ -3908,7 +3622,6 @@
             .subarray $ Fn js-ffi.typed-arrays/Uint16ArrayHost Number Number $ -> js-ffi.typed-arrays/Uint16ArrayHost
             .slice $ Fn js-ffi.typed-arrays/Uint16ArrayHost Number Number $ -> js-ffi.typed-arrays/Uint16ArrayHost
             .fill! $ Fn js-ffi.typed-arrays/Uint16ArrayHost Number $ -> js-ffi.typed-arrays/Uint16ArrayHost
-          :examples $ []
           :ffi $ {} (:backend :js) (:kind :external-object)
             :names $ {} (:buffer |buffer) (:byte-length |byteLength) (:byte-offset |byteOffset) (:fill! |fill) (:slice |slice) (:subarray |subarray)
           :schema $ quote Trait
@@ -3919,7 +3632,6 @@
             .subarray $ Fn js-ffi.typed-arrays/Uint32ArrayHost Number Number $ -> js-ffi.typed-arrays/Uint32ArrayHost
             .slice $ Fn js-ffi.typed-arrays/Uint32ArrayHost Number Number $ -> js-ffi.typed-arrays/Uint32ArrayHost
             .fill! $ Fn js-ffi.typed-arrays/Uint32ArrayHost Number $ -> js-ffi.typed-arrays/Uint32ArrayHost
-          :examples $ []
           :ffi $ {} (:backend :js) (:kind :external-object)
             :names $ {} (:buffer |buffer) (:byte-length |byteLength) (:byte-offset |byteOffset) (:fill! |fill) (:slice |slice) (:subarray |subarray)
           :schema $ quote Trait
@@ -3930,7 +3642,6 @@
             .subarray $ Fn js-ffi.typed-arrays/Uint8ArrayHost Number Number $ -> js-ffi.typed-arrays/Uint8ArrayHost
             .slice $ Fn js-ffi.typed-arrays/Uint8ArrayHost Number Number $ -> js-ffi.typed-arrays/Uint8ArrayHost
             .fill! $ Fn js-ffi.typed-arrays/Uint8ArrayHost Number $ -> js-ffi.typed-arrays/Uint8ArrayHost
-          :examples $ []
           :ffi $ {} (:backend :js) (:kind :external-object)
             :names $ {} (:buffer |buffer) (:byte-length |byteLength) (:byte-offset |byteOffset) (:fill! |fill) (:slice |slice) (:subarray |subarray)
           :schema $ quote Trait
@@ -3942,7 +3653,6 @@
             let
                 f $ js-cast allocArrayBuffer $ Fn Number (-> js-ffi.typed-arrays/ArrayBufferHost)
               f byte-length
-          :examples $ []
           :ffi $ {} $ :backend :js
           :schema $ quote $ Fn Number (-> ArrayBufferHost) (:features :js-ffi)
         'alloc-float32 $ %{} 'CodeEntry
@@ -3952,7 +3662,6 @@
             let
                 f $ js-cast allocFloat32 $ Fn Number (-> js-ffi.typed-arrays/Float32ArrayHost)
               f length
-          :examples $ []
           :ffi $ {} $ :backend :js
           :schema $ quote $ Fn Number (-> Float32ArrayHost) (:features :js-ffi)
         'alloc-int32 $ %{} 'CodeEntry
@@ -3962,7 +3671,6 @@
             let
                 f $ js-cast allocInt32 $ Fn Number (-> js-ffi.typed-arrays/Int32ArrayHost)
               f length
-          :examples $ []
           :ffi $ {} $ :backend :js
           :schema $ quote $ Fn Number (-> Int32ArrayHost) (:features :js-ffi)
         'alloc-uint16 $ %{} 'CodeEntry
@@ -3972,7 +3680,6 @@
             let
                 f $ js-cast allocUint16 $ Fn Number (-> js-ffi.typed-arrays/Uint16ArrayHost)
               f length
-          :examples $ []
           :ffi $ {} $ :backend :js
           :schema $ quote $ Fn Number (-> Uint16ArrayHost) (:features :js-ffi)
         'alloc-uint32 $ %{} 'CodeEntry
@@ -3982,7 +3689,6 @@
             let
                 f $ js-cast allocUint32 $ Fn Number (-> js-ffi.typed-arrays/Uint32ArrayHost)
               f length
-          :examples $ []
           :ffi $ {} $ :backend :js
           :schema $ quote $ Fn Number (-> Uint32ArrayHost) (:features :js-ffi)
         'alloc-uint8 $ %{} 'CodeEntry
@@ -3992,7 +3698,6 @@
             let
                 f $ js-cast allocUint8 $ Fn Number (-> js-ffi.typed-arrays/Uint8ArrayHost)
               f length
-          :examples $ []
           :ffi $ {} $ :backend :js
           :schema $ quote $ Fn Number (-> Uint8ArrayHost) (:features :js-ffi)
         'array-buffer-byte-length $ %{} 'CodeEntry
@@ -4002,7 +3707,6 @@
             let
                 f $ js-cast arrayBufferByteLength $ Fn js-ffi.typed-arrays/ArrayBufferHost (-> Number)
               f buffer
-          :examples $ []
           :ffi $ {} $ :backend :js
           :schema $ quote $ Fn ArrayBufferHost (-> Number) (:features :js-ffi)
         'data-view $ %{} 'CodeEntry
@@ -4012,7 +3716,6 @@
             let
                 f $ js-cast createDataView $ Fn js-ffi.typed-arrays/ArrayBufferHost Number Number (-> js-ffi.typed-arrays/DataViewHost)
               f buffer byte-offset byte-length
-          :examples $ []
           :ffi $ {} $ :backend :js
           :schema $ quote $ Fn ArrayBufferHost Number Number (-> DataViewHost) (:features :js-ffi)
         'float32-array-at $ %{} 'CodeEntry
@@ -4022,7 +3725,6 @@
             let
                 f $ js-cast float32ArrayAt $ Fn js-ffi.typed-arrays/Float32ArrayHost Number (-> Number)
               f arr index
-          :examples $ []
           :ffi $ {} $ :backend :js
           :schema $ quote $ Fn Float32ArrayHost Number (-> Number) (:features :js-ffi)
         'float32-array-set-at! $ %{} 'CodeEntry
@@ -4033,7 +3735,6 @@
                 f $ js-cast float32ArraySetAt $ Fn js-ffi.typed-arrays/Float32ArrayHost Number Number (-> Unit)
               f arr index value
               , &unit
-          :examples $ []
           :ffi $ {} $ :backend :js
           :schema $ quote $ Fn Float32ArrayHost Number Number (-> Unit) (:features :js-ffi)
         'float32-array-subarray $ %{} 'CodeEntry
@@ -4043,7 +3744,6 @@
             let
                 f $ js-cast float32ArraySubarray $ Fn js-ffi.typed-arrays/Float32ArrayHost Number Number (-> js-ffi.typed-arrays/Float32ArrayHost)
               f arr start end
-          :examples $ []
           :ffi $ {} $ :backend :js
           :schema $ quote $ Fn Float32ArrayHost Number Number (-> Float32ArrayHost) (:features :js-ffi)
         'float32-at $ %{} 'CodeEntry (:doc "|读取一个有界索引；索引必须为范围内非负安全整数。")
@@ -4052,7 +3752,6 @@
             let
                 read-at $ js-cast float32At $ Fn js-ffi.typed-arrays/Float32SnapshotHost Number (-> Number)
               read-at snapshot index
-          :examples $ []
           :ffi $ {} $ :backend :js
           :schema $ quote $ Fn Float32SnapshotHost Number (-> Number) (:features :js-ffi)
         'float32-byte-length $ %{} 'CodeEntry (:doc "|读取快照字节数；每个 Float32 元素为四字节。")
@@ -4061,7 +3760,6 @@
             let
                 read-byte-length $ js-cast float32ByteLength $ Fn js-ffi.typed-arrays/Float32SnapshotHost (-> Number)
               read-byte-length snapshot
-          :examples $ []
           :ffi $ {} $ :backend :js
           :schema $ quote $ Fn Float32SnapshotHost (-> Number) (:features :js-ffi)
         'float32-copy-range $ %{} 'CodeEntry
@@ -4071,7 +3769,6 @@
             let
                 copy-range $ js-cast float32CopyRange $ Fn js-ffi.typed-arrays/Float32SnapshotHost Number Number (-> js-ffi.typed-arrays/Float32ArrayHost)
               copy-range snapshot start amount
-          :examples $ []
           :ffi $ {} $ :backend :js
           :schema $ quote $ Fn Float32SnapshotHost Number Number (-> Float32ArrayHost) (:features :js-ffi)
         'float32-length $ %{} 'CodeEntry (:doc "|读取快照的 Float32 元素数，不暴露原数组。")
@@ -4080,7 +3777,6 @@
             let
                 read-length $ js-cast float32Length $ Fn js-ffi.typed-arrays/Float32SnapshotHost (-> Number)
               read-length snapshot
-          :examples $ []
           :ffi $ {} $ :backend :js
           :schema $ quote $ Fn Float32SnapshotHost (-> Number) (:features :js-ffi)
         'float32-view $ %{} 'CodeEntry
@@ -4090,7 +3786,6 @@
             let
                 f $ js-cast float32View $ Fn js-ffi.typed-arrays/ArrayBufferHost Number Number (-> js-ffi.typed-arrays/Float32ArrayHost)
               f buffer byte-offset length
-          :examples $ []
           :ffi $ {} $ :backend :js
           :schema $ quote $ Fn ArrayBufferHost Number Number (-> Float32ArrayHost) (:features :js-ffi)
         'int32-at $ %{} 'CodeEntry
@@ -4100,7 +3795,6 @@
             let
                 f $ js-cast int32At $ Fn js-ffi.typed-arrays/Int32ArrayHost Number (-> Number)
               f arr index
-          :examples $ []
           :ffi $ {} $ :backend :js
           :schema $ quote $ Fn Int32ArrayHost Number (-> Number) (:features :js-ffi)
         'int32-set-at! $ %{} 'CodeEntry
@@ -4111,7 +3805,6 @@
                 f $ js-cast int32SetAt $ Fn js-ffi.typed-arrays/Int32ArrayHost Number Number (-> Unit)
               f arr index value
               , &unit
-          :examples $ []
           :ffi $ {} $ :backend :js
           :schema $ quote $ Fn Int32ArrayHost Number Number (-> Unit) (:features :js-ffi)
         'int32-subarray $ %{} 'CodeEntry
@@ -4121,7 +3814,6 @@
             let
                 f $ js-cast int32Subarray $ Fn js-ffi.typed-arrays/Int32ArrayHost Number Number (-> js-ffi.typed-arrays/Int32ArrayHost)
               f arr start end
-          :examples $ []
           :ffi $ {} $ :backend :js
           :schema $ quote $ Fn Int32ArrayHost Number Number (-> Int32ArrayHost) (:features :js-ffi)
         'int32-view $ %{} 'CodeEntry
@@ -4131,7 +3823,6 @@
             let
                 f $ js-cast int32View $ Fn js-ffi.typed-arrays/ArrayBufferHost Number Number (-> js-ffi.typed-arrays/Int32ArrayHost)
               f buffer byte-offset length
-          :examples $ []
           :ffi $ {} $ :backend :js
           :schema $ quote $ Fn ArrayBufferHost Number Number (-> Int32ArrayHost) (:features :js-ffi)
         'snapshot-float32 $ %{} 'CodeEntry
@@ -4141,7 +3832,6 @@
             let
                 snapshot $ js-cast snapshotFloat32 $ Fn js-ffi.typed-arrays/Float32ArrayHost (-> js-ffi.typed-arrays/Float32SnapshotHost)
               snapshot source
-          :examples $ []
           :ffi $ {} $ :backend :js
           :schema $ quote $ Fn Float32ArrayHost (-> Float32SnapshotHost) (:features :js-ffi)
         'uint16-at $ %{} 'CodeEntry
@@ -4151,7 +3841,6 @@
             let
                 f $ js-cast uint16At $ Fn js-ffi.typed-arrays/Uint16ArrayHost Number (-> Number)
               f arr index
-          :examples $ []
           :ffi $ {} $ :backend :js
           :schema $ quote $ Fn Uint16ArrayHost Number (-> Number) (:features :js-ffi)
         'uint16-set-at! $ %{} 'CodeEntry
@@ -4162,7 +3851,6 @@
                 f $ js-cast uint16SetAt $ Fn js-ffi.typed-arrays/Uint16ArrayHost Number Number (-> Unit)
               f arr index value
               , &unit
-          :examples $ []
           :ffi $ {} $ :backend :js
           :schema $ quote $ Fn Uint16ArrayHost Number Number (-> Unit) (:features :js-ffi)
         'uint16-subarray $ %{} 'CodeEntry
@@ -4172,7 +3860,6 @@
             let
                 f $ js-cast uint16Subarray $ Fn js-ffi.typed-arrays/Uint16ArrayHost Number Number (-> js-ffi.typed-arrays/Uint16ArrayHost)
               f arr start end
-          :examples $ []
           :ffi $ {} $ :backend :js
           :schema $ quote $ Fn Uint16ArrayHost Number Number (-> Uint16ArrayHost) (:features :js-ffi)
         'uint16-view $ %{} 'CodeEntry
@@ -4182,7 +3869,6 @@
             let
                 f $ js-cast uint16View $ Fn js-ffi.typed-arrays/ArrayBufferHost Number Number (-> js-ffi.typed-arrays/Uint16ArrayHost)
               f buffer byte-offset length
-          :examples $ []
           :ffi $ {} $ :backend :js
           :schema $ quote $ Fn ArrayBufferHost Number Number (-> Uint16ArrayHost) (:features :js-ffi)
         'uint32-at $ %{} 'CodeEntry
@@ -4192,7 +3878,6 @@
             let
                 f $ js-cast uint32At $ Fn js-ffi.typed-arrays/Uint32ArrayHost Number (-> Number)
               f arr index
-          :examples $ []
           :ffi $ {} $ :backend :js
           :schema $ quote $ Fn Uint32ArrayHost Number (-> Number) (:features :js-ffi)
         'uint32-set-at! $ %{} 'CodeEntry
@@ -4203,7 +3888,6 @@
                 f $ js-cast uint32SetAt $ Fn js-ffi.typed-arrays/Uint32ArrayHost Number Number (-> Unit)
               f arr index value
               , &unit
-          :examples $ []
           :ffi $ {} $ :backend :js
           :schema $ quote $ Fn Uint32ArrayHost Number Number (-> Unit) (:features :js-ffi)
         'uint32-subarray $ %{} 'CodeEntry
@@ -4213,7 +3897,6 @@
             let
                 f $ js-cast uint32Subarray $ Fn js-ffi.typed-arrays/Uint32ArrayHost Number Number (-> js-ffi.typed-arrays/Uint32ArrayHost)
               f arr start end
-          :examples $ []
           :ffi $ {} $ :backend :js
           :schema $ quote $ Fn Uint32ArrayHost Number Number (-> Uint32ArrayHost) (:features :js-ffi)
         'uint32-view $ %{} 'CodeEntry
@@ -4223,7 +3906,6 @@
             let
                 f $ js-cast uint32View $ Fn js-ffi.typed-arrays/ArrayBufferHost Number Number (-> js-ffi.typed-arrays/Uint32ArrayHost)
               f buffer byte-offset length
-          :examples $ []
           :ffi $ {} $ :backend :js
           :schema $ quote $ Fn ArrayBufferHost Number Number (-> Uint32ArrayHost) (:features :js-ffi)
         'uint8-at $ %{} 'CodeEntry
@@ -4233,7 +3915,6 @@
             let
                 f $ js-cast uint8At $ Fn js-ffi.typed-arrays/Uint8ArrayHost Number (-> Number)
               f arr index
-          :examples $ []
           :ffi $ {} $ :backend :js
           :schema $ quote $ Fn Uint8ArrayHost Number (-> Number) (:features :js-ffi)
         'uint8-set-at! $ %{} 'CodeEntry
@@ -4244,7 +3925,6 @@
                 f $ js-cast uint8SetAt $ Fn js-ffi.typed-arrays/Uint8ArrayHost Number Number (-> Unit)
               f arr index value
               , &unit
-          :examples $ []
           :ffi $ {} $ :backend :js
           :schema $ quote $ Fn Uint8ArrayHost Number Number (-> Unit) (:features :js-ffi)
         'uint8-subarray $ %{} 'CodeEntry
@@ -4254,7 +3934,6 @@
             let
                 f $ js-cast uint8Subarray $ Fn js-ffi.typed-arrays/Uint8ArrayHost Number Number (-> js-ffi.typed-arrays/Uint8ArrayHost)
               f arr start end
-          :examples $ []
           :ffi $ {} $ :backend :js
           :schema $ quote $ Fn Uint8ArrayHost Number Number (-> Uint8ArrayHost) (:features :js-ffi)
         'uint8-view $ %{} 'CodeEntry
@@ -4264,7 +3943,6 @@
             let
                 f $ js-cast uint8View $ Fn js-ffi.typed-arrays/ArrayBufferHost Number Number (-> js-ffi.typed-arrays/Uint8ArrayHost)
               f buffer byte-offset length
-          :examples $ []
           :ffi $ {} $ :backend :js
           :schema $ quote $ Fn ArrayBufferHost Number Number (-> Uint8ArrayHost) (:features :js-ffi)
       :ns $ %{} 'NsEntry
@@ -4277,7 +3955,6 @@
           :doc "|Small browser WebGPU host capability; use the checked public adapters to acquire it."
           :code $ quote $ deftrait AdapterHost
             .request-device $ Fn js-ffi.webgpu/AdapterHost JsObject $ -> (JsPromise js-ffi.webgpu/DeviceHost)
-          :examples $ []
           :ffi $ {} (:backend :js) (:kind :external-object) (:target :browser)
             :names $ {} $ :request-device |requestDevice
           :schema $ quote Trait
@@ -4288,7 +3965,6 @@
             .and $ Fn Self Self $ -> Self
             .has? $ Fn Self Self $ -> Bool
             .bits $ Fn Self $ -> Number
-          :examples $ []
           :schema $ quote Trait
         'BufferHost $ %{} 'CodeEntry
           :doc "|Small browser WebGPU host capability; use the checked public adapters to acquire it."
@@ -4297,14 +3973,12 @@
             :usage $ JsNullish JsObject
             .destroy $ Fn js-ffi.webgpu/BufferHost $ -> Unit
             .unmap $ Fn js-ffi.webgpu/BufferHost $ -> Unit
-          :examples $ []
           :ffi $ {} (:backend :js) (:kind :external-object) (:target :browser)
             :names $ {}
           :schema $ quote Trait
         'BufferUsage $ %{} 'CodeEntry
           :doc "|Strongly-typed nominal WebGPU GPUBufferUsage bitmask. Combine constants with .or/.and/.has? and extract raw bits with .bits for create-buffer."
           :code $ quote $ defstruct BufferUsage (:bits Number) (:impls BitFlags JsDictScalar)
-          :examples $ []
           :schema $ quote StructDef
           :tests $ [] $ %{} 'TestEntry (:name |bitflag-operations)
             :code $ quote $ let
@@ -4338,7 +4012,6 @@
             .bits $ fn (self)
               fn-type $ Fn BufferUsage $ -> Number
               :bits self
-          :examples $ []
           :schema $ quote Impl
         'BufferUsageJsDictScalar $ %{} 'CodeEntry
           :doc "|JsDictScalar trait implementation for BufferUsage, encoding its raw GPUBufferUsage bitmask into JS dictionary fields via to-js-dict."
@@ -4346,7 +4019,6 @@
             .to-js-scalar $ fn (self)
               fn-type $ Fn BufferUsage $ -> JsDictScalarValue
               :bits self
-          :examples $ []
           :schema $ quote Impl
           :tests $ [] $ %{} 'TestEntry (:name |js-dict-scalar-bits)
             :code $ quote $ let
@@ -4363,14 +4035,12 @@
             .push-error-scope $ Fn js-ffi.webgpu/DeviceHost String $ -> Unit
             .pop-error-scope $ Fn js-ffi.webgpu/DeviceHost $ ->
               JsPromise $ JsNullish JsObject
-          :examples $ []
           :ffi $ {} (:backend :js) (:kind :external-object) (:target :browser)
             :names $ {} (:create-buffer |createBuffer) (:create-texture |createTexture) (:pop-error-scope |popErrorScope) (:push-error-scope |pushErrorScope)
           :schema $ quote Trait
         'DeviceLost $ %{} 'CodeEntry
           :doc "|Copied device-loss reason and message. Unknown future reason strings are preserved."
           :code $ quote $ defstruct DeviceLost (:reason String) (:message String)
-          :examples $ []
           :schema $ quote StructDef
         'GpuHost $ %{} 'CodeEntry
           :doc "|Small browser WebGPU host capability; use the checked public adapters to acquire it."
@@ -4378,14 +4048,12 @@
             .request-adapter $ Fn js-ffi.webgpu/GpuHost JsObject $ ->
               JsPromise $ JsNullish js-ffi.webgpu/AdapterHost
             .preferred-format $ Fn js-ffi.webgpu/GpuHost $ -> (JsNullish JsObject)
-          :examples $ []
           :ffi $ {} (:backend :js) (:kind :external-object) (:target :browser)
             :names $ {} (:preferred-format |getPreferredCanvasFormat) (:request-adapter |requestAdapter)
           :schema $ quote Trait
         'ShaderStage $ %{} 'CodeEntry
           :doc "|Strongly-typed nominal WebGPU GPUShaderStage visibility bitmask. Combine constants with .or/.and/.has? and extract raw bits with .bits."
           :code $ quote $ defstruct ShaderStage (:bits Number) (:impls BitFlags JsDictScalar)
-          :examples $ []
           :schema $ quote StructDef
           :tests $ [] $ %{} 'TestEntry (:name |bitflag-operations)
             :code $ quote $ let
@@ -4414,7 +4082,6 @@
             .bits $ fn (self)
               fn-type $ Fn ShaderStage $ -> Number
               :bits self
-          :examples $ []
           :schema $ quote Impl
         'ShaderStageJsDictScalar $ %{} 'CodeEntry
           :doc "|JsDictScalar trait implementation for ShaderStage, encoding its raw GPUShaderStage bitmask into JS dictionary fields via to-js-dict."
@@ -4422,7 +4089,6 @@
             .to-js-scalar $ fn (self)
               fn-type $ Fn ShaderStage $ -> JsDictScalarValue
               :bits self
-          :examples $ []
           :schema $ quote Impl
           :tests $ [] $ %{} 'TestEntry (:name |js-dict-scalar-bits)
             :code $ quote $ let
@@ -4435,20 +4101,17 @@
             :mip-level-count $ Option Number
             :sample-count $ Option Number
             :dimension $ Option String
-          :examples $ []
           :schema $ quote StructDef
         'TextureHost $ %{} 'CodeEntry
           :doc "|Small browser WebGPU texture host capability exposing readonly metadata and destroy(); use create-texture to acquire it."
           :code $ quote $ deftrait TextureHost (:width 'Number) (:height 'Number) (:depth-or-array-layers 'Number) (:mip-level-count 'Number) (:sample-count 'Number) (:dimension 'String) (:format 'String) (:usage 'Number)
             .destroy $ Fn js-ffi.webgpu/TextureHost $ -> Unit
-          :examples $ []
           :ffi $ {} (:backend :js) (:kind :external-object) (:target :browser)
             :names $ {} (:depth-or-array-layers |depthOrArrayLayers) (:destroy |destroy) (:dimension |dimension) (:format |format) (:height |height) (:mip-level-count |mipLevelCount) (:sample-count |sampleCount) (:usage |usage) (:width |width)
           :schema $ quote Trait
         'TextureUsage $ %{} 'CodeEntry
           :doc "|Strongly-typed nominal WebGPU GPUTextureUsage bitmask. Combine constants with .or/.and/.has? and extract raw bits with .bits for TextureDescriptor."
           :code $ quote $ defstruct TextureUsage (:bits Number) (:impls BitFlags JsDictScalar)
-          :examples $ []
           :schema $ quote StructDef
           :tests $ [] $ %{} 'TestEntry (:name |bitflag-operations)
             :code $ quote $ let
@@ -4479,7 +4142,6 @@
             .bits $ fn (self)
               fn-type $ Fn TextureUsage $ -> Number
               :bits self
-          :examples $ []
           :schema $ quote Impl
         'TextureUsageJsDictScalar $ %{} 'CodeEntry
           :doc "|JsDictScalar trait implementation for TextureUsage, encoding its raw GPUTextureUsage bitmask into JS dictionary fields via to-js-dict."
@@ -4487,7 +4149,6 @@
             .to-js-scalar $ fn (self)
               fn-type $ Fn TextureUsage $ -> JsDictScalarValue
               :bits self
-          :examples $ []
           :schema $ quote Impl
           :tests $ [] $ %{} 'TestEntry (:name |js-dict-scalar-bits)
             :code $ quote $ let
@@ -4496,48 +4157,39 @@
         'buffer-size $ %{} 'CodeEntry
           :doc "|Read buffer byte size through a checked host field."
           :code $ quote $ defn buffer-size (buffer) (contract/expect-number |GPUBuffer.size buffer.:size)
-          :examples $ []
           :ffi $ {} (:backend :js) (:target :browser)
           :schema $ quote $ Fn BufferHost (-> Number) (:features :js-ffi)
         'buffer-usage-copy-dst $ %{} 'CodeEntry
           :doc "|GPUBufferUsage.COPY_DST (0x0008): buffer can be used as a copy destination or queue.writeBuffer target."
           :code $ quote $ def buffer-usage-copy-dst (BufferUsage :bits 8)
-          :examples $ []
           :schema $ quote BufferUsage
         'buffer-usage-copy-src $ %{} 'CodeEntry
           :doc "|GPUBufferUsage.COPY_SRC (0x0004): buffer can be used as a copy source."
           :code $ quote $ def buffer-usage-copy-src (BufferUsage :bits 4)
-          :examples $ []
           :schema $ quote BufferUsage
         'buffer-usage-index $ %{} 'CodeEntry
           :doc "|GPUBufferUsage.INDEX (0x0010): buffer can be bound as an index buffer."
           :code $ quote $ def buffer-usage-index (BufferUsage :bits 16)
-          :examples $ []
           :schema $ quote BufferUsage
         'buffer-usage-map-read $ %{} 'CodeEntry
           :doc "|GPUBufferUsage.MAP_READ (0x0001): buffer can be mapped for reading."
           :code $ quote $ def buffer-usage-map-read (BufferUsage :bits 1)
-          :examples $ []
           :schema $ quote BufferUsage
         'buffer-usage-map-write $ %{} 'CodeEntry
           :doc "|GPUBufferUsage.MAP_WRITE (0x0002): buffer can be mapped for writing."
           :code $ quote $ def buffer-usage-map-write (BufferUsage :bits 2)
-          :examples $ []
           :schema $ quote BufferUsage
         'buffer-usage-storage $ %{} 'CodeEntry
           :doc "|GPUBufferUsage.STORAGE (0x0080): buffer can be bound as a storage buffer."
           :code $ quote $ def buffer-usage-storage (BufferUsage :bits 128)
-          :examples $ []
           :schema $ quote BufferUsage
         'buffer-usage-uniform $ %{} 'CodeEntry
           :doc "|GPUBufferUsage.UNIFORM (0x0040): buffer can be bound as a uniform buffer."
           :code $ quote $ def buffer-usage-uniform (BufferUsage :bits 64)
-          :examples $ []
           :schema $ quote BufferUsage
         'buffer-usage-vertex $ %{} 'CodeEntry
           :doc "|GPUBufferUsage.VERTEX (0x0020): buffer can be bound as a vertex buffer."
           :code $ quote $ def buffer-usage-vertex (BufferUsage :bits 32)
-          :examples $ []
           :schema $ quote BufferUsage
         'copy-external-image-to-texture! $ %{} 'CodeEntry
           :doc "|Upload an ImageHost into a TextureHost through device.queue.copyExternalImageToTexture. Copy width and height must be positive safe integers; WebGPU validation and upload failures propagate natively."
@@ -4551,7 +4203,6 @@
             let
                 queue $ internal/queue-host device.:queue
               queue .copy-external-image-to-texture (calcit.js/&js-object :source image) (calcit.js/&js-object :texture texture) (calcit.js/&js-object :width width :height height :depthOrArrayLayers 1)
-          :examples $ []
           :ffi $ {} (:backend :js) (:target :browser)
           :schema $ quote $ Fn DeviceHost browser/ImageHost TextureHost Number Number (-> Unit) (:features :js-ffi)
         'create-buffer $ %{} 'CodeEntry
@@ -4569,7 +4220,6 @@
                 > usage 1023
               raise |WebGPU.buffer.usage-must-be-a-nonzero-known-bitmask
             internal/buffer-host $ device .create-buffer $ calcit.js/&js-object :size size :usage usage :mappedAtCreation false
-          :examples $ []
           :ffi $ {} (:backend :js) (:target :browser)
           :schema $ quote $ Fn DeviceHost Number Number (-> BufferHost) (:features :js-ffi)
         'create-texture $ %{} 'CodeEntry
@@ -4630,25 +4280,21 @@
                   size $ internal/TextureExtent3D :width width :height height :depth-or-array-layers depth
                   js-desc $ to-js-dict $ internal/TextureDescriptorPayload :size size :format format :usage usage :mip-level-count mip-level-count :sample-count sample-count :dimension dimension
                 internal/texture-host $ device .create-texture js-desc
-          :examples $ []
           :ffi $ {} (:backend :js) (:target :browser)
           :schema $ quote $ Fn DeviceHost TextureDescriptor (-> TextureHost) (:features :js-ffi)
         'destroy-buffer! $ %{} 'CodeEntry
           :doc "|Release buffer resources; mapped views are detached by WebGPU."
           :code $ quote $ defn destroy-buffer! (buffer) (buffer .destroy)
-          :examples $ []
           :ffi $ {} (:backend :js) (:target :browser)
           :schema $ quote $ Fn BufferHost (-> Unit) (:features :js-ffi)
         'destroy-device! $ %{} 'CodeEntry
           :doc "|Destroy a device explicitly. Multiple calls are allowed by WebGPU; later GPU work is invalid."
           :code $ quote $ defn destroy-device! (device) (device .destroy)
-          :examples $ []
           :ffi $ {} (:backend :js) (:target :browser)
           :schema $ quote $ Fn DeviceHost (-> Unit) (:features :js-ffi)
         'destroy-texture! $ %{} 'CodeEntry
           :doc "|Destroy a texture explicitly. Multiple calls are allowed by WebGPU; later GPU work using the texture is invalid."
           :code $ quote $ defn destroy-texture! (texture) (texture .destroy)
-          :examples $ []
           :ffi $ {} (:backend :js) (:target :browser)
           :schema $ quote $ Fn TextureHost (-> Unit) (:features :js-ffi)
         'gpu $ %{} 'CodeEntry
@@ -4659,7 +4305,6 @@
                   value $ contract/object-field |navigator js/navigator |gpu
                 if (js-nullish? value) None $ Some $ internal/gpu-host value
               , None
-          :examples $ []
           :ffi $ {} (:backend :js) (:target :browser)
           :schema $ quote $ Fn
             -> $ Option GpuHost
@@ -4672,7 +4317,6 @@
                 if (js-nullish? value) (ready! None)
                   ready! $ Some $ contract/expect-string |GPUError.message (contract/object-field |GPUError value |message)
               , failed!
-          :examples $ []
           :ffi $ {} (:backend :js) (:target :browser)
           :schema $ quote $ Fn DeviceHost
             Fn (Option String) (-> Unit)
@@ -4683,13 +4327,11 @@
           :doc "|Return the browser-preferred canvas format; does not configure a canvas."
           :code $ quote $ defn preferred-canvas-format (gpu)
             contract/expect-string |GPU.getPreferredCanvasFormat $ gpu .preferred-format
-          :examples $ []
           :ffi $ {} (:backend :js) (:target :browser)
           :schema $ quote $ Fn GpuHost (-> String) (:features :js-ffi)
         'push-validation-scope! $ %{} 'CodeEntry
           :doc "|Push a validation error scope. Pair with pop-error-scope!; scopes belong to the device and are stack ordered."
           :code $ quote $ defn push-validation-scope! (device) (device .push-error-scope |validation)
-          :examples $ []
           :ffi $ {} (:backend :js) (:target :browser)
           :schema $ quote $ Fn DeviceHost (-> Unit) (:features :js-ffi)
         'queue-on-submitted-work-done! $ %{} 'CodeEntry
@@ -4709,7 +4351,6 @@
               (:ok _) (Result :ok &unit)
               (:err message)
                 Result :err $ shared/normalize-error message
-          :examples $ []
           :ffi $ {} (:backend :js) (:target :browser)
           :schema $ quote $ Fn DeviceHost
             -> $ Result Unit shared/JsError
@@ -4723,7 +4364,6 @@
                 if (js-nullish? value) (ready! None)
                   ready! $ Some $ internal/adapter-host value
               , failed!
-          :examples $ []
           :ffi $ {} (:backend :js) (:target :browser)
           :schema $ quote $ Fn GpuHost
             Fn (Option AdapterHost) (-> Unit)
@@ -4738,7 +4378,6 @@
               fn (value)
                 ready! $ internal/device-host value
               , failed!
-          :examples $ []
           :ffi $ {} (:backend :js) (:target :browser)
           :schema $ quote $ Fn AdapterHost
             Fn DeviceHost $ -> Unit
@@ -4748,42 +4387,34 @@
         'shader-stage-compute $ %{} 'CodeEntry
           :doc "|GPUShaderStage.COMPUTE (0x4): resource is visible to the compute shader stage."
           :code $ quote $ def shader-stage-compute (ShaderStage :bits 4)
-          :examples $ []
           :schema $ quote ShaderStage
         'shader-stage-fragment $ %{} 'CodeEntry
           :doc "|GPUShaderStage.FRAGMENT (0x2): resource is visible to the fragment shader stage."
           :code $ quote $ def shader-stage-fragment (ShaderStage :bits 2)
-          :examples $ []
           :schema $ quote ShaderStage
         'shader-stage-vertex $ %{} 'CodeEntry
           :doc "|GPUShaderStage.VERTEX (0x1): resource is visible to the vertex shader stage."
           :code $ quote $ def shader-stage-vertex (ShaderStage :bits 1)
-          :examples $ []
           :schema $ quote ShaderStage
         'texture-usage-copy-dst $ %{} 'CodeEntry
           :doc "|GPUTextureUsage.COPY_DST (0x02): texture can be used as a copy destination or upload target."
           :code $ quote $ def texture-usage-copy-dst (TextureUsage :bits 2)
-          :examples $ []
           :schema $ quote TextureUsage
         'texture-usage-copy-src $ %{} 'CodeEntry
           :doc "|GPUTextureUsage.COPY_SRC (0x01): texture can be used as a copy source."
           :code $ quote $ def texture-usage-copy-src (TextureUsage :bits 1)
-          :examples $ []
           :schema $ quote TextureUsage
         'texture-usage-render-attachment $ %{} 'CodeEntry
           :doc "|GPUTextureUsage.RENDER_ATTACHMENT (0x10): texture can be used as a render pass color or depth/stencil attachment."
           :code $ quote $ def texture-usage-render-attachment (TextureUsage :bits 16)
-          :examples $ []
           :schema $ quote TextureUsage
         'texture-usage-storage-binding $ %{} 'CodeEntry
           :doc "|GPUTextureUsage.STORAGE_BINDING (0x08): texture can be bound as a storage texture."
           :code $ quote $ def texture-usage-storage-binding (TextureUsage :bits 8)
-          :examples $ []
           :schema $ quote TextureUsage
         'texture-usage-texture-binding $ %{} 'CodeEntry
           :doc "|GPUTextureUsage.TEXTURE_BINDING (0x04): texture can be bound as a sampled texture."
           :code $ quote $ def texture-usage-texture-binding (TextureUsage :bits 4)
-          :examples $ []
           :schema $ quote TextureUsage
         'watch-device-lost! $ %{} 'CodeEntry
           :doc "|Observe device.lost without retrying or reusing the adapter. Listener lives until the promise settles; no cancellation is provided."
@@ -4794,41 +4425,34 @@
                   contract/expect-string |GPUDeviceLostInfo.reason $ contract/object-field |GPUDeviceLostInfo value |reason
                   , :message $ contract/expect-string |GPUDeviceLostInfo.message (contract/object-field |GPUDeviceLostInfo value |message)
               , failed!
-          :examples $ []
           :ffi $ {} (:backend :js) (:target :browser)
           :schema $ quote $ Fn DeviceHost
             Fn DeviceLost $ -> Unit
             Fn String $ -> Unit
             -> Unit
             :features :js-ffi
-      :ns $ %{} 'NsEntry (:doc |)
-        :code $ quote $ ns js-ffi.webgpu
-          :require (js-ffi.webgpu-internal :as internal) (js-ffi.contract :as contract) (js-ffi.browser :as browser) (js-ffi.shared :as shared)
+      :ns $ %{} 'NsEntry $ :code
+        quote $ ns js-ffi.webgpu $ :require (js-ffi.webgpu-internal :as internal) (js-ffi.contract :as contract) (js-ffi.browser :as browser) (js-ffi.shared :as shared)
     'js-ffi.webgpu-capabilities $ %{} 'FileEntry
       :defs $ {}
         'DeviceProbe $ %{} 'CodeEntry (:doc "|能力探测的封闭分支；只有 ready 携带需显式释放的设备句柄。")
           :code $ quote $ defenum DeviceProbe (:ready js-ffi.webgpu-capabilities/ReadyDeviceHost) (:unavailable js-ffi.webgpu-capabilities/ProbeUnavailable) (:failed js-ffi.webgpu-capabilities/ProbeFailure)
-          :examples $ []
           :schema $ quote EnumDef
         'NavigatorHost $ %{} 'CodeEntry (:doc "|浏览器 navigator 或测试宿主；gpu 访问异常由探测函数归入失败阶段。")
           :code $ quote $ deftrait NavigatorHost
             :gpu $ JsNullish JsObject
-          :examples $ []
           :ffi $ {} (:backend :js) (:kind :external-object) (:target :browser)
           :schema $ quote Trait
         'ProbeFailure $ %{} 'CodeEntry (:doc "|探测失败阶段和归一化错误消息。")
           :code $ quote $ defstruct ProbeFailure (:stage String) (:message String)
-          :examples $ []
           :schema $ quote StructDef
         'ProbeUnavailable $ %{} 'CodeEntry (:doc "|宿主或 adapter 不可用的阶段。")
           :code $ quote $ defstruct ProbeUnavailable (:stage String)
-          :examples $ []
           :schema $ quote StructDef
         'ReadyDeviceHost $ %{} 'CodeEntry
           :doc "|持有 adapter/device 的 ready 句柄；release 幂等，lost 为诊断 Promise；设备生命周期不属于 Scene IR。"
           :code $ quote $ deftrait ReadyDeviceHost (:adapter 'js-ffi.webgpu/AdapterHost) (:device 'js-ffi.webgpu/DeviceHost) (:format 'String) (:state 'String) (:lost 'js-ffi.shared/PromiseHost)
             .release $ Fn js-ffi.webgpu-capabilities/ReadyDeviceHost $ -> Bool
-          :examples $ []
           :ffi $ {} (:backend :js) (:kind :external-object) (:target :browser)
           :schema $ quote Trait
         'probe-device! $ %{} 'CodeEntry
@@ -4851,7 +4475,6 @@
                         message $ contract/expect-string |WebGPU.probe.message $ contract/object-field |WebGPU.probe result |message
                       DeviceProbe :failed $ ProbeFailure :stage stage :message message
                     raise $ str "|Unexpected WebGPU probe kind: " kind
-          :examples $ []
           :ffi $ {} (:backend :js) (:target :browser)
           :schema $ quote $ Fn (JsNullish NavigatorHost) (-> DeviceProbe) (:features :js-ffi) (:async)
       :ns $ %{} 'NsEntry (:doc "|WebGPU 能力探测、失败阶段与显式设备所有权的 Calcit 公共契约。")
@@ -4861,52 +4484,46 @@
             js-ffi.contract :as contract
     'js-ffi.webgpu-internal $ %{} 'FileEntry
       :defs $ {}
-        'PromiseHost $ %{} 'CodeEntry (:doc |)
+        'PromiseHost $ %{} 'CodeEntry
           :code $ quote $ deftrait PromiseHost
             .then $ Fn js-ffi.webgpu-internal/PromiseHost
               Fn (JsNullish JsObject) (-> Unit)
               Fn (JsNullish JsObject) (-> Unit)
               -> JsObject
-          :examples $ []
           :ffi $ {} (:backend :js) (:kind :external-object) (:target :browser)
           :schema $ quote Trait
-        'QueueHost $ %{} 'CodeEntry (:doc |)
+        'QueueHost $ %{} 'CodeEntry
           :code $ quote $ deftrait QueueHost
             .copy-external-image-to-texture $ Fn js-ffi.webgpu-internal/QueueHost JsObject JsObject JsObject $ -> Unit
             .on-submitted-work-done $ Fn js-ffi.webgpu-internal/QueueHost $ -> (JsPromise Unit)
-          :examples $ []
           :ffi $ {} (:backend :js) (:kind :external-object) (:target :browser)
             :names $ {} (:copy-external-image-to-texture |copyExternalImageToTexture) (:on-submitted-work-done |onSubmittedWorkDone)
           :schema $ quote Trait
-        'TextureDescriptorPayload $ %{} 'CodeEntry (:doc |)
+        'TextureDescriptorPayload $ %{} 'CodeEntry
           :code $ quote $ defstruct TextureDescriptorPayload (:size TextureExtent3D) (:format String) (:usage Number)
             :mip-level-count $ Option Number
             :sample-count $ Option Number
             :dimension $ Option String
-          :examples $ []
           :schema $ quote StructDef
-        'TextureExtent3D $ %{} 'CodeEntry (:doc |)
+        'TextureExtent3D $ %{} 'CodeEntry
           :code $ quote $ defstruct TextureExtent3D (:width Number) (:height Number) (:depth-or-array-layers Number)
-          :examples $ []
           :schema $ quote StructDef
-        'adapter-host $ %{} 'CodeEntry (:doc |)
+        'adapter-host $ %{} 'CodeEntry
           :code $ quote $ defn adapter-host (value)
             let
                 object $ contract/expect-object |WebGPU.adapter-host value
               contract/expect-function |WebGPU.adapter-host.requestDevice $ contract/object-field |WebGPU.adapter-host object |requestDevice
               js-cast object 'js-ffi.webgpu/AdapterHost
-          :examples $ []
           :schema $ quote $ Fn (JsNullish JsObject) (-> js-ffi.webgpu/AdapterHost) (:features :js-ffi)
-        'buffer-host $ %{} 'CodeEntry (:doc |)
+        'buffer-host $ %{} 'CodeEntry
           :code $ quote $ defn buffer-host (value)
             let
                 object $ contract/expect-object |WebGPU.buffer-host value
               contract/expect-function |WebGPU.buffer-host.destroy $ contract/object-field |WebGPU.buffer-host object |destroy
               contract/expect-function |WebGPU.buffer-host.unmap $ contract/object-field |WebGPU.buffer-host object |unmap
               unsafe-coerce object 'js-ffi.webgpu/BufferHost
-          :examples $ []
           :schema $ quote $ Fn (JsNullish JsObject) (-> js-ffi.webgpu/BufferHost) (:features :js-ffi)
-        'device-host $ %{} 'CodeEntry (:doc |)
+        'device-host $ %{} 'CodeEntry
           :code $ quote $ defn device-host (value)
             let
                 object $ contract/expect-object |WebGPU.device-host value
@@ -4916,26 +4533,23 @@
               contract/expect-function |WebGPU.device-host.pushErrorScope $ contract/object-field |WebGPU.device-host object |pushErrorScope
               contract/expect-function |WebGPU.device-host.popErrorScope $ contract/object-field |WebGPU.device-host object |popErrorScope
               js-cast object 'js-ffi.webgpu/DeviceHost
-          :examples $ []
           :schema $ quote $ Fn (JsNullish JsObject) (-> js-ffi.webgpu/DeviceHost) (:features :js-ffi)
-        'error-message $ %{} 'CodeEntry (:doc |)
+        'error-message $ %{} 'CodeEntry
           :code $ quote $ defn error-message (value)
             match
               try-js $ contract/expect-string |WebGPU.error $ js/String value
               (:ok text) text
               (:err _) |WebGPU.error-unprintable
-          :examples $ []
           :schema $ quote $ Fn T (-> String) (:generics T) (:features :js-ffi)
-        'gpu-host $ %{} 'CodeEntry (:doc |)
+        'gpu-host $ %{} 'CodeEntry
           :code $ quote $ defn gpu-host (value)
             let
                 object $ contract/expect-object |WebGPU.gpu-host value
               contract/expect-function |WebGPU.gpu-host.requestAdapter $ contract/object-field |WebGPU.gpu-host object |requestAdapter
               contract/expect-function |WebGPU.gpu-host.getPreferredCanvasFormat $ contract/object-field |WebGPU.gpu-host object |getPreferredCanvasFormat
               js-cast object 'js-ffi.webgpu/GpuHost
-          :examples $ []
           :schema $ quote $ Fn (JsNullish JsObject) (-> js-ffi.webgpu/GpuHost) (:features :js-ffi)
-        'observe! $ %{} 'CodeEntry (:doc |)
+        'observe! $ %{} 'CodeEntry
           :code $ quote $ defn observe! (promise ready! failed!)
             let
                 host $ promise-host promise
@@ -4949,38 +4563,34 @@
                 fn (error)
                   failed! $ error-message error
               , &unit
-          :examples $ []
           :schema $ quote $ Fn T
             Fn (JsNullish JsObject) (-> Unit)
             Fn String $ -> Unit
             -> Unit
             :generics T
             :features :js-ffi
-        'positive-safe-integer? $ %{} 'CodeEntry (:doc |)
+        'positive-safe-integer? $ %{} 'CodeEntry
           :code $ quote $ defn positive-safe-integer? (value)
             and
               contract/expect-bool |Number.isSafeInteger $ js/Number.isSafeInteger value
               >= value 1
-          :examples $ []
           :schema $ quote $ Fn Number (-> Bool) (:features :js-ffi)
-        'promise-host $ %{} 'CodeEntry (:doc |)
+        'promise-host $ %{} 'CodeEntry
           :code $ quote $ defn promise-host (value)
             let
                 object $ contract/expect-object |WebGPU.promise-host value
               contract/expect-function |WebGPU.promise-host.then $ contract/object-field |WebGPU.promise-host object |then
               js-cast object 'js-ffi.webgpu-internal/PromiseHost
-          :examples $ []
           :schema $ quote $ Fn T (-> PromiseHost) (:generics T) (:features :js-ffi)
-        'queue-host $ %{} 'CodeEntry (:doc |)
+        'queue-host $ %{} 'CodeEntry
           :code $ quote $ defn queue-host (value)
             let
                 object $ contract/expect-object |WebGPU.queue-host value
               contract/expect-function |WebGPU.queue-host.copyExternalImageToTexture $ contract/object-field |WebGPU.queue-host object |copyExternalImageToTexture
               contract/expect-function |WebGPU.queue-host.onSubmittedWorkDone $ contract/object-field |WebGPU.queue-host object |onSubmittedWorkDone
               js-cast object 'js-ffi.webgpu-internal/QueueHost
-          :examples $ []
           :schema $ quote $ Fn (JsNullish JsObject) (-> QueueHost) (:features :js-ffi)
-        'texture-host $ %{} 'CodeEntry (:doc |)
+        'texture-host $ %{} 'CodeEntry
           :code $ quote $ defn texture-host (value)
             let
                 object $ contract/expect-object |WebGPU.texture-host value
@@ -4994,8 +4604,6 @@
               contract/expect-string |WebGPU.texture-host.format $ contract/object-field |WebGPU.texture-host object |format
               contract/expect-number |WebGPU.texture-host.usage $ contract/object-field |WebGPU.texture-host object |usage
               js-cast object 'js-ffi.webgpu/TextureHost
-          :examples $ []
           :schema $ quote $ Fn (JsNullish JsObject) (-> js-ffi.webgpu/TextureHost) (:features :js-ffi)
-      :ns $ %{} 'NsEntry (:doc |)
-        :code $ quote $ ns js-ffi.webgpu-internal
-          :require $ js-ffi.contract :as contract
+      :ns $ %{} 'NsEntry $ :code
+        quote $ ns js-ffi.webgpu-internal $ :require (js-ffi.contract :as contract)
