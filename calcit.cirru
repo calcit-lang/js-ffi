@@ -3,7 +3,7 @@
   :about "|Machine-generated snapshot. Do not edit directly — changes will be overwritten. Use `calcit query` to inspect and `calcit edit`/`calcit tree` to modify. Run `calcit docs agents --contract` before mutations; use `--full` for first orientation or changed contract digest. Manual edits must follow format and schema conventions, then run `calcit edit format`."
   :package |js-ffi
   :entries $ {}
-    :browser $ {} (:init-fn 'js-ffi.browser-test/main!) (:mode :js) (:reload-fn 'js-ffi.browser-test/reload!) (:target :browser)
+    :browser $ {} (:init-fn 'js-ffi.browser-test/main!) (:reload-fn 'js-ffi.browser-test/reload!) (:target :browser)
       :feature-policy $ {} $ :js-ffi :error
       :modules $ []
     :default $ {} (:init-fn 'js-ffi.node-test/main!) (:mode :native) (:reload-fn 'js-ffi.node-test/reload!) (:target :node)
@@ -2485,7 +2485,7 @@
           :code $ quote $ defn probe ()
             &%{} NodeProbe :runtime (runtime) :cwd (cwd) :argv-count $ argv-count
           :examples $ [] $ quote (probe)
-          :schema $ quote $ Fn (-> NodeProbe)
+          :schema $ quote $ Fn (-> NodeProbe) (:features :io)
         'read-dir! $ %{} 'CodeEntry
           :doc "|Synchronous node:fs.readdirSync adapter returning entry names as List<String>; filesystem failures raise the original host exception and a non-String entry raises a contract violation."
           :code $ quote $ defn read-dir! (dir-path)
@@ -2715,7 +2715,7 @@
                 do (shared/console-error! |js-ffi-node-smoke-failed) (node/exit! 1)
               , &unit
           :examples $ [] $ quote (main!)
-          :schema $ quote $ Fn (-> Unit)
+          :schema $ quote $ Fn (-> Unit) (:features :io)
         'path-label $ %{} 'CodeEntry
           :doc "|测试用 Calcit 包装器：通过普通调用组合模块内 inline path-basename 与文件实现 path-join。"
           :code $ quote $ defn path-label (directory filename)

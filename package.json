@@ -1,13 +1,13 @@
 {
   "name": "@calcit/js-ffi",
   "private": true,
-  "version": "0.2.55",
+  "version": "0.2.56",
   "exports": {
     "./*.mjs": "./*.mjs"
   },
   "packageManager": "yarn@4.18.0",
   "dependencies": {
-    "@calcit/procs": "0.76.0"
+    "@calcit/procs": "0.78.0"
   },
   "devDependencies": {
     "playwright": "1.63.0",
