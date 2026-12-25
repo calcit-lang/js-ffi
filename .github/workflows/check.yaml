@@ -37,11 +37,11 @@ jobs:
           restore-keys: |
             yarn-${{ runner.os }}-
 
-      - uses: calcit-lang/setup-calcit@v1.5.4
+      - uses: calcit-lang/setup-calcit@v1.6.0
         with:
           tools: calcit,caps
           deps-file: deps.cirru
-          caps-version: "0.2.1"
+          caps-version: "0.3.0"
 
       - name: Install dependencies
         run: |
