@@ -6,9 +6,6 @@
     "./*.mjs": "./*.mjs"
   },
   "packageManager": "yarn@4.18.0",
-  "dependencies": {
-    "@calcit/procs": "0.78.0"
-  },
   "devDependencies": {
     "playwright": "1.63.0",
     "vite": "^8.2.2"
