@@ -3,7 +3,7 @@ import { fileURLToPath } from 'node:url';
 import { resolve } from 'node:path';
 
 export const root = fileURLToPath(new URL('../', import.meta.url));
-export const publicNamespaces = ['js-ffi.browser', 'js-ffi.canvas-batches', 'js-ffi.contract', 'js-ffi.node', 'js-ffi.shared', 'js-ffi.typed-arrays', 'js-ffi.webgpu-capabilities', 'js-ffi.webgpu'];
+export const publicNamespaces = ['js-ffi.ajax', 'js-ffi.browser', 'js-ffi.canvas-batches', 'js-ffi.contract', 'js-ffi.node', 'js-ffi.shared', 'js-ffi.typed-arrays', 'js-ffi.webgpu-capabilities', 'js-ffi.webgpu'];
 
 /** Run the pinned Calcit CLI without a shell; preserve diagnostics on failure. */
 export function calcit(args, cwd = root) {

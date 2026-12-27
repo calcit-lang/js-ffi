@@ -37,6 +37,7 @@ for (const runtime of [compile]) {
       edit(['edit', 'add-import', `js-ffi.${runtime}-test`, '--code', 'quote $ js-ffi.canvas-batches :as canvas-batches']);
       edit(['edit', 'add-import', `js-ffi.${runtime}-test`, '--code', 'quote $ js-ffi.webgpu-capabilities :as webgpu-capabilities']);
     }
+    edit(['edit', 'add-import', `js-ffi.${runtime}-test`, '--code', 'quote $ js-ffi.ajax :as ajax']);
     edit(['edit', 'add-import', `js-ffi.${runtime}-test`, '--code', 'quote $ js-ffi.typed-arrays :as typed-arrays']);
     edit(['edit', 'def', target, '--code', `quote $ defn check-api! ()\n  ${refs.map(ref => `, ${ref}`).join('\n  ')}\n  , &unit`]);
     edit(['edit', 'schema', target, '--code', "quote $ Fn (-> Unit) (:features :io :state)"]);

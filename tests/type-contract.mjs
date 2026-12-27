@@ -10,6 +10,7 @@ const calcitBin = process.env.CALCIT_BIN ?? 'calcit';
 // The state decoders and WebGPU bitflag structs are pure Calcit living in browser-scoped namespaces.
 execFileSync(calcitBin, ['test', '--entry', 'browser', '--tag', 'state-decoder', '--require-match'], { stdio: 'inherit' });
 execFileSync(calcitBin, ['test', '--entry', 'browser', '--ns', 'js-ffi.webgpu', '--require-match'], { stdio: 'inherit' });
+execFileSync(calcitBin, ['test', '--entry', 'browser', '--ns', 'js-ffi.ajax', '--require-match'], { stdio: 'inherit' });
 
 // Each invalid consumer uses a separate snapshot. Never mutate library sources.
 const cases = [
