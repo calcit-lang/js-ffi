@@ -13,6 +13,296 @@
       :feature-policy $ {} $ :js-ffi :error
       :modules $ []
   :files $ {}
+    'js-ffi.ajax $ %{} 'FileEntry
+      :defs $ {}
+        'AjaxError $ %{} 'CodeEntry
+          :doc "|Normalized Ajax error carrying HTTP status (0 for network or JSON parse errors), stable error code, human-readable message, and raw response body."
+          :code $ quote $ defstruct AjaxError (:status Number) (:code String) (:message String) (:raw-body String)
+          :schema $ quote StructDef
+        'AjaxHeader $ %{} 'CodeEntry (:doc "|Typed HTTP request header name/value pair.")
+          :code $ quote $ defstruct AjaxHeader (:name String) (:value String)
+          :schema $ quote StructDef
+        'AjaxPromiseHost $ %{} 'CodeEntry
+          :doc "|External Promise capability for Ajax requests whose fulfillment and rejection callbacks may perform io, state, and js-ffi effects."
+          :code $ quote $ deftrait AjaxPromiseHost
+            .then-observe! $ Fn js-ffi.ajax/AjaxPromiseHost
+              Fn (JsNullish JsObject) (-> Unit) (:features :io :js-ffi :state)
+              Fn (JsNullish JsObject) (-> Unit) (:features :io :js-ffi :state)
+              -> js-ffi.ajax/AjaxPromiseHost
+          :ffi $ {} (:backend :js) (:kind :external-object)
+            :names $ {} $ :then-observe! |then
+          :schema $ quote Trait
+          :tags $ #{} :ffi :js-host
+        'AjaxTextReply $ %{} 'CodeEntry
+          :doc "|Normalized HTTP text response with status code, ok flag, and UTF-8 response body."
+          :code $ quote $ defstruct AjaxTextReply (:status Number) (:ok? Bool) (:body String)
+          :schema $ quote StructDef
+        'decode-api-error $ %{} 'CodeEntry
+          :doc "|Decode an HTTP error status and raw response body into AjaxError. Parses JSON error envelopes (error.code/error.message or top-level code/message) and falls back to raw text or HTTP <status>."
+          :code $ quote $ defn decode-api-error (status raw-body)
+            let
+                default-code $ if (= status 0) |network_error $ str |http_ status
+                trimmed $ trim raw-body
+                fallback-msg $ if (= trimmed |) (str "|HTTP " status) trimmed
+                get-str $ fn (m key)
+                  fn-type $ Fn (Map String JsonValue) String $ -> (Option String)
+                  match (.get m key)
+                    (:some v)
+                      match v
+                        (:string s)
+                          if
+                            = (trim s) |
+                            , None $ Some s
+                        _ None
+                    (:none) None
+              match (json:parse raw-body)
+                (:ok parsed)
+                  match parsed
+                    (:object root)
+                      let
+                          nested $ match (.get root |error)
+                            (:some err-val)
+                              match err-val
+                                (:object err-map) (Some err-map)
+                                _ None
+                            (:none) None
+                          code $ match nested
+                            (:some err-map)
+                              match (get-str err-map |code)
+                                (:some c) c
+                                (:none)
+                                  match (get-str root |code)
+                                    (:some c) c
+                                    (:none) default-code
+                            (:none)
+                              match (get-str root |code)
+                                (:some c) c
+                                (:none) default-code
+                          message $ match nested
+                            (:some err-map)
+                              match (get-str err-map |message)
+                                (:some msg) msg
+                                (:none)
+                                  match (get-str root |message)
+                                    (:some msg) msg
+                                    (:none) (str "|HTTP " status)
+                            (:none)
+                              match (get-str root |message)
+                                (:some msg) msg
+                                (:none) (str "|HTTP " status)
+                        AjaxError :status status :code code :message message :raw-body raw-body
+                    _ $ AjaxError :status status :code default-code :message fallback-msg :raw-body raw-body
+                (:err _)
+                  AjaxError :status status :code default-code :message fallback-msg :raw-body raw-body
+          :schema $ quote $ Fn Number String (-> AjaxError)
+          :tests $ [] $ %{} 'TestEntry (:name |api-error-decoding)
+            :code $ quote $ do
+              let
+                  envelope-err $ decode-api-error 401 "|{\"ok\":false,\"error\":{\"code\":\"unauthorized\",\"message\":\"Login required\"}}"
+                  top-level-msg $ decode-api-error 404 "|{\"message\":\"Not found\"}"
+                  top-level-code $ decode-api-error 429 "|{\"code\":\"rate_limited\",\"message\":\"Slow down\"}"
+                  empty-json $ decode-api-error 500 |{}
+                  plain-text $ decode-api-error 504 "|  Gateway Timeout  "
+                  empty-body $ decode-api-error 502 |
+                  network-zero $ decode-api-error 0 |
+                assert= 401 $ :status envelope-err
+                assert= |unauthorized $ :code envelope-err
+                assert= "|Login required" $ :message envelope-err
+                assert= 404 $ :status top-level-msg
+                assert= |http_404 $ :code top-level-msg
+                assert= "|Not found" $ :message top-level-msg
+                assert= 429 $ :status top-level-code
+                assert= |rate_limited $ :code top-level-code
+                assert= "|Slow down" $ :message top-level-code
+                assert= 500 $ :status empty-json
+                assert= |http_500 $ :code empty-json
+                assert= "|HTTP 500" $ :message empty-json
+                assert= 504 $ :status plain-text
+                assert= |http_504 $ :code plain-text
+                assert= "|Gateway Timeout" $ :message plain-text
+                assert= 502 $ :status empty-body
+                assert= |http_502 $ :code empty-body
+                assert= "|HTTP 502" $ :message empty-body
+                assert= 0 $ :status network-zero
+                assert= |network_error $ :code network-zero
+                assert= "|HTTP 0" $ :message network-zero
+            :tags $ #{} :ajax :unit
+        'delete-json! $ %{} 'CodeEntry
+          :doc "|Send an HTTP DELETE JSON request with same-origin credentials and deliver Result<JsonValue, AjaxError> to on-done!."
+          :code $ quote $ defn delete-json! (url on-done!)
+            request-json! (shared/HttpMethod :delete) url ([]) None on-done!
+          :schema $ quote $ Fn String
+            Fn (Result JsonValue AjaxError) (-> Unit) (:features :io :js-ffi :state)
+            -> Unit
+            :features :io :js-ffi :state
+        'get-json! $ %{} 'CodeEntry
+          :doc "|Send an HTTP GET JSON request with same-origin credentials and deliver Result<JsonValue, AjaxError> to on-done!."
+          :code $ quote $ defn get-json! (url on-done!)
+            request-json! (shared/HttpMethod :get) url ([]) None on-done!
+          :schema $ quote $ Fn String
+            Fn (Result JsonValue AjaxError) (-> Unit) (:features :io :js-ffi :state)
+            -> Unit
+            :features :io :js-ffi :state
+        'parse-json-reply $ %{} 'CodeEntry
+          :doc "|Convert an AjaxTextReply into Result<JsonValue, AjaxError>. Non-ok responses decode via decode-api-error; malformed JSON returns AjaxError with status 0 and code invalid_json."
+          :code $ quote $ defn parse-json-reply (reply)
+            if
+              not $ :ok? reply
+              Result :err $ decode-api-error (:status reply) (:body reply)
+              match
+                json:parse $ :body reply
+                (:ok value) (Result :ok value)
+                (:err msg)
+                  Result :err $ AjaxError :status 0 :code |invalid_json :message msg :raw-body $ :body reply
+          :schema $ quote $ Fn AjaxTextReply
+            -> $ Result JsonValue AjaxError
+          :tests $ [] $ %{} 'TestEntry (:name |json-reply-parsing)
+            :code $ quote $ do
+              let
+                  ok-reply $ parse-json-reply $ AjaxTextReply :status 200 :ok? true :body "|{\"ok\":true,\"count\":3}"
+                  err-reply $ parse-json-reply $ AjaxTextReply :status 403 :ok? false :body "|{\"ok\":false,\"error\":{\"code\":\"forbidden\",\"message\":\"Access denied\"}}"
+                  bad-json $ parse-json-reply $ AjaxTextReply :status 200 :ok? true :body |not-json{
+                match ok-reply
+                  (:ok value)
+                    match value
+                      (:object m)
+                        do
+                          assert=
+                            Some $ JsonValue :bool true
+                            .get m |ok
+                          assert=
+                            Some $ JsonValue :number 3
+                            .get m |count
+                      _ $ raise "|expected JSON object"
+                  (:err _) (raise "|expected ok JSON reply")
+                match err-reply
+                  (:ok _) (raise "|expected error reply")
+                  (:err err)
+                    do
+                      assert= 403 $ :status err
+                      assert= |forbidden $ :code err
+                      assert= "|Access denied" $ :message err
+                match bad-json
+                  (:ok _) (raise "|expected invalid_json error")
+                  (:err err)
+                    do
+                      assert= 0 $ :status err
+                      assert= |invalid_json $ :code err
+                      assert= |not-json{ $ :raw-body err
+            :tags $ #{} :ajax :unit
+        'patch-json! $ %{} 'CodeEntry
+          :doc "|Send an HTTP PATCH JSON request with same-origin credentials and deliver Result<JsonValue, AjaxError> to on-done!."
+          :code $ quote $ defn patch-json! (url body on-done!)
+            request-json! (shared/HttpMethod :patch) url ([]) (Some body) on-done!
+          :schema $ quote $ Fn String JsonValue
+            Fn (Result JsonValue AjaxError) (-> Unit) (:features :io :js-ffi :state)
+            -> Unit
+            :features :io :js-ffi :state
+        'post-json! $ %{} 'CodeEntry
+          :doc "|Send an HTTP POST JSON request with same-origin credentials and deliver Result<JsonValue, AjaxError> to on-done!."
+          :code $ quote $ defn post-json! (url body on-done!)
+            request-json! (shared/HttpMethod :post) url ([]) (Some body) on-done!
+          :schema $ quote $ Fn String JsonValue
+            Fn (Result JsonValue AjaxError) (-> Unit) (:features :io :js-ffi :state)
+            -> Unit
+            :features :io :js-ffi :state
+        'put-json! $ %{} 'CodeEntry
+          :doc "|Send an HTTP PUT JSON request with same-origin credentials and deliver Result<JsonValue, AjaxError> to on-done!."
+          :code $ quote $ defn put-json! (url body on-done!)
+            request-json! (shared/HttpMethod :put) url ([]) (Some body) on-done!
+          :schema $ quote $ Fn String JsonValue
+            Fn (Result JsonValue AjaxError) (-> Unit) (:features :io :js-ffi :state)
+            -> Unit
+            :features :io :js-ffi :state
+        'request-json! $ %{} 'CodeEntry
+          :doc "|Send a JSON fetch request with Accept: application/json (plus Content-Type: application/json and serialized body when Some) and deliver parsed Result<JsonValue, AjaxError> to on-done!."
+          :code $ quote $ defn request-json! (method url headers body on-done!)
+            let
+                default-headers $ match body
+                  (:some _)
+                    [] (AjaxHeader :name |Accept :value |application/json) (AjaxHeader :name |Content-Type :value |application/json)
+                  (:none)
+                    [] $ AjaxHeader :name |Accept :value |application/json
+                all-headers $ concat default-headers headers
+                body-text $ match body
+                  (:some json-val)
+                    Some $ json:stringify json-val
+                  (:none) None
+              request-text! method url all-headers body-text $ fn (result)
+                fn-type $ Fn (Result AjaxTextReply AjaxError) (-> Unit) (:features :io :js-ffi :state)
+                match result
+                  (:ok reply)
+                    on-done! $ parse-json-reply reply
+                  (:err err)
+                    on-done! $ Result :err err
+          :schema $ quote $ Fn shared/HttpMethod String (List AjaxHeader) (Option JsonValue)
+            Fn (Result JsonValue AjaxError) (-> Unit) (:features :io :js-ffi :state)
+            -> Unit
+            :features :io :js-ffi :state
+        'request-text! $ %{} 'CodeEntry
+          :doc "|Send a fetch request with credentials set to same-origin and deliver Result<AjaxTextReply, AjaxError> to on-done!. Normalizes synchronous throws and Promise rejections as network_error."
+          :code $ quote $ defn request-text! (method url headers body on-done!)
+            let
+                headers-host $ shared/headers-create
+                _ $ each headers $ fn (header)
+                  fn-type $ Fn AjaxHeader (-> Unit) (:features :js-ffi)
+                  shared/headers-set! headers-host (:name header) (:value header)
+                method-label $ shared/http-method-label method
+                fail! $ fn (raw-err)
+                  fn-type $ Fn (JsNullish JsObject) (-> Unit) (:features :io :js-ffi :state)
+                  let
+                      js-err $ shared/normalize-error raw-err
+                    on-done! $ Result :err $ AjaxError :status 0 :code |network_error :message (:message js-err) :raw-body |
+                fetch-result $ try-js $ match body
+                  (:some b)
+                    js/fetch url $ js-object (:method method-label) (:headers headers-host) (:credentials |same-origin) (:body b)
+                  (:none)
+                    js/fetch url $ js-object (:method method-label) (:headers headers-host) (:credentials |same-origin)
+              match fetch-result
+                (:err err)
+                  let
+                      js-err $ shared/normalize-error err
+                    on-done! $ Result :err $ AjaxError :status 0 :code |network_error :message (:message js-err) :raw-body |
+                (:ok raw-promise)
+                  let
+                      fetch-promise $ js-cast (js/Promise.resolve raw-promise) 'js-ffi.ajax/AjaxPromiseHost
+                    fetch-promise .then-observe!
+                      fn (raw-resp)
+                        fn-type $ Fn (JsNullish JsObject) (-> Unit) (:features :io :js-ffi :state)
+                        match
+                          try-js $ let
+                              resp $ shared/response-host raw-resp
+                              status $ resp.:status
+                              ok? $ resp.:ok?
+                              text-promise $ js-cast
+                                js/Promise.resolve $ resp .text
+                                , 'js-ffi.ajax/AjaxPromiseHost
+                            text-promise .then-observe!
+                              fn (raw-text)
+                                fn-type $ Fn (JsNullish JsObject) (-> Unit) (:features :io :js-ffi :state)
+                                match
+                                  try-js $ contract/expect-string |Response.text raw-text
+                                  (:ok text)
+                                    on-done! $ Result :ok $ AjaxTextReply :status status :ok? ok? :body text
+                                  (:err text-err)
+                                    let
+                                        js-err $ shared/normalize-error text-err
+                                      on-done! $ Result :err $ AjaxError :status 0 :code |network_error :message (:message js-err) :raw-body |
+                              , fail!
+                            , &unit
+                          (:ok _) &unit
+                          (:err resp-err)
+                            let
+                                js-err $ shared/normalize-error resp-err
+                              on-done! $ Result :err $ AjaxError :status 0 :code |network_error :message (:message js-err) :raw-body |
+                      , fail!
+                    , &unit
+          :schema $ quote $ Fn shared/HttpMethod String (List AjaxHeader) (Option String)
+            Fn (Result AjaxTextReply AjaxError) (-> Unit) (:features :io :js-ffi :state)
+            -> Unit
+            :features :io :js-ffi :state
+      :ns $ %{} 'NsEntry $ :code
+        quote $ ns js-ffi.ajax $ :require (js-ffi.shared :as shared) (js-ffi.contract :as contract)
     'js-ffi.browser $ %{} 'FileEntry
       :defs $ {}
         'BlobHost $ %{} 'CodeEntry

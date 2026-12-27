@@ -5,6 +5,8 @@ import path from 'node:path';
 import { createServer } from 'node:http';
 import { syncBuiltinESMExports } from 'node:module';
 import * as node from '../js-out/js-ffi.node.mjs';
+import * as ajax from '../js-out/js-ffi.ajax.mjs';
+import { $jsonParseValue as jsonParse, $jsonStringify as jsonStringify } from '../js-out/$runtime.mjs';
 import { path_label as pathLabel } from '../js-out/js-ffi.node-test.mjs';
 import * as shared from '../js-out/js-ffi.shared.mjs';
 import { result_$o_err_$q_ as isErr, result_$o_ok_$q_ as isOk, option_$o_unwrap as unwrap, option_$o_none_$q_ as isNone, option_$o_some_$q_ as isSome, nil__GT_option as nilToOption } from '../js-out/calcit.core.mjs';
@@ -489,4 +491,81 @@ test('Node import.meta and Buffer adapters', () => {
   a.equal(node.buffer__GT_string_with_encoding(node.buffer_from_encoding('é', enc('latin1')), enc('latin1')), 'é');
   a.equal(node.buffer__GT_string_with_encoding(node.buffer_from_encoding('你好', enc('utf16le')), enc('utf16le')), '你好');
   console.log(`Node FFI basics: ${a.count} assertions`);
+});
+
+test('js-ffi.ajax JSON requests, error envelopes, invalid JSON, and network errors', async () => {
+  const a = assertions();
+  const server = createServer((req, res) => {
+    const chunks = [];
+    req.on('data', chunk => chunks.push(chunk));
+    req.on('end', () => {
+      const body = Buffer.concat(chunks).toString('utf8');
+      if (req.url === '/ok') {
+        res.writeHead(200, { 'content-type': 'application/json' });
+        res.end(JSON.stringify({ method: req.method, accept: req.headers.accept ?? '', contentType: req.headers['content-type'] ?? '', body }));
+      } else if (req.url === '/err') {
+        res.writeHead(401, { 'content-type': 'application/json' });
+        res.end(JSON.stringify({ ok: false, error: { code: 'unauthorized', message: 'Login required' } }));
+      } else if (req.url === '/bad-json') {
+        res.writeHead(200, { 'content-type': 'application/json' });
+        res.end('{broken');
+      } else {
+        res.writeHead(404, { 'content-type': 'text/plain' });
+        res.end('Not found');
+      }
+    });
+  });
+  await new Promise(resolve => server.listen(0, '127.0.0.1', resolve));
+  const { port } = server.address();
+  const base = `http://127.0.0.1:${port}`;
+  const unwrapOk = result => {
+    a.equal(isOk(result), true);
+    return result.fields[0];
+  };
+  const unwrapErr = result => {
+    a.equal(isErr(result), true);
+    return result.fields[0];
+  };
+  const toJson = value => unwrapOk(jsonParse(JSON.stringify(value)));
+  try {
+    const getRes = await new Promise(resolve => ajax.get_json_$x_(`${base}/ok`, resolve));
+    const getObj = JSON.parse(jsonStringify(unwrapOk(getRes)));
+    a.equal(getObj.method, 'GET');
+    a.equal(getObj.accept, 'application/json');
+
+    const postRes = await new Promise(resolve => ajax.post_json_$x_(`${base}/ok`, toJson({ title: 'Pumila' }), resolve));
+    const postObj = JSON.parse(jsonStringify(unwrapOk(postRes)));
+    a.equal(postObj.method, 'POST');
+    a.equal(postObj.contentType, 'application/json');
+    a.equal(JSON.parse(postObj.body).title, 'Pumila');
+
+    const putRes = await new Promise(resolve => ajax.put_json_$x_(`${base}/ok`, toJson({ id: 1 }), resolve));
+    a.equal(JSON.parse(jsonStringify(unwrapOk(putRes))).method, 'PUT');
+
+    const patchRes = await new Promise(resolve => ajax.patch_json_$x_(`${base}/ok`, toJson({ done: true }), resolve));
+    a.equal(JSON.parse(jsonStringify(unwrapOk(patchRes))).method, 'PATCH');
+
+    const delRes = await new Promise(resolve => ajax.delete_json_$x_(`${base}/ok`, resolve));
+    a.equal(JSON.parse(jsonStringify(unwrapOk(delRes))).method, 'DELETE');
+
+    const errRes = await new Promise(resolve => ajax.get_json_$x_(`${base}/err`, resolve));
+    const apiErr = unwrapErr(errRes);
+    a.equal(structField(apiErr, 'status'), 401);
+    a.equal(structField(apiErr, 'code'), 'unauthorized');
+    a.equal(structField(apiErr, 'message'), 'Login required');
+
+    const badRes = await new Promise(resolve => ajax.get_json_$x_(`${base}/bad-json`, resolve));
+    const badErr = unwrapErr(badRes);
+    a.equal(structField(badErr, 'status'), 0);
+    a.equal(structField(badErr, 'code'), 'invalid_json');
+    a.equal(structField(badErr, 'raw-body'), '{broken');
+
+    const netRes = await new Promise(resolve => ajax.get_json_$x_('http://127.0.0.1:1/unreachable', resolve));
+    const netErr = unwrapErr(netRes);
+    a.equal(structField(netErr, 'status'), 0);
+    a.equal(structField(netErr, 'code'), 'network_error');
+  } finally {
+    await new Promise(resolve => server.close(resolve));
+  }
+  console.log(`Ajax: ${a.count} assertions`);
 });
