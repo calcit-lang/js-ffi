@@ -320,6 +320,47 @@
           :examples $ [] $ quote
             &%{} BrowserProbe :runtime (%:: shared/Runtime :browser) :document? true :storage |ok :viewport $ &%{} Viewport :width 1024 :height 768 :device-pixel-ratio 2
           :schema $ quote StructDef
+        'Canvas2DContextHost $ %{} 'CodeEntry
+          :doc "|External browser CanvasRenderingContext2D capability with writable style/font properties and core 2D drawing methods."
+          :code $ quote $ deftrait Canvas2DContextHost (:fill-style 'String) (:stroke-style 'String) (:line-width 'Number) (:line-cap 'String) (:line-join 'String) (:miter-limit 'Number) (:font 'String) (:text-align 'String) (:text-baseline 'String) (:direction 'String) (:global-alpha 'Number)
+            .save! $ Fn js-ffi.browser/Canvas2DContextHost $ -> Unit
+            .restore! $ Fn js-ffi.browser/Canvas2DContextHost $ -> Unit
+            .clear-rect! $ Fn js-ffi.browser/Canvas2DContextHost Number Number Number Number $ -> Unit
+            .fill-rect! $ Fn js-ffi.browser/Canvas2DContextHost Number Number Number Number $ -> Unit
+            .stroke-rect! $ Fn js-ffi.browser/Canvas2DContextHost Number Number Number Number $ -> Unit
+            .begin-path! $ Fn js-ffi.browser/Canvas2DContextHost $ -> Unit
+            .close-path! $ Fn js-ffi.browser/Canvas2DContextHost $ -> Unit
+            .move-to! $ Fn js-ffi.browser/Canvas2DContextHost Number Number $ -> Unit
+            .line-to! $ Fn js-ffi.browser/Canvas2DContextHost Number Number $ -> Unit
+            .rect! $ Fn js-ffi.browser/Canvas2DContextHost Number Number Number Number $ -> Unit
+            .arc! $ Fn js-ffi.browser/Canvas2DContextHost Number Number Number Number Number Bool $ -> Unit
+            .bezier-curve-to! $ Fn js-ffi.browser/Canvas2DContextHost Number Number Number Number Number Number $ -> Unit
+            .fill! $ Fn js-ffi.browser/Canvas2DContextHost $ -> Unit
+            .stroke! $ Fn js-ffi.browser/Canvas2DContextHost $ -> Unit
+            .clip! $ Fn js-ffi.browser/Canvas2DContextHost $ -> Unit
+            .translate! $ Fn js-ffi.browser/Canvas2DContextHost Number Number $ -> Unit
+            .scale! $ Fn js-ffi.browser/Canvas2DContextHost Number Number $ -> Unit
+            .rotate! $ Fn js-ffi.browser/Canvas2DContextHost Number $ -> Unit
+            .transform! $ Fn js-ffi.browser/Canvas2DContextHost Number Number Number Number Number Number $ -> Unit
+            .set-transform! $ Fn js-ffi.browser/Canvas2DContextHost Number Number Number Number Number Number $ -> Unit
+            .fill-text! $ Fn js-ffi.browser/Canvas2DContextHost String Number Number $ -> Unit
+            .stroke-text! $ Fn js-ffi.browser/Canvas2DContextHost String Number Number $ -> Unit
+          :ffi $ {} (:backend :js) (:kind :external-object) (:target :browser)
+            :names $ {} (:arc! |arc) (:begin-path! |beginPath) (:bezier-curve-to! |bezierCurveTo) (:clear-rect! |clearRect) (:clip! |clip) (:close-path! |closePath) (:direction |direction) (:fill! |fill) (:fill-rect! |fillRect) (:fill-style |fillStyle) (:fill-text! |fillText) (:font |font) (:global-alpha |globalAlpha) (:line-cap |lineCap) (:line-join |lineJoin) (:line-to! |lineTo) (:line-width |lineWidth) (:miter-limit |miterLimit) (:move-to! |moveTo) (:rect! |rect) (:restore! |restore) (:rotate! |rotate) (:save! |save) (:scale! |scale) (:set-transform! |setTransform) (:stroke! |stroke) (:stroke-rect! |strokeRect) (:stroke-style |strokeStyle) (:stroke-text! |strokeText) (:text-align |textAlign) (:text-baseline |textBaseline) (:transform! |transform) (:translate! |translate)
+            :writable $ #{} :direction :fill-style :font :global-alpha :line-cap :line-join :line-width :miter-limit :stroke-style :text-align :text-baseline
+          :schema $ quote Trait
+          :tags $ #{} :ffi :js-host
+          :tests $ [] $ %{} 'TestEntry (:name |typed-canvas2d-context-host-contract)
+            :code $ quote $ let
+                _contract $ fn (ctx)
+                  fn-type $ Fn Canvas2DContextHost (-> Unit) (:features :js-ffi)
+                  ctx .save!
+                  calcit.js/set! (.-fillStyle ctx) |#000
+                  calcit.js/set! (.-lineWidth ctx) 2
+                  ctx .fill-rect! 0 0 10 10
+                  ctx .restore!
+                  , &unit
+              assert= true true
         'DOMRectHost $ %{} 'CodeEntry
           :doc "|原生getBoundingClientRect结果的只读left/top/width/height能力，单位CSS px；不包含DPR缩放、逆矩阵或Scene几何。"
           :code $ quote $ deftrait DOMRectHost (:left 'Number) (:top 'Number) (:width 'Number) (:height 'Number)
@@ -1039,7 +1080,7 @@
           :code $ quote $ defn document-title! (title)
             let
                 host $ document-host
-              calcit.js/js-set host :title title
+              calcit.js/set! (.-title host) title
               , &unit
           :schema $ quote $ Fn String (-> Unit) (:features :js-ffi)
         'drag-event-host $ %{} 'CodeEntry (:doc "|受检转换拖拽事件宿主能力；dataTransfer 允许为空。")
@@ -1127,8 +1168,10 @@
           :doc "|Read one data-* attribute as Option<String> through element.dataset."
           :code $ quote $ defn element-data-get (element key)
             let
-                dataset $ contract/expect-object |element.dataset $ calcit.js/js-get element |dataset
-                value $ calcit.js/js-get dataset key
+                dataset $ contract/expect-object |element.dataset $ element :dataset
+                value $
+                  shared/reflect-host
+                  , .get dataset key
               if (js-nullish? value) None $ Some $ contract/expect-string |element.dataset value
           :schema $ quote $ Fn DomElementHost String
             -> $ Option String
@@ -1136,13 +1179,13 @@
         'element-data-remove! $ %{} 'CodeEntry
           :doc "|Remove one data-* attribute through element.dataset."
           :code $ quote $ defn element-data-remove! (element key)
-            calcit.js/js-delete (calcit.js/js-get element |dataset) key
+            (shared/reflect-host) .delete-property (element :dataset) key
             , &unit
           :schema $ quote $ Fn DomElementHost String (-> Unit) (:features :js-ffi)
         'element-data-set! $ %{} 'CodeEntry
           :doc "|Set one data-* attribute through element.dataset."
           :code $ quote $ defn element-data-set! (element key value)
-            calcit.js/js-set (calcit.js/js-get element |dataset) key value
+            (shared/reflect-host) .set (element :dataset) key value
             , &unit
           :schema $ quote $ Fn DomElementHost String String (-> Unit) (:features :js-ffi)
         'element-dataset $ %{} 'CodeEntry
@@ -1268,7 +1311,7 @@
         'element-scroll-to-bottom! $ %{} 'CodeEntry
           :doc "|Assign checked scrollHeight to scrollTop immediately. Native DOM clamps the value; no smooth scrolling, viewport scroll or exception fallback."
           :code $ quote $ defn element-scroll-to-bottom! (element)
-            calcit.js/js-set element :scroll-top $ element-scroll-height element
+            calcit.js/set! (.-scrollTop element) (element-scroll-height element)
             , &unit
           :ffi $ {} (:backend :js) (:target :browser)
           :schema $ quote $ Fn DomElementHost (-> Unit) (:features :js-ffi)
@@ -1288,30 +1331,36 @@
           :schema $ quote $ Fn DomElementHost Bool (-> Unit) (:features :js-ffi)
         'element-set-class-name! $ %{} 'CodeEntry
           :doc "|Replace one element className through DomElementHost.className."
-          :code $ quote $ defn element-set-class-name! (element class-name) (calcit.js/js-set element :class-name class-name) &unit
+          :code $ quote $ defn element-set-class-name! (element class-name)
+            calcit.js/set! (.-className element) class-name
+            , &unit
           :schema $ quote $ Fn DomElementHost String (-> Unit) (:features :js-ffi)
         'element-set-css-text! $ %{} 'CodeEntry
           :doc "|Replace one element full inline style text through element.style.cssText."
           :code $ quote $ defn element-set-css-text! (element text)
             let
                 style $ element-style element
-              calcit.js/js-set style :css-text text
+              calcit.js/set! (.-cssText style) text
               , &unit
           :schema $ quote $ Fn DomElementHost String (-> Unit) (:features :js-ffi)
         'element-set-hidden! $ %{} 'CodeEntry
           :doc "|Toggle one element hidden flag through DomElementHost.hidden."
-          :code $ quote $ defn element-set-hidden! (element hidden) (calcit.js/js-set element :hidden hidden) &unit
+          :code $ quote $ defn element-set-hidden! (element hidden)
+            calcit.js/set! (.-hidden element) hidden
+            , &unit
           :schema $ quote $ Fn DomElementHost Bool (-> Unit) (:features :js-ffi)
         'element-set-inner-html! $ %{} 'CodeEntry
           :doc "|Replace one element HTML through DomElementHost.innerHTML."
-          :code $ quote $ defn element-set-inner-html! (element html) (calcit.js/js-set element :inner-html html) &unit
+          :code $ quote $ defn element-set-inner-html! (element html)
+            calcit.js/set! (.-innerHTML element) html
+            , &unit
           :schema $ quote $ Fn DomElementHost String (-> Unit) (:features :js-ffi)
         'element-set-inner-text! $ %{} 'CodeEntry
           :doc "|Replace rendered element.innerText through checked DomInnerTextHost; unlike textContent, writing innerText normalizes line breaks into rendered breaks and rejects non-HTML elements before writing."
           :code $ quote $ defn element-set-inner-text! (element text)
             let
                 host $ js-cast element 'js-ffi.browser/DomInnerTextHost
-              calcit.js/js-set host :inner-text text
+              calcit.js/set! (.-innerText host) text
               , &unit
           :ffi $ {} (:backend :js) (:target :browser)
           :schema $ quote $ Fn DomElementHost String (-> Unit) (:features :js-ffi)
@@ -1320,7 +1369,7 @@
           :code $ quote $ defn element-set-placeholder! (element text)
             let
                 host $ js-cast element 'js-ffi.browser/DomPlaceholderHost
-              calcit.js/js-set host :placeholder text
+              calcit.js/set! (.-placeholder host) text
               , &unit
           :schema $ quote $ Fn DomElementHost String (-> Unit) (:features :js-ffi)
         'element-set-pointer-capture! $ %{} 'CodeEntry
@@ -1330,19 +1379,21 @@
         'element-set-style! $ %{} 'CodeEntry
           :doc "|Set one inline CSS property on an element and return Unit."
           :code $ quote $ defn element-set-style! (element property value)
-            calcit.js/aset (element :style) property value
+            (shared/reflect-host) .set (element :style) property value
             , &unit
           :schema $ quote $ Fn DomElementHost String String (-> Unit) (:features :js-ffi)
         'element-set-text-content! $ %{} 'CodeEntry
           :doc "|Replace one element text content through DomElementHost.textContent."
-          :code $ quote $ defn element-set-text-content! (element text) (calcit.js/js-set element :text-content text) &unit
+          :code $ quote $ defn element-set-text-content! (element text)
+            calcit.js/set! (.-textContent element) text
+            , &unit
           :schema $ quote $ Fn DomElementHost String (-> Unit) (:features :js-ffi)
         'element-set-value! $ %{} 'CodeEntry
           :doc "|Set an input-like element value through checked DomValueHost; unsupported elements fail before writing."
           :code $ quote $ defn element-set-value! (element value)
             let
                 host $ js-cast element 'js-ffi.browser/DomValueHost
-              calcit.js/js-set host :value value
+              calcit.js/set! (.-value host) value
               , &unit
           :schema $ quote $ Fn DomElementHost String (-> Unit) (:features :js-ffi)
         'element-snapshot $ %{} 'CodeEntry
@@ -1365,7 +1416,9 @@
                 kind $ if (js-nullish? style) |nullish $ js/typeof style
               if (= |object kind)
                 let
-                    value $ calcit.js/js-get style key
+                    value $
+                      shared/reflect-host
+                      , .get style key
                   if (js-nullish? value) None $ Some $ contract/expect-string |element.style value
                 raise $ str "|JS FFI contract violation: " |element.style "| expected Object, got " kind
           :schema $ quote $ Fn DomElementHost String
@@ -1685,7 +1738,9 @@
             identity $ image :natural-width
           :schema $ quote $ Fn ImageHost (-> Number) (:features :js-ffi)
         'image-src! $ %{} 'CodeEntry (:doc "|Set the image source URL.")
-          :code $ quote $ defn image-src! (image src) (calcit.js/js-set image :src src) &unit
+          :code $ quote $ defn image-src! (image src)
+            calcit.js/set! (.-src image) src
+            , &unit
           :schema $ quote $ Fn ImageHost String (-> Unit) (:features :js-ffi)
         'keyboard-event-host $ %{} 'CodeEntry
           :doc "|Validate an opaque host value as an object and expose keyboard-event fields."
@@ -1924,7 +1979,7 @@
           :code $ quote $ defn set-before-unload! (callback)
             let
                 host-window $ window-host
-              calcit.js/js-set host-window :on-before-unload callback
+              calcit.js/set! (.-onbeforeunload host-window) callback
               , &unit
           :schema $ quote $ Fn
             Fn EventHost (-> Unit) (:features :io :js-ffi :state)
@@ -2074,13 +2129,17 @@
             js-cast (calcit.js/new js/WebSocket url) WebSocketHost
           :schema $ quote $ Fn String (-> WebSocketHost) (:features :js-ffi)
         'web-socket-on-close! $ %{} 'CodeEntry (:doc "|Install a typed close-event callback.")
-          :code $ quote $ defn web-socket-on-close! (socket callback) (calcit.js/js-set socket :on-close callback) &unit
+          :code $ quote $ defn web-socket-on-close! (socket callback)
+            calcit.js/set! (.-onclose socket) callback
+            , &unit
           :schema $ quote $ Fn WebSocketHost
             Fn EventHost $ -> Unit
             -> Unit
             :features :js-ffi
         'web-socket-on-error! $ %{} 'CodeEntry (:doc "|Install a typed error-event callback.")
-          :code $ quote $ defn web-socket-on-error! (socket callback) (calcit.js/js-set socket :on-error callback) &unit
+          :code $ quote $ defn web-socket-on-error! (socket callback)
+            calcit.js/set! (.-onerror socket) callback
+            , &unit
           :schema $ quote $ Fn WebSocketHost
             Fn EventHost $ -> Unit
             -> Unit
@@ -2088,16 +2147,19 @@
         'web-socket-on-message! $ %{} 'CodeEntry
           :doc "|Install a callback receiving each incoming message decoded as String."
           :code $ quote $ defn web-socket-on-message! (socket callback)
-            calcit.js/js-set socket :on-message $ fn (event)
-              fn-type $ Fn EventHost (-> Unit) (:features :js-ffi)
-              callback $ contract/expect-string |ws.message $ contract/object-field |ws.message event |data
+            calcit.js/set! (.-onmessage socket)
+              fn (event)
+                fn-type $ Fn EventHost (-> Unit) (:features :js-ffi)
+                callback $ contract/expect-string |ws.message $ contract/object-field |ws.message event |data
             , &unit
           :schema $ quote $ Fn WebSocketHost
             Fn String $ -> Unit
             -> Unit
             :features :js-ffi
         'web-socket-on-open! $ %{} 'CodeEntry (:doc "|Install a typed open-event callback.")
-          :code $ quote $ defn web-socket-on-open! (socket callback) (calcit.js/js-set socket :on-open callback) &unit
+          :code $ quote $ defn web-socket-on-open! (socket callback)
+            calcit.js/set! (.-onopen socket) callback
+            , &unit
           :schema $ quote $ Fn WebSocketHost
             Fn EventHost $ -> Unit
             -> Unit
@@ -2250,8 +2312,8 @@
           :code $ quote $ defn dom-canvas-create (width height)
             let
                 surface $ js-cast (js-ffi.browser/create-element |canvas) 'CanvasSurfaceHost
-              calcit.js/js-set surface :width width
-              calcit.js/js-set surface :height height
+              calcit.js/set! (.-width surface) width
+              calcit.js/set! (.-height surface) height
               , surface
           :schema $ quote $ Fn Number Number (-> CanvasSurfaceHost) (:features :js-ffi)
         'draw-image-at! $ %{} 'CodeEntry
@@ -2286,7 +2348,7 @@
           :code $ quote $ defn fill-solid-rect! (context x y width height fill-style)
             fn-type $ Fn CanvasContextHost Number Number Number Number String (-> Unit) (:features :js-ffi)
             context .save!
-            calcit.js/js-set context :fill-style fill-style
+            calcit.js/set! (.-fillStyle context) fill-style
             context .fill-rect! x y width height
             context .restore!
             , &unit
@@ -2300,7 +2362,7 @@
             context .begin-path!
             context .rect! (:x clip) (:y clip) (:width clip) (:height clip)
             context .clip!
-            calcit.js/js-set context :fill-style fill-style
+            calcit.js/set! (.-fillStyle context) fill-style
             context .fill-rect! (:x rect) (:y rect) (:width rect) (:height rect)
             context .restore!
             , &unit
@@ -2392,7 +2454,7 @@
         'object-field $ %{} 'CodeEntry
           :doc "|Read one named field from an opaque JavaScript object after checking the receiver. The result remains JsNullish<JsObject>; pass it through an expect primitive guard or explicitly normalize absence before returning concrete data."
           :code $ quote $ defn object-field (label object key)
-            calcit.js/aget (expect-object label object) key
+            (shared/reflect-host) .get (expect-object label object) key
           :schema $ quote $ Fn String T String
             -> $ JsNullish JsObject
             :generics T
@@ -2523,7 +2585,9 @@
                 < index $ argv-count
               let
                   argv $ contract/expect-object |process.argv js/process.argv
-                  value $ calcit.js/aget argv index
+                  value $
+                    shared/reflect-host
+                    , .get argv index
                 if (js-present? value)
                   Some $ contract/expect-string |process.argv[index] value
                   , None
@@ -2607,7 +2671,9 @@
           :code $ quote $ defn env-get (key)
             let
                 env $ contract/expect-object |process.env js/process.env
-                raw $ calcit.js/js-get env key
+                raw $
+                  shared/reflect-host
+                  , .get env key
               if (js-nullish? raw) None $ Some $ contract/expect-string (str |process.env[ key |]) raw
           :schema $ quote $ Fn String
             -> $ Option String
@@ -3101,6 +3167,96 @@
             quote $ %:: JsErrorKind :network
             quote $ %:: JsErrorKind :unknown |DataCloneError
           :schema $ quote EnumDef
+        'JsReflectHost $ %{} 'CodeEntry
+          :doc "|External JavaScript Reflect capability shared by browser and Node targets for typed dynamic property access, assignment, deletion, and function application."
+          :code $ quote $ deftrait JsReflectHost
+            .get $ Fn js-ffi.shared/JsReflectHost T K
+              -> $ JsNullish JsObject
+              :generics T K
+            .set $ Fn js-ffi.shared/JsReflectHost T K V (-> Bool) (:generics T K V)
+            .delete-property $ Fn js-ffi.shared/JsReflectHost T String (-> Bool) (:generics T)
+            .apply $ Fn js-ffi.shared/JsReflectHost JsObject T JsObject
+              -> $ JsNullish JsObject
+              :generics T
+          :ffi $ {} (:backend :js) (:kind :external-object)
+            :names $ {} $ :delete-property |deleteProperty
+          :schema $ quote Trait
+          :tags $ #{} :ffi :js-host
+          :tests $ [] $ %{} 'TestEntry (:name |typed-reflect-host-contract)
+            :code $ quote $ let
+                _contract $ fn (obj fn-obj args)
+                  fn-type $ Fn JsObject JsObject JsObject (-> Bool) (:features :js-ffi)
+                  let
+                      r $ js-cast js/Reflect JsReflectHost
+                      _v $ r .get obj |k
+                      _ok $ r .set obj |k |v
+                      _res $ r .apply fn-obj obj args
+                    r .delete-property obj |k
+              assert= true true
+        'JsRegExpHost $ %{} 'CodeEntry
+          :doc "|External JavaScript RegExp capability exposing source, flags, global, writable lastIndex, .test, and .exec."
+          :code $ quote $ deftrait JsRegExpHost (:source 'String) (:flags 'String) (:global 'Bool) (:last-index 'Number)
+            .test $ Fn js-ffi.shared/JsRegExpHost String $ -> Bool
+            .exec $ Fn js-ffi.shared/JsRegExpHost String $ -> (JsNullish js-ffi.shared/JsRegExpMatchHost)
+          :ffi $ {} (:backend :js) (:kind :external-object)
+            :names $ {} $ :last-index |lastIndex
+            :writable $ #{} :last-index
+          :schema $ quote Trait
+          :tags $ #{} :ffi :js-host
+          :tests $ [] $ %{} 'TestEntry (:name |typed-regexp-host-contract)
+            :code $ quote $ let
+                _contract $ fn (re input)
+                  fn-type $ Fn JsRegExpHost String
+                    -> $ Option String
+                    :features :js-ffi
+                  if (re .test input)
+                    do
+                      calcit.js/set! (.-lastIndex re) 0
+                      match
+                        js-nullish->option $ re .exec input
+                        (:some m)
+                          js-nullish->option $ m .at 0
+                        (:none) None
+                    , None
+              assert= true true
+        'JsRegExpMatchHost $ %{} 'CodeEntry
+          :doc "|External JavaScript RegExp match array capability exposing index, length, and .at."
+          :code $ quote $ deftrait JsRegExpMatchHost (:index 'Number) (:length 'Number)
+            .at $ Fn js-ffi.shared/JsRegExpMatchHost Number $ -> (JsNullish String)
+          :ffi $ {} (:backend :js) (:kind :external-object)
+          :schema $ quote Trait
+          :tags $ #{} :ffi :js-host
+          :tests $ [] $ %{} 'TestEntry (:name |typed-regexp-match-host-contract)
+            :code $ quote $ let
+                _contract $ fn (m)
+                  fn-type $ Fn JsRegExpMatchHost
+                    -> $ Option String
+                    :features :js-ffi
+                  let
+                      _idx $ m :index
+                      _len $ m :length
+                    js-nullish->option $ m .at 0
+              assert= true true
+        'JsWeakMapHost $ %{} 'CodeEntry
+          :doc "|External JavaScript WeakMap capability exposing .get, .set, .has, and .delete."
+          :code $ quote $ deftrait JsWeakMapHost
+            .get $ Fn js-ffi.shared/JsWeakMapHost JsObject $ -> (JsNullish JsObject)
+            .set $ Fn js-ffi.shared/JsWeakMapHost JsObject T (-> js-ffi.shared/JsWeakMapHost) (:generics T)
+            .has $ Fn js-ffi.shared/JsWeakMapHost JsObject $ -> Bool
+            .delete $ Fn js-ffi.shared/JsWeakMapHost JsObject $ -> Bool
+          :ffi $ {} (:backend :js) (:kind :external-object)
+          :schema $ quote Trait
+          :tags $ #{} :ffi :js-host
+          :tests $ [] $ %{} 'TestEntry (:name |typed-weakmap-host-contract)
+            :code $ quote $ let
+                _contract $ fn (wm key val)
+                  fn-type $ Fn JsWeakMapHost JsObject String (-> Bool) (:features :js-ffi)
+                  wm .set key val
+                  let
+                      _v $ wm .get key
+                      _has $ wm .has key
+                    wm .delete key
+              assert= true true
         'PromiseHost $ %{} 'CodeEntry
           :doc "|External Promise capability. Fulfillment and rejection callbacks receive opaque, potentially nullish host values and must decode them before concrete use."
           :code $ quote $ deftrait PromiseHost
@@ -3533,11 +3689,17 @@
               assert= true true
         'promise? $ %{} 'CodeEntry (:doc "|检测任意类型的值是否符合 Promise 合约；泛型参数保留调用方的静态类型。")
           :code $ quote $ defn promise? (value)
-            if (js-nullish? value) false $ let
-                resolved $ js/Promise.resolve value
-              and
-                = |function $ js/typeof $ .-then value
-                identical? value resolved
+            if (js-nullish? value) false $ match
+              js-value:as-object $ js-value:from value
+              (:some obj)
+                let
+                    resolved $ js/Promise.resolve value
+                  and
+                    = |function $ js/typeof $
+                      reflect-host
+                      , .get obj |then
+                    identical? value resolved
+              (:none) false
           :schema $ quote $ Fn T (-> Bool) (:generics T) (:features :js-ffi)
         'queue-microtask! $ %{} 'CodeEntry
           :doc "|Queue a Unit callback in the JavaScript microtask queue."
@@ -3553,6 +3715,11 @@
           :examples $ [] $ quote (random-uuid)
           :ffi $ {} $ :backend :js
           :schema $ quote $ Fn (-> String) (:features :js-ffi)
+        'reflect-host $ %{} 'CodeEntry
+          :doc "|Return the typed JsReflectHost capability for global Reflect."
+          :code $ quote $ defn reflect-host () (js-cast js/Reflect JsReflectHost)
+          :ffi $ {} $ :backend :js
+          :schema $ quote $ Fn (-> JsReflectHost) (:features :js-ffi)
         'regex-create $ %{} 'CodeEntry
           :doc "|Construct a native JavaScript RegExp and validate its RegExpHost capability with js-cast. Invalid patterns or flags throw host SyntaxError."
           :code $ quote $ defn regex-create (pattern flags)
@@ -3579,7 +3746,7 @@
                 method $ js/Reflect.get js/String.prototype |match
                 result $ js/Reflect.apply method input $ js/Array.of regex
               if (js-nullish? result) None $ Some $ contract/expect-string |String.prototype.match[0]
-                calcit.js/aget (contract/expect-object |String.prototype.match result) 0
+                (reflect-host) .get (contract/expect-object |String.prototype.match result) 0
           :ffi $ {} $ :backend :js
           :schema $ quote $ Fn String RegExpHost
             -> $ Option String
@@ -3595,13 +3762,17 @@
                 extract-match $ fn (m)
                   fn-type $ Fn JsObject (-> RegexMatch) (:features :js-ffi)
                   let
-                      text $ contract/expect-string |RegExp.match $ calcit.js/aget m 0
+                      text $ contract/expect-string |RegExp.match $
+                        reflect-host
+                        , .get m 0
                       offset $ contract/expect-number |RegExp.offset $ js/Reflect.get m |index
                       total $ contract/expect-number |RegExp.length $ js/Reflect.get m |length
                       groups $ map (range 1 total)
                         fn (idx)
                           let
-                              item $ calcit.js/aget m idx
+                              item $
+                                reflect-host
+                                , .get m idx
                             if (js-nullish? item) None $ Some $ contract/expect-string |RegExp.group item
                     RegexMatch :text text :groups groups :offset offset :input input
               if is-global?
