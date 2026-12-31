@@ -825,5 +825,180 @@ export async function run() {
       browser.font_face_set_delete$bang(fonts, face);
     }
   }
+
+  // 0.2.59 Real Chromium DOM verification:
+  // CSSOM custom properties + priority, Constructable CSSStyleSheet + adoptedStyleSheets,
+  // <dialog> top-layer API, Popover API, input selection range, IME/composedPath events, and listener opts.
+  {
+    const styled = browser.create_element('div');
+    document.body.appendChild(styled);
+    try {
+      browser.style_set_property_$x_(styled, '--accent-gap', '14px');
+      browser.style_set_property_$x_(styled, 'background-color', 'rgb(12, 34, 56)');
+      a.equal(browser.style_get_property(styled, '--accent-gap'), '14px');
+      a.equal(browser.style_get_property(styled, 'background-color'), 'rgb(12, 34, 56)');
+      browser.style_set_property_priority_$x_(styled, 'color', 'rgb(1, 2, 3)', 'important');
+      a.equal(styled.style.getPropertyPriority('color'), 'important');
+      a.equal(browser.style_get_property(styled, 'color'), 'rgb(1, 2, 3)');
+      browser.style_remove_property_$x_(styled, '--accent-gap');
+      a.equal(browser.style_get_property(styled, '--accent-gap'), '');
+
+      // Constructable CSSStyleSheet & document.adoptedStyleSheets
+      a.equal(browser.adopted_stylesheets_supported_$q_(), true);
+      const sheetOpt = browser.create_css_stylesheet();
+      a.equal(isNone(sheetOpt), false);
+      const sheet = unwrap(sheetOpt);
+      styled.className = 'js-ffi-adopted-probe';
+      const replaceOk = browser.stylesheet_replace_sync_$x_(sheet, '.js-ffi-adopted-probe { width: 73px; }');
+      a.equal(isOk(replaceOk), true);
+      const prevSheets = [...document.adoptedStyleSheets];
+      try {
+        a.equal(browser.document_adopt_stylesheet_$x_(sheet), true);
+        const countAfterFirst = document.adoptedStyleSheets.length;
+        a.equal(browser.document_adopt_stylesheet_$x_(sheet), true);
+        a.equal(document.adoptedStyleSheets.length, countAfterFirst);
+        a.equal(getComputedStyle(styled).width, '73px');
+      } finally {
+        document.adoptedStyleSheets = prevSheets;
+      }
+    } finally {
+      styled.remove();
+    }
+
+    // Native <dialog> API
+    const disconnectedDialog = browser.create_element('dialog');
+    // Calling showModal() on a disconnected <dialog> throws InvalidStateError -> Result :err
+    a.equal(isErr(browser.dialog_show_modal_$x_(disconnectedDialog)), true);
+    const dialog = browser.create_element('dialog');
+    document.body.appendChild(dialog);
+    try {
+      a.equal(browser.dialog_open_$q_(dialog), false);
+      a.equal(isOk(browser.dialog_show_modal_$x_(dialog)), true);
+      a.equal(browser.dialog_open_$q_(dialog), true);
+      a.equal(isOk(browser.dialog_close_$x_(dialog, 'confirmed')), true);
+      a.equal(browser.dialog_open_$q_(dialog), false);
+      a.equal(dialog.returnValue, 'confirmed');
+      a.equal(isOk(browser.dialog_show_$x_(dialog)), true);
+      a.equal(browser.dialog_open_$q_(dialog), true);
+      // Calling showModal() while open as a non-modal dialog throws InvalidStateError -> Result :err
+      a.equal(isErr(browser.dialog_show_modal_$x_(dialog)), true);
+      a.equal(isOk(browser.dialog_close_$x_(dialog, 'non-modal-done')), true);
+      a.equal(browser.dialog_open_$q_(dialog), false);
+      const plainDiv = browser.create_element('div');
+      a.equal(browser.dialog_open_$q_(plainDiv), false);
+      a.equal(isErr(browser.dialog_show_modal_$x_(plainDiv)), true);
+    } finally {
+      dialog.remove();
+    }
+
+    // Native Popover API
+    a.equal(browser.popover_supported_$q_(), true);
+    const pop = browser.create_element('div');
+    browser.element_set_attribute_$x_(pop, 'popover', 'manual');
+    document.body.appendChild(pop);
+    try {
+      a.equal(pop.matches(':popover-open'), false);
+      a.equal(isOk(browser.popover_show_$x_(pop)), true);
+      a.equal(pop.matches(':popover-open'), true);
+      a.equal(isOk(browser.popover_hide_$x_(pop)), true);
+      a.equal(pop.matches(':popover-open'), false);
+      a.equal(isOk(browser.popover_toggle_$x_(pop)), true);
+      a.equal(pop.matches(':popover-open'), true);
+      a.equal(isOk(browser.popover_toggle_$x_(pop)), true);
+      a.equal(pop.matches(':popover-open'), false);
+      // Element without popover attribute rejects showPopover -> Result :err
+      const nonPop = browser.create_element('div');
+      a.equal(isErr(browser.popover_show_$x_(nonPop)), true);
+    } finally {
+      pop.remove();
+    }
+
+    // Input selection range preservation & safe non-selectable input handling
+    const textIn = browser.create_element('input');
+    browser.element_set_attribute_$x_(textIn, 'type', 'text');
+    browser.element_set_value_$x_(textIn, 'hello world');
+    document.body.appendChild(textIn);
+    try {
+      textIn.focus();
+      browser.set_input_selection_range_$x_(textIn, 2, 7);
+      const rangeOpt = browser.input_selection_range(textIn);
+      a.equal(isNone(rangeOpt), false);
+      const tuple = unwrap(rangeOpt);
+      a.equal(tuple[0], 2);
+      a.equal(tuple[1], 7);
+
+      const numIn = browser.create_element('input');
+      browser.element_set_attribute_$x_(numIn, 'type', 'number');
+      document.body.appendChild(numIn);
+      try {
+        // Must not throw InvalidStateError on type="number"
+        a.equal(browser.set_input_selection_range_$x_(numIn, 0, 1), undefined);
+        a.equal(isNone(browser.input_selection_range(numIn)), true);
+      } finally {
+        numIn.remove();
+      }
+    } finally {
+      textIn.remove();
+    }
+
+    // Shadow DOM + detached-on-click composedPath & once/capture listener opts
+    const hostBox = browser.create_element('div');
+    const outsideBtn = browser.create_element('button');
+    document.body.appendChild(hostBox);
+    document.body.appendChild(outsideBtn);
+    try {
+      const shadow = hostBox.attachShadow({ mode: 'open' });
+      const shadowBtn = document.createElement('button');
+      shadow.appendChild(shadowBtn);
+      let shadowInside = null;
+      let outsideContained = null;
+      let docOnceCalls = 0;
+      browser.document_add_event_listener_opts_$x_(
+        'click',
+        ev => {
+          docOnceCalls++;
+          shadowInside = browser.event_composed_contains_$q_(ev, hostBox);
+        },
+        true,
+        true,
+        true,
+      );
+      shadowBtn.click();
+      shadowBtn.click();
+      a.equal(docOnceCalls, 1);
+      a.equal(shadowInside, true);
+
+      browser.window_add_event_listener_opts_$x_(
+        'click',
+        ev => {
+          outsideContained = browser.event_composed_contains_$q_(ev, hostBox);
+        },
+        false,
+        true,
+        true,
+      );
+      outsideBtn.click();
+      a.equal(outsideContained, false);
+
+      let elOnceCount = 0;
+      browser.element_add_event_listener_opts_$x_(
+        outsideBtn,
+        'click',
+        ev => {
+          elOnceCount++;
+          a.equal(browser.event_is_composing_$q_(ev), false);
+        },
+        false,
+        true,
+        true,
+      );
+      outsideBtn.click();
+      outsideBtn.click();
+      a.equal(elOnceCount, 1);
+    } finally {
+      hostBox.remove();
+      outsideBtn.remove();
+    }
+  }
   return { passed: true, assertions: a.count, runtime: navigator.userAgent, webgpu };
 }

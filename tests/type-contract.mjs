@@ -109,6 +109,19 @@ const cases = [
   ['node', 'shared/regex-replace-with |abc |not-a-regex (fn (m) |x)', /E_FN_ARG_TYPE_MISMATCH/],
   ['node', 'shared/regex-replace-with |abc (shared/regex-create |a None) (fn (m) 42)', /E_FN_ARG_TYPE_MISMATCH/],
   ['node', 'calcit.js/js-set (shared/regex-create |a None) :source |b', /FIELD_READONLY|read-only|not writable/, undefined, true],
+  ['node', 'shared/promise-settled! (raise |p) 42 (fn (e) &unit)', /E_FN_ARG_TYPE_MISMATCH/],
+  ['node', 'shared/decode-uri-component-safe 42', /E_FN_ARG_TYPE_MISMATCH/],
+  ['browser', 'browser/style-set-property! 42 |--x |1px', /E_FN_ARG_TYPE_MISMATCH/],
+  ['browser', 'browser/style-set-property-priority! (browser/create-element |div) |color |red 42', /E_FN_ARG_TYPE_MISMATCH/],
+  ['browser', 'browser/stylesheet-replace-sync! 42 "|.a {}"', /E_FN_ARG_TYPE_MISMATCH/],
+  ['browser', 'browser/document-adopt-stylesheet! (browser/create-element |div)', /E_FN_ARG_TYPE_MISMATCH/],
+  ['browser', 'browser/dialog-close! (browser/create-element |dialog) 42', /E_FN_ARG_TYPE_MISMATCH/],
+  ['browser', 'browser/popover-show! 42', /E_FN_ARG_TYPE_MISMATCH/],
+  ['browser', 'browser/set-input-selection-range! (browser/create-element |input) |0 2', /E_FN_ARG_TYPE_MISMATCH/],
+  ['browser', 'browser/event-composed-contains? (browser/create-element |div) (browser/create-element |div)', /E_FN_ARG_TYPE_MISMATCH/],
+  ['browser', 'browser/element-add-event-listener-opts! (browser/create-element |div) |click (fn (e) &unit) |not-bool false false', /E_FN_ARG_TYPE_MISMATCH/],
+  ['node', 'browser/adopted-stylesheets-supported?', /E_TARGET_MISMATCH/, 'js-ffi.browser :as browser'],
+  ['node', 'browser/popover-supported?', /E_TARGET_MISMATCH/, 'js-ffi.browser :as browser'],
 ];
 for (const [runtime, expression, diagnostic, extraImport, hostFeature] of cases) {
   const dir = mkdtempSync(join(tmpdir(), 'js-ffi-types-'));

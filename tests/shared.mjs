@@ -247,6 +247,12 @@ export async function testShared(a) {
   a.equal(encoded, '%E4%B8%AD%E6%96%87%20%2F%3F%3D%2B%26');
   a.equal(shared.decode_uri_component(encoded), input);
   a.throws(() => shared.decode_uri_component('%E0%A4'), /URIError/);
+  const safeOk = shared.decode_uri_component_safe(encoded);
+  a.equal(safeOk.tag, 'ok');
+  a.equal(safeOk.fields[0], input);
+  const safeErr = shared.decode_uri_component_safe('%E0%A4%A');
+  a.equal(safeErr.tag, 'err');
+  a.equal(typeof safeErr.fields[0] === 'string' && safeErr.fields[0].length > 0, true);
   const before = Date.now();
   const now = shared.now_ms();
   a.equal(now >= before && now <= Date.now(), true);
@@ -275,6 +281,76 @@ export async function testShared(a) {
     shared.promise_observe_$x_('ready', () => { throw new Error('callback failed'); }, resolve);
   });
   a.equal(callbackError.message, 'callback failed');
+
+  // promise-settled!: two-argument .then(ready!, failed!) does NOT route ready! synchronous throws into failed!
+  {
+    let settledVal = null;
+    let failedCalledOnSuccess = false;
+    shared.promise_settled_$x_(
+      Promise.resolve('settled-ok'),
+      val => { settledVal = val; },
+      () => { failedCalledOnSuccess = true; },
+    );
+    await Promise.resolve();
+    await Promise.resolve();
+    a.equal(settledVal, 'settled-ok');
+    a.equal(failedCalledOnSuccess, false);
+
+    let rejectedReason = null;
+    let readyCalledOnReject = false;
+    shared.promise_settled_$x_(
+      Promise.reject(new Error('network-down')),
+      () => { readyCalledOnReject = true; },
+      err => { rejectedReason = err?.message; },
+    );
+    await Promise.resolve();
+    await Promise.resolve();
+    a.equal(readyCalledOnReject, false);
+    a.equal(rejectedReason, 'network-down');
+
+    // Crucial distinction from promise-observe!: two-arg .then(ready!, failed!) must NOT attach .catch(failed!)
+    // and must NOT route synchronous exceptions thrown inside ready! into failed!.
+    let failedCalledOnReadyThrow = false;
+    let readyRan = false;
+    let thenArity = 0;
+    let catchCalls = 0;
+    let downstreamError = null;
+    const origResolve = Promise.resolve;
+    Promise.resolve = function (v) {
+      const inner = origResolve.call(Promise, v);
+      return {
+        then(onFulfilled, onRejected) {
+          thenArity = arguments.length;
+          inner.then(onFulfilled, onRejected).catch(err => { downstreamError = err; });
+          return this;
+        },
+        catch() {
+          catchCalls++;
+          return this;
+        },
+      };
+    };
+    try {
+      shared.promise_settled_$x_(
+        'immediate-value',
+        () => {
+          readyRan = true;
+          throw new Error('render-crash-inside-ready');
+        },
+        () => { failedCalledOnReadyThrow = true; },
+      );
+    } finally {
+      Promise.resolve = origResolve;
+    }
+    await Promise.resolve();
+    await Promise.resolve();
+    await Promise.resolve();
+    a.equal(thenArity, 2);
+    a.equal(catchCalls, 0);
+    a.equal(readyRan, true);
+    a.equal(failedCalledOnReadyThrow, false);
+    a.equal(downstreamError?.message, 'render-crash-inside-ready');
+  }
 
   // Both recipes are compiled Calcit consumers, not handwritten JS substitutes.
   const typed = await new Promise((resolve, reject) => {

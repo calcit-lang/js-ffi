@@ -740,4 +740,137 @@ assert.throws(() => pointerApi.pointer_input_event_host({}), TypeError);
   assert.equal(webgpu.destroy_texture_$x_(tex), undefined);
   assert.equal(destroyedCount, 2);
 }
+
+// 0.2.59 browser host contracts on Node host doubles:
+// storage warning + storage-set-safe!, async clipboard, CSSOM + adoptedStyleSheets,
+// dialog, popover, input selection range, IME composition, composedPath, and listener opts.
+{
+  const browserMod = await import("./js-out/js-ffi.browser.mjs");
+  const { result_$o_ok_$q_: isOk, result_$o_err_$q_: isErr } = await import("./js-out/calcit.core.mjs");
+
+  // 1. storage-get console.warn diagnostic on actual SecurityError & storage-set-safe! QuotaExceededError
+  const origWin = Object.getOwnPropertyDescriptor(globalThis, "window");
+  const origLS = Object.getOwnPropertyDescriptor(globalThis, "localStorage");
+  const origWarn = console.warn;
+  const warnings = [];
+  console.warn = (...args) => warnings.push(args);
+  try {
+    Object.defineProperty(globalThis, "window", { configurable: true, value: globalThis });
+    Reflect.deleteProperty(globalThis, "localStorage");
+    assert.equal(option_$o_none_$q_(browserMod.storage_get("ssr-key")), true);
+    assert.equal(warnings.length, 0, "absent localStorage in SSR must not warn");
+    const unavailSet = browserMod.storage_set_safe_$x_("k", "v");
+    assert.equal(isErr(unavailSet), true);
+
+    const quotaStorage = {
+      length: 0,
+      getItem() { throw new DOMException("Sandbox blocked", "SecurityError"); },
+      setItem() { throw new DOMException("Quota exceeded", "QuotaExceededError"); },
+      removeItem() {},
+      clear() {},
+      key() { return null; },
+    };
+    Object.defineProperty(globalThis, "localStorage", { configurable: true, value: quotaStorage });
+    assert.equal(option_$o_none_$q_(browserMod.storage_get("secret-key")), true);
+    assert.equal(warnings.length, 1);
+    assert.equal(warnings[0][0], "[js-ffi] localStorage.getItem failed:");
+    assert.equal(warnings[0][1], "secret-key");
+    assert.match(String(warnings[0][2]), /Sandbox blocked/);
+
+    const quotaRes = browserMod.storage_set_safe_$x_("big", "payload");
+    assert.equal(isErr(quotaRes), true);
+    assert.match(quotaRes.fields[0], /Quota exceeded/);
+
+    let savedPair = null;
+    Object.defineProperty(globalThis, "localStorage", {
+      configurable: true,
+      value: { ...quotaStorage, setItem(k, v) { savedPair = [k, v]; } },
+    });
+    const okRes = browserMod.storage_set_safe_$x_("theme", "dark");
+    assert.equal(isOk(okRes), true);
+    assert.deepEqual(savedPair, ["theme", "dark"]);
+  } finally {
+    console.warn = origWarn;
+    if (origLS) Object.defineProperty(globalThis, "localStorage", origLS);
+    else Reflect.deleteProperty(globalThis, "localStorage");
+    if (origWin) Object.defineProperty(globalThis, "window", origWin);
+    else Reflect.deleteProperty(globalThis, "window");
+  }
+
+  // 2. clipboard-write-async!: missing clipboard, resolved writeText, rejected writeText
+  const origNav = Object.getOwnPropertyDescriptor(globalThis, "navigator");
+  try {
+    Reflect.deleteProperty(globalThis, "navigator");
+    let missingRes = null;
+    browserMod.clipboard_write_async_$x_("hello", res => { missingRes = res; });
+    assert.equal(isErr(missingRes), true);
+
+    let writtenText = null;
+    Object.defineProperty(globalThis, "navigator", {
+      configurable: true,
+      value: {
+        clipboard: {
+          writeText(text) {
+            writtenText = text;
+            return Promise.resolve();
+          },
+        },
+      },
+    });
+    let okClip = null;
+    browserMod.clipboard_write_async_$x_("copied!", res => { okClip = res; });
+    await Promise.resolve();
+    await Promise.resolve();
+    assert.equal(writtenText, "copied!");
+    assert.equal(isOk(okClip), true);
+
+    Object.defineProperty(globalThis, "navigator", {
+      configurable: true,
+      value: {
+        clipboard: {
+          writeText() {
+            return Promise.reject(new DOMException("Write permission denied", "NotAllowedError"));
+          },
+        },
+      },
+    });
+    let errClip = null;
+    browserMod.clipboard_write_async_$x_("denied", res => { errClip = res; });
+    await Promise.resolve();
+    await Promise.resolve();
+    assert.equal(isErr(errClip), true);
+    assert.match(errClip.fields[0], /Write permission denied/);
+  } finally {
+    if (origNav) Object.defineProperty(globalThis, "navigator", origNav);
+    else Reflect.deleteProperty(globalThis, "navigator");
+  }
+
+  // 3. event-is-composing? & event-composed-contains? (composedPath + contains fallback)
+  assert.equal(browserMod.event_is_composing_$q_({ type: "keydown", isComposing: true, keyCode: 65 }), true);
+  assert.equal(browserMod.event_is_composing_$q_({ type: "keydown", isComposing: false, keyCode: 229 }), true);
+  assert.equal(browserMod.event_is_composing_$q_({ type: "keydown", isComposing: false, keyCode: 13 }), false);
+
+  const containerEl = { nodeType: 1, tagName: "DIV", contains(node) { return node === insideChild; } };
+  const insideChild = { nodeType: 1, tagName: "SPAN" };
+  const outsideChild = { nodeType: 1, tagName: "BUTTON" };
+  // composedPath hit (e.g. Shadow DOM or detached child)
+  assert.equal(
+    browserMod.event_composed_contains_$q_(
+      { type: "click", target: outsideChild, composedPath: () => [outsideChild, containerEl] },
+      containerEl,
+    ),
+    true,
+  );
+  assert.equal(
+    browserMod.event_composed_contains_$q_(
+      { type: "click", target: insideChild, composedPath: () => [outsideChild] },
+      containerEl,
+    ),
+    false,
+  );
+  // Fallback to container.contains(event.target) when composedPath is absent
+  assert.equal(browserMod.event_composed_contains_$q_({ type: "click", target: insideChild }, containerEl), true);
+  assert.equal(browserMod.event_composed_contains_$q_({ type: "click", target: outsideChild }, containerEl), false);
+  assert.equal(browserMod.event_composed_contains_$q_({ type: "click", target: null }, containerEl), false);
+}
 console.log("js-ffi-browser-node-contract-passed");
