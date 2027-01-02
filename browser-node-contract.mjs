@@ -38,6 +38,7 @@ import {
   option_$o_some_$q_,
   option_$o_unwrap,
 } from "./js-out/calcit.core.mjs";
+import { $noneVal, $some } from "./js-out/$runtime.mjs";
 
 const originalDocument = Object.getOwnPropertyDescriptor(globalThis, "document");
 
@@ -350,8 +351,8 @@ assert.throws(() => pointerApi.pointer_input_event_host({}), TypeError);
 
 // #180: FileHost, FileListHost, element-files, file-list-at, file-list->list, and FormData binary append.
 {
-  const some = value => ({ tag: "some", fields: [value] });
-  const none = { tag: "none", fields: [] };
+  const some = $some;
+  const none = $noneVal();
   const fakeFile = Object.freeze({
     name: "notes-中文.txt",
     size: 12,
@@ -408,8 +409,8 @@ assert.throws(() => pointerApi.pointer_input_event_host({}), TypeError);
 
 // #181: EventListenerOptions -> plain JS options object and forwarding to add/removeEventListener.
 {
-  const some = value => ({ tag: "some", fields: [value] });
-  const none = { tag: "none", fields: [] };
+  const some = $some;
+  const none = $noneVal();
   const passiveFalse = pointerApi.event_listener_options_$gtjs({ capture: none, once: none, passive: some(false) });
   assert.deepEqual(Object.keys(passiveFalse), ["passive"]);
   assert.equal(passiveFalse.passive, false);
@@ -440,8 +441,8 @@ assert.throws(() => pointerApi.pointer_input_event_host({}), TypeError);
 
 // #158: FontFace / FontFaceSet descriptors, checked hosts, shared identity, and async Result contracts.
 {
-  const some = value => ({ tag: "some", fields: [value] });
-  const none = { tag: "none", fields: [] };
+  const some = $some;
+  const none = $noneVal();
   const isOk = value => value?.tag === "ok";
   const isErr = value => value?.tag === "err";
 
@@ -626,8 +627,8 @@ assert.throws(() => pointerApi.pointer_input_event_host({}), TypeError);
 {
   const webgpu = await import("./js-out/js-ffi.webgpu.mjs");
   const webgpuInternal = await import("./js-out/js-ffi.webgpu-internal.mjs");
-  const some = value => ({ tag: "some", fields: [value] });
-  const none = { tag: "none", fields: [] };
+  const some = $some;
+  const none = $noneVal();
   const isOk = value => value?.tag === "ok";
   const isErr = value => value?.tag === "err";
 

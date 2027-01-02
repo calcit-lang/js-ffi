@@ -2,9 +2,10 @@ import * as gpu from '../js-out/js-ffi.webgpu.mjs';
 import * as internal from '../js-out/js-ffi.webgpu-internal.mjs';
 import { buffer_lifecycle } from '../js-out/js-ffi.webgpu-example.mjs';
 import { option_$o_none_$q_ as isNone, option_$o_unwrap as unwrap } from '../js-out/calcit.core.mjs';
+import { $noneVal, $some } from '../js-out/$runtime.mjs';
 
-const Some = value => ({ tag: 'some', fields: [value] });
-const None = { tag: 'none', fields: [] };
+const Some = $some;
+const None = $noneVal();
 const isOk = value => value?.tag === 'ok';
 const isErr = value => value?.tag === 'err';
 

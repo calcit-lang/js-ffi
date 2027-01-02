@@ -3,6 +3,7 @@ import { listen } from '../js-out/js-ffi.listen-example.mjs';
 import * as browser from '../js-out/js-ffi.browser.mjs';
 import * as shared from '../js-out/js-ffi.shared.mjs';
 import { option_$o_none_$q_ as isNone, option_$o_unwrap as unwrap, result_$o_err_$q_ as isErr, result_$o_ok_$q_ as isOk } from '../js-out/calcit.core.mjs';
+import { $noneVal, $some } from '../js-out/$runtime.mjs';
 import { assertions, testShared } from './shared.mjs';
 import { testWebGpu, smokeWebGpu } from './webgpu.mjs';
 import { fill_solid_rect_$x_ as fillSolidRect } from '../js-out/js-ffi.canvas-batches.mjs';
@@ -484,8 +485,8 @@ export async function run() {
 
   // #180: Real browser File / FileList / element-files and FormData binary multipart roundtrip.
   {
-    const some = value => ({ tag: 'some', fields: [value] });
-    const none = { tag: 'none', fields: [] };
+    const some = $some;
+    const none = $noneVal();
     const textInput = document.createElement('input');
     textInput.type = 'text';
     a.equal(isNone(browser.element_files(textInput)), true);
@@ -551,8 +552,8 @@ export async function run() {
 
   // #181: Real browser EventListenerOptions (passive:false vs passive:true, once:true, capture:true + removal).
   {
-    const some = value => ({ tag: 'some', fields: [value] });
-    const none = { tag: 'none', fields: [] };
+    const some = $some;
+    const none = $noneVal();
     const wheelTarget = document.createElement('div');
     document.body.appendChild(wheelTarget);
     try {
@@ -613,8 +614,8 @@ export async function run() {
 
   // #158: Real Chromium FontFace / FontFaceSet lifecycle, CJK glyph measurement & rendering (distinct from fallback/tofu), deterministic failure, and delete/re-add semantics.
   {
-    const some = value => ({ tag: 'some', fields: [value] });
-    const none = { tag: 'none', fields: [] };
+    const some = $some;
+    const none = $noneVal();
     const buildWideCjkTtfDataUrl = (familyName, codePoint = 0x4E2D, advanceWidth = 3000) => {
       const u16 = (arr, v) => { arr.push((v >> 8) & 0xff, v & 0xff); };
       const i16 = (arr, v) => u16(arr, v < 0 ? 0x10000 + v : v);
